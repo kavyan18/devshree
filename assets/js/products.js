@@ -130,16 +130,16 @@ export async function fetchCategories() {
  * @param {number} [options.offset] - Pagination offset (0-based)
  * @returns {Promise<Array>}
  */
-export async function fetchProducts(options = {}) {
-  let fetchedProducts = [];
-  const deletedIds = new Set((getStorage('devshree_deleted_product_ids', []) || []).map(String));
+const CACHE_PRODUCTS_TS_KEY = 'devshree_products_cache_ts';
+let inFlightBaseProductsPromise = null;
 
-  // 1. Primary: Supabase PostgreSQL (fast query + Cloudflare CDN images with 1.8s timeout)
+async function fetchBaseProductsNetwork(deletedIds, options = {}) {
+  let fetchedProducts = [];
   if (isSupabaseConfigured) {
     try {
       const client = await getSupabaseClient();
       if (client) {
-        let q = client.from('products').select('*');
+        let q = client.from('products').select('id,name,category_id,subcategory_id,subcategory_name,brand,sku,description,price,compare_at_price,base_price,discount_percentage,gst_rate,stock,is_in_stock,is_featured,is_bestseller,is_new,rating,review_count,image_url,pricing_method,is_customizable,config_type,unit_label,min_length_in,max_length_in,min_width_in,max_width_in,option_groups,min_variant_price,min_variant_compare_price,variant_count,created_at,updated_at');
         if (options.categoryId && options.categoryId !== 'all') {
           if (options.categoryId === 'cat-electric' || options.categoryId === 'cat-electrical') {
             q = q.in('category_id', ['cat-electric', 'cat-electrical']);
@@ -147,22 +147,16 @@ export async function fetchProducts(options = {}) {
             q = q.eq('category_id', options.categoryId);
           }
         }
-
-        // Pagination & limit safeguard (prevents downloading massive unbound datasets)
         if (options.limit && Number.isInteger(options.limit) && options.limit > 0) {
           const from = options.offset || 0;
           q = q.range(from, from + options.limit - 1);
         } else {
-          // Default safeguard: max 100 products per initial query
           q = q.limit(100);
         }
-
-        // Race timeout: if Supabase egress is currently throttled, do NOT hang the browser!
         const timeoutPromise = new Promise((_, reject) =>
           setTimeout(() => reject(new Error('Supabase products query timed out (1.8s) - falling back to cache')), 1800)
         );
         const { data, error } = await Promise.race([q, timeoutPromise]);
-
         if (!error && Array.isArray(data) && data.length > 0) {
           data.forEach(d => {
             if (deletedIds.has(String(d.id))) return;
@@ -207,11 +201,44 @@ export async function fetchProducts(options = {}) {
               updatedAt: d.updated_at
             });
           });
+          if (!options.categoryId && !options.limit && fetchedProducts.length > 0) {
+            setStorage(CACHE_PRODUCTS_KEY, fetchedProducts);
+            setStorage(CACHE_PRODUCTS_TS_KEY, Date.now());
+          }
         }
       }
     } catch (sbErr) {
       console.warn('[Devshree] Supabase fetchProducts notice, falling back:', sbErr);
     }
+  }
+  return fetchedProducts;
+}
+
+export async function fetchProducts(options = {}) {
+  let fetchedProducts = [];
+  const deletedIds = new Set((getStorage('devshree_deleted_product_ids', []) || []).map(String));
+
+  const isBaseQuery = !options.categoryId && !options.limit && !options.forceRefresh;
+  if (isBaseQuery) {
+    const cached = getStorage(CACHE_PRODUCTS_KEY, null);
+    const cachedTs = Number(getStorage(CACHE_PRODUCTS_TS_KEY, 0));
+    if (Array.isArray(cached) && cached.length > 0 && cachedTs > 0 && (Date.now() - cachedTs) < 180000) {
+      fetchedProducts = cached.filter(p => !deletedIds.has(String(p.id)));
+      if ((Date.now() - cachedTs) > 30000 && !inFlightBaseProductsPromise) {
+        inFlightBaseProductsPromise = fetchBaseProductsNetwork(deletedIds, {}).finally(() => {
+          inFlightBaseProductsPromise = null;
+        });
+      }
+    } else {
+      if (!inFlightBaseProductsPromise) {
+        inFlightBaseProductsPromise = fetchBaseProductsNetwork(deletedIds, {}).finally(() => {
+          inFlightBaseProductsPromise = null;
+        });
+      }
+      fetchedProducts = await inFlightBaseProductsPromise;
+    }
+  } else {
+    fetchedProducts = await fetchBaseProductsNetwork(deletedIds, options);
   }
 
   // 2. Secondary fallback: Cloud Firestore

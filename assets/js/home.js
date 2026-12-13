@@ -136,16 +136,18 @@ async function initDevshreeHome() {
   try { initTrackingAndCheckoutModals(); } catch (e) {}
   try { initNewsletterForm(); } catch (e) {}
 
-  // 2. Prioritize immediate product & deals rendering with pre-hydrated DOM
-  try { await renderCatalogGrid(); } catch (e) { console.warn('[Devshree] Catalog grid init error:', e); }
-  try { await renderDealsRail(); } catch (e) { console.warn('[Devshree] Deals rail init error:', e); }
+  // 2. Load catalog, deals, sections, and shipping sync in parallel
+  await Promise.allSettled([
+    renderCatalogGrid(),
+    renderDealsRail(),
+    renderProductSections(),
+    initStoreShippingSync()
+  ]);
   try { renderCategories(); } catch (e) {}
-  try { await renderProductSections(); } catch (e) {}
   try { renderReviews(); } catch (e) {}
   try { initFeedbackSystem(); } catch (e) {}
   try { initCartBadge(); } catch (e) {}
   try { initWishlistBadge(); } catch (e) {}
-  try { initStoreShippingSync(); } catch (e) {}
   try { setupOrderNotificationsListener(); } catch (e) {}
 }
 
@@ -762,6 +764,7 @@ function createProductCardHtml(product) {
           alt="${escapeHTML(product.name)}" 
           class="product-img" 
           loading="lazy"
+          decoding="async"
         />
         <button class="product-quick-view-btn" data-quick-view-btn data-product-id="${product.id}">
           Quick View
