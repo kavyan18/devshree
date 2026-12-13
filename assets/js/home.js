@@ -17,8 +17,10 @@ import {
   clearCart, 
   initCartBadge,
   initStoreShippingSync,
-  updateStorefrontShippingElements
+  updateStorefrontShippingElements,
+  formatCartItemSummary
 } from './cart.js';
+import { openQuickOptionsModal } from './quick-options-modal.js';
 import { toggleWishlist, isInWishlist, getWishlistCount, initWishlistBadge } from './wishlist.js';
 import { 
   registerCustomer, 
@@ -719,9 +721,14 @@ async function renderCategories() {
  * Create reusable HTML for a single product card
  */
 function createProductCardHtml(product) {
-  const discount = calculateDiscount(product.price, product.compareAtPrice, product.discountPercentage);
+  const activeVars = Array.isArray(product.variants) ? product.variants.filter(v => v.isAvailable !== false) : [];
+  const variantCount = product.variantCount > 0 ? product.variantCount : activeVars.length;
+  const hasVariants = variantCount > 0;
+  const effectivePrice = (hasVariants && product.minVariantPrice != null) ? Number(product.minVariantPrice) : Number(product.price || 0);
+  const rawCompare = (hasVariants && product.minVariantComparePrice != null) ? Number(product.minVariantComparePrice) : product.compareAtPrice;
+  const discount = calculateDiscount(effectivePrice, rawCompare, product.discountPercentage);
   const inWishlist = isInWishlist(product.id);
-  const comparePrice = product.compareAtPrice || (discount > 0 ? Math.round(product.price / (1 - discount / 100)) : null);
+  const comparePrice = rawCompare || (discount > 0 ? Math.round(effectivePrice / (1 - discount / 100)) : null);
 
   let badgeHtml = '';
   if (discount > 0) {
@@ -791,15 +798,21 @@ function createProductCardHtml(product) {
         </div>
 
         <div class="product-price-block">
-          <span class="price-current">${formatINR(product.price)}</span>
+          <span class="price-current">${hasVariants ? `<span style="font-size:0.78rem;font-weight:600;color:#64748B;">From </span>` : ''}${formatINR(effectivePrice)}</span>
           ${comparePrice ? `<span class="price-original">${formatINR(comparePrice)}</span>` : ''}
-          ${discount > 0 && comparePrice ? `<span class="price-discount-chip">Save ${formatINR(comparePrice - product.price)}</span>` : ''}
+          ${discount > 0 && comparePrice ? `<span class="price-discount-chip">${discount}% OFF</span>` : ''}
         </div>
 
-        <div class="product-footer">
-          <button class="btn-add-cart" data-add-cart-btn data-product-id="${product.id}">
-            Add to Cart
-          </button>
+        <div class="product-footer" style="display:flex;gap:0.45rem;align-items:center;">
+          ${hasVariants ? `
+            <button type="button" class="btn-add-cart" data-open-options-id="${escapeHTML(product.id)}">
+              Add to Cart
+            </button>
+          ` : `
+            <button class="btn-add-cart" data-add-cart-btn data-product-id="${product.id}">
+              Add to Cart
+            </button>
+          `}
         </div>
       </div>
     </article>
@@ -906,6 +919,10 @@ function bindProductCardEvents(container) {
       if (pid) {
         const allProds = getAllAvailableProducts();
         const p = allProds.find(item => String(item.id) === String(pid));
+        if (p && (Number(p.variantCount || 0) > 0 || (Array.isArray(p.variants) && p.variants.length > 0))) {
+          openQuickOptionsModal(p);
+          return;
+        }
         addToCart(pid, 1, p || null);
         openCartDrawer();
       }
@@ -930,6 +947,15 @@ function bindProductCardEvents(container) {
       e.stopPropagation();
       const pid = btn.dataset.productId;
       if (pid) toggleWishlist(pid);
+    });
+  });
+
+  container.querySelectorAll('[data-open-options-id]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const pid = btn.dataset.openOptionsId;
+      if (pid) openQuickOptionsModal(pid);
     });
   });
 
@@ -967,7 +993,50 @@ function handleInstantCheckout() {
 function initCatalogToolbar() {
   const tabs = document.querySelectorAll('[data-catalog-cat]');
   const sortSelect = document.getElementById('catalog-sort-select');
+  const sizeFilterEl = document.getElementById('catalog-size-filter');
+  const priceFilterEl = document.getElementById('catalog-price-filter');
+  const stockFilterEl = document.getElementById('catalog-stock-filter');
   const stockCheckbox = document.getElementById('catalog-stock-checkbox');
+
+  // Populate dynamic Size options from available product variants
+  if (sizeFilterEl) {
+    const sizesSet = new Set();
+    getAllAvailableProducts().forEach(p => {
+      (p.variants || []).forEach(v => {
+        if (v.isAvailable === false) return;
+        if (v.attributes && v.attributes.Size) sizesSet.add(String(v.attributes.Size));
+        else if (v.label) sizesSet.add(String(v.label));
+      });
+    });
+    if (sizesSet.size > 0) {
+      sizeFilterEl.innerHTML = `<option value="all">Size: All</option>` +
+        Array.from(sizesSet).slice(0, 30).map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
+    }
+    sizeFilterEl.addEventListener('change', (e) => {
+      currentCatalogOptions.sizeFilter = e.target.value;
+      renderCatalogGrid();
+    });
+  }
+
+  priceFilterEl?.addEventListener('change', (e) => {
+    const val = e.target.value;
+    if (val === 'all') {
+      delete currentCatalogOptions.minPrice;
+      delete currentCatalogOptions.maxPrice;
+    } else {
+      const [minP, maxP] = val.split('-').map(Number);
+      currentCatalogOptions.minPrice = minP;
+      currentCatalogOptions.maxPrice = maxP;
+    }
+    renderCatalogGrid();
+  });
+
+  stockFilterEl?.addEventListener('change', (e) => {
+    const val = e.target.value;
+    if (val === 'all') delete currentCatalogOptions.stockFilter;
+    else currentCatalogOptions.stockFilter = val;
+    renderCatalogGrid();
+  });
   const clearFilterBtn = document.getElementById('btn-clear-active-filter');
 
   tabs.forEach(btn => {
@@ -2149,7 +2218,7 @@ async function openQuickView(productId) {
 
         <div style="margin-top: 1rem; text-align: center; border-top: 1px dashed var(--color-border); padding-top: 0.75rem;">
           <a href="product.html?id=${encodeURIComponent(product.id)}" class="view-all-link" style="font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--color-terracotta);">
-            <span>Open Standalone Product Page &amp; Bulk Trade Specs</span> &rarr;
+            <span>Configure Sizes / Paint / Bulk Specs</span> &rarr;
           </a>
         </div>
       </div>
@@ -2362,47 +2431,58 @@ function renderCartDrawerContent() {
     return;
   }
 
-  itemsContainer.innerHTML = cart.map(item => `
-    <div class="cart-item" data-cart-item-id="${item.productId}">
+  itemsContainer.innerHTML = cart.map(item => {
+    const itemKey = item.configKey || item.productId;
+    const specSummary = formatCartItemSummary(item);
+    const paintHex = item.configuration?.paint?.hexCode;
+    return `
+    <div class="cart-item" data-cart-item-id="${escapeHTML(itemKey)}">
       <div class="cart-item-img-box">
         <img src="${item.productSnapshot?.image || ''}" alt="${escapeHTML(item.productSnapshot?.name || '')}" style="max-width:100%;max-height:100%;object-fit:contain;" />
       </div>
       <div class="cart-item-details">
         <h4 class="cart-item-name">${escapeHTML(item.productSnapshot?.name || '')}</h4>
+        ${specSummary ? `
+          <div class="cart-item-specs" style="font-size:0.75rem;color:var(--color-text-secondary);margin:2px 0 4px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            ${paintHex ? `<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${escapeHTML(paintHex)};border:1px solid rgba(0,0,0,0.2);flex-shrink:0;"></span>` : ''}
+            <span>${escapeHTML(specSummary)}</span>
+          </div>
+        ` : ''}
         <div class="cart-item-price">${formatINR(item.productSnapshot?.price || 0)}</div>
         <div class="cart-item-stepper">
           <div class="qty-counter" style="height:30px;">
-            <button type="button" class="qty-btn" data-cart-minus="${item.productId}" style="width:28px;height:30px;font-size:0.9rem;">-</button>
+            <button type="button" class="qty-btn" data-cart-minus="${escapeHTML(itemKey)}" style="width:28px;height:30px;font-size:0.9rem;">-</button>
             <span style="width:32px;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;">${item.quantity}</span>
-            <button type="button" class="qty-btn" data-cart-plus="${item.productId}" style="width:28px;height:30px;font-size:0.9rem;">+</button>
+            <button type="button" class="qty-btn" data-cart-plus="${escapeHTML(itemKey)}" style="width:28px;height:30px;font-size:0.9rem;">+</button>
           </div>
-          <button type="button" class="cart-item-remove-btn" data-cart-remove="${item.productId}">Remove</button>
+          <button type="button" class="cart-item-remove-btn" data-cart-remove="${escapeHTML(itemKey)}">Remove</button>
         </div>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 
   // Bind Stepper & Remove inside Cart Drawer
   itemsContainer.querySelectorAll('[data-cart-minus]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const pid = btn.dataset.cartMinus;
-      const current = cart.find(i => i.productId === pid)?.quantity || 1;
-      updateQuantity(pid, current - 1);
+      const key = btn.dataset.cartMinus;
+      const current = cart.find(i => (i.configKey || String(i.productId)) === key)?.quantity || 1;
+      updateQuantity(key, current - 1);
     });
   });
 
   itemsContainer.querySelectorAll('[data-cart-plus]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const pid = btn.dataset.cartPlus;
-      const current = cart.find(i => i.productId === pid)?.quantity || 1;
-      updateQuantity(pid, current + 1);
+      const key = btn.dataset.cartPlus;
+      const current = cart.find(i => (i.configKey || String(i.productId)) === key)?.quantity || 1;
+      updateQuantity(key, current + 1);
     });
   });
 
   itemsContainer.querySelectorAll('[data-cart-remove]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const pid = btn.dataset.cartRemove;
-      removeFromCart(pid);
+      const key = btn.dataset.cartRemove;
+      removeFromCart(key);
     });
   });
 }

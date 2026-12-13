@@ -19,6 +19,7 @@ import {
   showToast 
 } from './utils.js';
 import { SUBCATEGORY_SIDEBAR_THUMBNAILS } from './home.js';
+import { openQuickOptionsModal } from './quick-options-modal.js';
 
 // Department naming and icon fallbacks
 const DEPT_META = {
@@ -35,6 +36,9 @@ let activeCatId = 'cat-hardware';
 let activeSubcatId = '';
 let currentSort = 'featured';
 let currentSearchQuery = '';
+let currentSizeFilter = 'all';
+let currentPriceFilter = 'all';
+let currentStockFilter = 'all';
 
 /**
  * Initialize Category Page
@@ -283,6 +287,44 @@ function renderProductsGrid(catId, subcatId) {
     });
   }
 
+  // 3B. Filter by Size, Price Range, and Stock Status
+  if (currentSizeFilter && currentSizeFilter !== 'all') {
+    const tSize = currentSizeFilter.toLowerCase();
+    filtered = filtered.filter(p => {
+      if (Array.isArray(p.variants) && p.variants.length > 0) {
+        return p.variants.some(v => v.isAvailable !== false && (
+          String(v.label || '').toLowerCase().includes(tSize) ||
+          (v.attributes && Object.values(v.attributes).some(val => String(val).toLowerCase() === tSize))
+        ));
+      }
+      return String(p.name || '').toLowerCase().includes(tSize);
+    });
+  }
+
+  if (currentPriceFilter && currentPriceFilter !== 'all') {
+    const [minP, maxP] = currentPriceFilter.split('-').map(Number);
+    filtered = filtered.filter(p => {
+      const pVal = Number(p.minVariantPrice ?? p.price ?? 0);
+      return pVal >= minP && pVal <= maxP;
+    });
+  }
+
+  if (currentStockFilter === 'in') {
+    filtered = filtered.filter(p => {
+      if (Array.isArray(p.variants) && p.variants.length > 0) {
+        return p.variants.some(v => v.isAvailable !== false && Number(v.stock || 0) > 0);
+      }
+      return (p.stock || 0) > 0;
+    });
+  } else if (currentStockFilter === 'out') {
+    filtered = filtered.filter(p => {
+      if (Array.isArray(p.variants) && p.variants.length > 0) {
+        return p.variants.every(v => v.isAvailable === false || Number(v.stock || 0) <= 0);
+      }
+      return (p.stock || 0) <= 0;
+    });
+  }
+
   // 4. Sort products
   if (currentSort === 'price-low') {
     filtered.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
@@ -322,6 +364,15 @@ function renderProductsGrid(catId, subcatId) {
     });
   });
 
+  grid.querySelectorAll('[data-open-options-id]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const pid = btn.dataset.openOptionsId;
+      if (pid) openQuickOptionsModal(pid);
+    });
+  });
+
   grid.querySelectorAll('[data-quick-view-btn]').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -347,9 +398,14 @@ function renderProductsGrid(catId, subcatId) {
  * Reusable Product Card HTML Template
  */
 function createCategoryProductCardHtml(product) {
-  const discount = calculateDiscount(product.price, product.compareAtPrice, product.discountPercentage);
+  const activeVars = Array.isArray(product.variants) ? product.variants.filter(v => v.isAvailable !== false) : [];
+  const variantCount = product.variantCount > 0 ? product.variantCount : activeVars.length;
+  const hasVariants = variantCount > 0;
+  const effectivePrice = (hasVariants && product.minVariantPrice != null) ? Number(product.minVariantPrice) : Number(product.price || 0);
+  const rawCompare = (hasVariants && product.minVariantComparePrice != null) ? Number(product.minVariantComparePrice) : product.compareAtPrice;
+  const discount = calculateDiscount(effectivePrice, rawCompare, product.discountPercentage);
   const inWishlist = isInWishlist(product.id);
-  const comparePrice = product.compareAtPrice || (discount > 0 ? Math.round(product.price / (1 - discount / 100)) : null);
+  const comparePrice = rawCompare || (discount > 0 ? Math.round(effectivePrice / (1 - discount / 100)) : null);
 
   let badgeHtml = '';
   if (discount > 0) {
@@ -411,15 +467,21 @@ function createCategoryProductCardHtml(product) {
         </div>
 
         <div class="product-price-block">
-          <span class="price-current">${formatINR(product.price)}</span>
+          <span class="price-current">${hasVariants ? `<span style="font-size:0.78rem;font-weight:600;color:#64748B;">From </span>` : ''}${formatINR(effectivePrice)}</span>
           ${comparePrice ? `<span class="price-original">${formatINR(comparePrice)}</span>` : ''}
-          ${discount > 0 && comparePrice ? `<span class="price-discount-chip">Save ${formatINR(comparePrice - product.price)}</span>` : ''}
+          ${discount > 0 && comparePrice ? `<span class="price-discount-chip">${discount}% OFF</span>` : ''}
         </div>
 
         <div class="product-footer">
-          <button class="btn-add-cart" data-add-cart-btn data-product-id="${product.id}">
-            Add to Cart
-          </button>
+          ${hasVariants ? `
+            <button type="button" class="btn-add-cart" data-open-options-id="${escapeHTML(product.id)}">
+              Add to Cart
+            </button>
+          ` : `
+            <button class="btn-add-cart" data-add-cart-btn data-product-id="${product.id}">
+              Add to Cart
+            </button>
+          `}
         </div>
       </div>
     </article>
@@ -634,6 +696,39 @@ function initSearchAndSort() {
 
   sortSelect?.addEventListener('change', (e) => {
     currentSort = e.target.value;
+    renderProductsGrid(activeCatId, activeSubcatId);
+  });
+
+  const sizeEl = document.getElementById('category-size-filter');
+  const priceEl = document.getElementById('category-price-filter');
+  const stockEl = document.getElementById('category-stock-filter');
+
+  if (sizeEl) {
+    const sizesSet = new Set();
+    getAllAvailableProducts().forEach(p => {
+      (p.variants || []).forEach(v => {
+        if (v.isAvailable === false) return;
+        if (v.attributes && v.attributes.Size) sizesSet.add(String(v.attributes.Size));
+        else if (v.label) sizesSet.add(String(v.label));
+      });
+    });
+    if (sizesSet.size > 0) {
+      sizeEl.innerHTML = `<option value="all">Size: All</option>` +
+        Array.from(sizesSet).slice(0, 30).map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
+    }
+    sizeEl.addEventListener('change', (e) => {
+      currentSizeFilter = e.target.value;
+      renderProductsGrid(activeCatId, activeSubcatId);
+    });
+  }
+
+  priceEl?.addEventListener('change', (e) => {
+    currentPriceFilter = e.target.value;
+    renderProductsGrid(activeCatId, activeSubcatId);
+  });
+
+  stockEl?.addEventListener('change', (e) => {
+    currentStockFilter = e.target.value;
     renderProductsGrid(activeCatId, activeSubcatId);
   });
 

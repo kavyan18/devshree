@@ -286,7 +286,7 @@ export async function createOrderAndInvoice(orderData) {
           ${items.map(item => `
             <div class="order-item-chip">
               <span class="order-item-qty">${item.quantity || 1}x</span>
-              <span class="order-item-name">${escapeHTML(item.name || item.productSnapshot?.name || 'Supply Item')}</span>
+              <span class="order-item-name">${escapeHTML(item.name || item.productSnapshot?.name || 'Supply Item')}${item.specSummary ? ` <small style="color:#64748B;">(${escapeHTML(item.specSummary)})</small>` : ''}</span>
               <span class="order-item-price">${formatINR((item.price || 0) * (item.quantity || 1))}</span>
             </div>
           `).join('')}
@@ -538,7 +538,7 @@ export async function createOrderAndInvoice(orderData) {
           <div class="product-code"><span class="code-label">WID:</span> ${escapeHTML(hsn)}</div>
         </td>
         <td class="flipkart-td-title">
-          <div class="item-title-text">${escapeHTML(name)}</div>
+          <div class="item-title-text">${escapeHTML(name)}${item.specSummary || item.configuration?.variantLabel ? ` — <span style="color:#C2623B;font-weight:700;">${escapeHTML(item.specSummary || item.configuration?.variantLabel)}</span>` : ''}</div>
           <div class="item-tax-spec">${gstRate.toFixed(2)}% Gujarat intra-state GST</div>
         </td>
         <td class="flipkart-td-qty">${qty}</td>
@@ -1288,7 +1288,7 @@ export async function fetchAllOrders() {
               ${(order.itemsSnapshot || []).map(item => `
                 <div class="tracking-item-row">
                   <span class="tracking-item-qty">${item.quantity || 1}x</span>
-                  <span class="tracking-item-name">${escapeHTML(item.name || item.productSnapshot?.name || 'Hardware Supply')}</span>
+                  <span class="tracking-item-name">${escapeHTML(item.name || item.productSnapshot?.name || 'Hardware Supply')}${item.specSummary ? ` <small style="color:#64748B;">(${escapeHTML(item.specSummary)})</small>` : ''}</span>
                   <span class="tracking-item-val">${formatINR((item.price || item.productSnapshot?.price || 0) * (item.quantity || 1))}</span>
                 </div>
               `).join('')}

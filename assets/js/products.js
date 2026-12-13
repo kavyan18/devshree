@@ -191,6 +191,18 @@ export async function fetchProducts(options = {}) {
               reviewCount: Number(d.review_count || 1),
               image: img,
               imageUrl: d.image_url || img,
+              pricingMethod: d.pricing_method || 'per_piece',
+              isCustomizable: Boolean(d.is_customizable),
+              configType: d.config_type || 'standard',
+              unitLabel: d.unit_label || 'piece',
+              minLengthIn: d.min_length_in ? Number(d.min_length_in) : null,
+              maxLengthIn: d.max_length_in ? Number(d.max_length_in) : null,
+              minWidthIn: d.min_width_in ? Number(d.min_width_in) : null,
+              maxWidthIn: d.max_width_in ? Number(d.max_width_in) : null,
+              optionGroups: Array.isArray(d.option_groups) ? d.option_groups : [],
+              minVariantPrice: d.min_variant_price != null ? Number(d.min_variant_price) : null,
+              minVariantComparePrice: d.min_variant_compare_price != null ? Number(d.min_variant_compare_price) : null,
+              variantCount: Number(d.variant_count || 0),
               createdAt: d.created_at,
               updatedAt: d.updated_at
             });
@@ -238,6 +250,17 @@ export async function fetchProducts(options = {}) {
         catalogMap.set(String(p.id), p);
       }
     });
+    // Include any locally-created admin products that have local variant configs (e.g. local/offline admin testing)
+    const cached = getStorage(CACHE_PRODUCTS_KEY, null);
+    const localVarsMapCheck = getStorage('devshree_product_variants_map', {});
+    if (Array.isArray(cached)) {
+      cached.forEach(p => {
+        const pid = String(p.id);
+        if (!deletedIds.has(pid) && !catalogMap.has(pid) && Array.isArray(localVarsMapCheck[pid]) && localVarsMapCheck[pid].length > 0) {
+          catalogMap.set(pid, p);
+        }
+      });
+    }
   } else {
     // Cached items from admin / localStorage when database is offline or loading
     const cached = getStorage(CACHE_PRODUCTS_KEY, null);
@@ -258,6 +281,32 @@ export async function fetchProducts(options = {}) {
   }
 
   let products = Array.from(catalogMap.values());
+
+  // Enrich with any locally stored optionGroups & variant summaries (works even before SQL migration)
+  const localGroupsMap = getStorage('devshree_product_option_groups_map', {});
+  const localVarsMap = getStorage('devshree_product_variants_map', {});
+  products = products.map(p => {
+    const pid = String(p.id);
+    const localVars = Array.isArray(localVarsMap[pid]) ? localVarsMap[pid] : null;
+    const localGroups = Array.isArray(localGroupsMap[pid]) ? localGroupsMap[pid] : null;
+    if (localVars && localVars.length > 0) {
+      const activeVars = localVars.filter(v => v.isAvailable !== false && Number(v.price) >= 0);
+      const minP = activeVars.length > 0 ? Math.min(...activeVars.map(v => Number(v.price))) : p.price;
+      const minVar = activeVars.find(v => Number(v.price) === minP) || activeVars[0];
+      return {
+        ...p,
+        optionGroups: localGroups || p.optionGroups || [],
+        variants: localVars,
+        variantCount: activeVars.length,
+        minVariantPrice: minP,
+        minVariantComparePrice: minVar?.compareAtPrice ? Number(minVar.compareAtPrice) : null
+      };
+    }
+    return {
+      ...p,
+      optionGroups: localGroups || p.optionGroups || []
+    };
+  });
 
   if (!options.categoryId && products.length > 0) {
     setStorage(CACHE_PRODUCTS_KEY, products);
@@ -329,12 +378,43 @@ export async function fetchProducts(options = {}) {
     products = products.filter(p => p.brand.toLowerCase() === options.brand.toLowerCase());
   }
 
-  if (options.inStockOnly) {
-    products = products.filter(p => (p.stock || 0) > 0);
+  if (options.inStockOnly || options.stockFilter === 'in') {
+    products = products.filter(p => {
+      if (Array.isArray(p.variants) && p.variants.length > 0) {
+        return p.variants.some(v => v.isAvailable !== false && Number(v.stock || 0) > 0);
+      }
+      return (p.stock || 0) > 0;
+    });
+  } else if (options.stockFilter === 'out') {
+    products = products.filter(p => {
+      if (Array.isArray(p.variants) && p.variants.length > 0) {
+        return p.variants.every(v => v.isAvailable === false || Number(v.stock || 0) <= 0);
+      }
+      return (p.stock || 0) <= 0;
+    });
+  }
+
+  if (options.sizeFilter && options.sizeFilter !== 'all') {
+    const targetSize = String(options.sizeFilter).toLowerCase();
+    products = products.filter(p => {
+      if (Array.isArray(p.variants) && p.variants.length > 0) {
+        return p.variants.some(v => {
+          if (v.isAvailable === false) return false;
+          const labelMatch = String(v.label || '').toLowerCase().includes(targetSize);
+          const attrMatch = v.attributes && Object.values(v.attributes).some(val => String(val).toLowerCase() === targetSize);
+          return labelMatch || attrMatch;
+        });
+      }
+      return String(p.name || '').toLowerCase().includes(targetSize);
+    });
+  }
+
+  if (options.minPrice != null && !isNaN(options.minPrice)) {
+    products = products.filter(p => (p.minVariantPrice ?? p.price) >= Number(options.minPrice));
   }
 
   if (options.maxPrice) {
-    products = products.filter(p => p.price <= options.maxPrice);
+    products = products.filter(p => (p.minVariantPrice ?? p.price) <= options.maxPrice);
   }
 
   if (options.searchQuery) {
@@ -398,12 +478,35 @@ export async function fetchProducts(options = {}) {
  */
 export function getAllAvailableProducts() {
   const deletedIds = new Set((getStorage('devshree_deleted_product_ids', []) || []).map(String));
+  const localGroupsMap = getStorage('devshree_product_option_groups_map', {});
+  const localVarsMap = getStorage('devshree_product_variants_map', {});
   const combinedMap = new Map();
+
+  const enrichLocal = (p) => {
+    const pid = String(p.id);
+    const localVars = Array.isArray(localVarsMap[pid]) ? localVarsMap[pid] : null;
+    const localGroups = Array.isArray(localGroupsMap[pid]) ? localGroupsMap[pid] : null;
+    if (localVars && localVars.length > 0) {
+      const activeVars = localVars.filter(v => v.isAvailable !== false && Number(v.price) >= 0);
+      const minP = activeVars.length > 0 ? Math.min(...activeVars.map(v => Number(v.price))) : p.price;
+      const minVar = activeVars.find(v => Number(v.price) === minP) || activeVars[0];
+      return {
+        ...p,
+        optionGroups: localGroups || p.optionGroups || [],
+        variants: localVars,
+        variantCount: activeVars.length,
+        minVariantPrice: minP,
+        minVariantComparePrice: minVar?.compareAtPrice ? Number(minVar.compareAtPrice) : null
+      };
+    }
+    return { ...p, optionGroups: localGroups || p.optionGroups || [] };
+  };
+
   try {
     const cached = getStorage('devshree_cached_products', null);
     if (Array.isArray(cached) && cached.length > 0) {
       cached.forEach(p => {
-        if (!deletedIds.has(String(p.id))) combinedMap.set(String(p.id), p);
+        if (!deletedIds.has(String(p.id))) combinedMap.set(String(p.id), enrichLocal(p));
       });
       return Array.from(combinedMap.values());
     }
@@ -411,7 +514,7 @@ export function getAllAvailableProducts() {
 
   // Only fall back to MOCK_PRODUCTS if cache is completely empty
   MOCK_PRODUCTS.forEach(p => {
-    if (!deletedIds.has(String(p.id))) combinedMap.set(String(p.id), p);
+    if (!deletedIds.has(String(p.id))) combinedMap.set(String(p.id), enrichLocal(p));
   });
   return Array.from(combinedMap.values());
 }
@@ -462,6 +565,18 @@ export async function getProductById(productId) {
             reviewCount: Number(data.review_count || 1),
             image: img,
             imageUrl: data.image_url || img,
+            pricingMethod: data.pricing_method || 'per_piece',
+            isCustomizable: Boolean(data.is_customizable),
+            configType: data.config_type || 'standard',
+            unitLabel: data.unit_label || 'piece',
+            minLengthIn: data.min_length_in ? Number(data.min_length_in) : null,
+            maxLengthIn: data.max_length_in ? Number(data.max_length_in) : null,
+            minWidthIn: data.min_width_in ? Number(data.min_width_in) : null,
+            maxWidthIn: data.max_width_in ? Number(data.max_width_in) : null,
+            optionGroups: Array.isArray(data.option_groups) ? data.option_groups : [],
+            minVariantPrice: data.min_variant_price != null ? Number(data.min_variant_price) : null,
+            minVariantComparePrice: data.min_variant_compare_price != null ? Number(data.min_variant_compare_price) : null,
+            variantCount: Number(data.variant_count || 0),
             createdAt: data.created_at,
             updatedAt: data.updated_at
           };
@@ -531,10 +646,31 @@ export async function saveProductToSupabase(productData) {
     review_count: Number(productData.reviewCount || 1),
     image_url: productData.imageUrl || productData.image || '',
     image: productData.imageUrl || productData.image || '',
+    pricing_method: productData.pricingMethod || 'per_piece',
+    is_customizable: Boolean(productData.isCustomizable),
+    config_type: productData.configType || 'standard',
+    unit_label: productData.unitLabel || 'piece',
+    option_groups: Array.isArray(productData.optionGroups) ? productData.optionGroups : [],
+    min_variant_price: productData.minVariantPrice != null ? Number(productData.minVariantPrice) : null,
+    min_variant_compare_price: productData.minVariantComparePrice != null ? Number(productData.minVariantComparePrice) : null,
+    variant_count: Number(productData.variantCount || 0),
     updated_at: nowIso
   };
 
-  const { error } = await client.from('products').upsert(row);
+  let { error } = await client.from('products').upsert(row);
+  if (error && /column .* does not exist|schema cache/i.test(error.message || '')) {
+    // Graceful retry if SQL migration 003 hasn't been executed yet
+    const baseRow = { ...row };
+    delete baseRow.option_groups;
+    delete baseRow.min_variant_price;
+    delete baseRow.min_variant_compare_price;
+    delete baseRow.variant_count;
+    delete baseRow.pricing_method;
+    delete baseRow.is_customizable;
+    delete baseRow.config_type;
+    delete baseRow.unit_label;
+    ({ error } = await client.from('products').upsert(baseRow));
+  }
   if (error) {
     console.error('[Devshree] Supabase product upsert error:', error);
     throw error;
@@ -661,4 +797,270 @@ export async function createProductInFirestore(productData) {
   await setDoc(doc(db, 'products', targetId), payload, { merge: true });
   showToast(`Product "${productData.name}" synced to Cloud database!`, 'success');
   return { id: targetId, ...payload };
+}
+
+// ============================================================================
+// FREE-TIER OPTIMIZED VARIATIONS, GALLERY & PAINT STUDIO QUERIES
+// ============================================================================
+
+const SESSION_DETAILS_PREFIX = 'devshree_prod_details_';
+const CACHE_PAINT_TYPES_KEY = 'devshree_paint_types_cache';
+const CACHE_PAINT_BRANDS_KEY = 'devshree_paint_brands_cache';
+
+const DEFAULT_PAINT_TYPES = [
+  { id: 'pt-interior', name: 'Interior Emulsion', slug: 'interior-emulsion', description: 'Smooth, washable luxury interior wall finishes' },
+  { id: 'pt-exterior', name: 'Exterior Emulsion', slug: 'exterior-emulsion', description: 'Weatherproof anti-algal exterior wall coatings' },
+  { id: 'pt-enamel', name: 'Enamel', slug: 'enamel', description: 'High-gloss protective wood & metal enamel paints' },
+  { id: 'pt-primer', name: 'Primer', slug: 'primer', description: 'High-adhesion alkali-resistant wall & metal primers' },
+  { id: 'pt-putty', name: 'Wall Putty', slug: 'wall-putty', description: 'White cement-based ultra-smooth base levelling putty' },
+  { id: 'pt-texture', name: 'Texture Paint', slug: 'texture-paint', description: 'Architectural designer exterior & interior textures' }
+];
+
+const DEFAULT_PAINT_BRANDS = [
+  { id: 'pb-asian', name: 'Asian Paints', slug: 'asian-paints' },
+  { id: 'pb-berger', name: 'Berger Paints', slug: 'berger-paints' },
+  { id: 'pb-nerolac', name: 'Nerolac', slug: 'nerolac' },
+  { id: 'pb-dulux', name: 'Dulux', slug: 'dulux' }
+];
+
+function raceTimeout(promise, ms = 1600, label = 'Supabase query timeout') {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(label)), ms))
+  ]);
+}
+
+/**
+ * Fetch single product with its gallery images & variants lazily on PDP.
+ * Caches in sessionStorage for 5 minutes to protect Supabase Free-Tier egress.
+ * @param {string} productId
+ * @returns {Promise<Object|null>}
+ */
+export async function fetchProductFullDetails(productId) {
+  if (!productId) return null;
+
+  // Check short-lived sessionStorage cache first (0ms & 0 egress)
+  if (typeof sessionStorage !== 'undefined') {
+    try {
+      const raw = sessionStorage.getItem(SESSION_DETAILS_PREFIX + productId);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.ts && Date.now() - parsed.ts < 5 * 60 * 1000 && parsed.data) {
+          return parsed.data;
+        }
+      }
+    } catch (_) {}
+  }
+
+  const product = await getProductById(productId);
+  if (!product) return null;
+
+  let images = [];
+  let variants = [];
+
+  // Also read any locally saved admin variants/images fallback
+  const localVariantsMap = getStorage('devshree_product_variants_map', {});
+  const localGroupsMap = getStorage('devshree_product_option_groups_map', {});
+  const localImagesMap = getStorage('devshree_product_images_map', {});
+  if (Array.isArray(localVariantsMap[productId])) variants = localVariantsMap[productId];
+  if (Array.isArray(localImagesMap[productId])) images = localImagesMap[productId];
+  const optionGroups = Array.isArray(localGroupsMap[productId]) ? localGroupsMap[productId] : (product.optionGroups || []);
+
+  if (isSupabaseConfigured) {
+    try {
+      const client = await getSupabaseClient();
+      if (client) {
+        const [imgRes, varRes] = await Promise.allSettled([
+          raceTimeout(
+            client.from('product_images').select('id,image_url,alt_text,display_order,is_primary').eq('product_id', productId).order('display_order').limit(12),
+            1600,
+            'product_images timeout'
+          ),
+          raceTimeout(
+            client.from('product_variants').select('id,sku,variant_label,attributes,price,compare_at_price,stock,is_available,dimensions,thickness,pack_qty,display_order').eq('product_id', productId).order('display_order').limit(50),
+            1600,
+            'product_variants timeout'
+          )
+        ]);
+
+        if (imgRes.status === 'fulfilled' && !imgRes.value.error && Array.isArray(imgRes.value.data) && imgRes.value.data.length > 0) {
+          images = imgRes.value.data.map(r => ({
+            id: r.id,
+            imageUrl: r.image_url,
+            altText: r.alt_text || product.name,
+            isPrimary: Boolean(r.is_primary)
+          }));
+        }
+
+        if (varRes.status === 'fulfilled' && !varRes.value.error && Array.isArray(varRes.value.data) && varRes.value.data.length > 0) {
+          variants = varRes.value.data.map(v => ({
+            id: v.id,
+            sku: v.sku || '',
+            label: v.variant_label,
+            attributes: v.attributes || {},
+            price: Number(v.price),
+            compareAtPrice: v.compare_at_price ? Number(v.compare_at_price) : null,
+            stock: Number(v.stock || 0),
+            isAvailable: v.is_available !== false,
+            dimensions: v.dimensions || null,
+            thickness: v.thickness || '',
+            packQty: Number(v.pack_qty || 1)
+          }));
+        }
+      }
+    } catch (err) {
+      console.warn('[Devshree] Lazy details fetch fallback:', err.message || err);
+    }
+  }
+
+  const enriched = {
+    ...product,
+    optionGroups,
+    images: images.length > 0 ? images : [{ imageUrl: product.image, altText: product.name, isPrimary: true }],
+    variants
+  };
+
+  if (typeof sessionStorage !== 'undefined') {
+    try {
+      sessionStorage.setItem(SESSION_DETAILS_PREFIX + productId, JSON.stringify({ ts: Date.now(), data: enriched }));
+    } catch (_) {}
+  }
+
+  return enriched;
+}
+
+/**
+ * Fetch Paint Types (Step 1) with local cache & free-tier timeout protection
+ */
+export async function fetchPaintTypes() {
+  const cached = getStorage(CACHE_PAINT_TYPES_KEY, null);
+  if (isSupabaseConfigured) {
+    try {
+      const client = await getSupabaseClient();
+      if (client) {
+        const { data, error } = await raceTimeout(
+          client.from('paint_types').select('id,name,slug,description,display_order').eq('is_active', true).order('display_order').limit(30),
+          1500
+        );
+        if (!error && Array.isArray(data) && data.length > 0) {
+          setStorage(CACHE_PAINT_TYPES_KEY, data);
+          return data;
+        }
+      }
+    } catch (_) {}
+  }
+  return Array.isArray(cached) && cached.length > 0 ? cached : DEFAULT_PAINT_TYPES;
+}
+
+/**
+ * Fetch Paint Brands (Step 2) - optionally filtered to brands with compatible products for paintTypeId
+ */
+export async function fetchPaintBrands(paintTypeId = null) {
+  const localPaintProds = getStorage('devshree_paint_products_local', []);
+  let allBrands = getStorage(CACHE_PAINT_BRANDS_KEY, null) || DEFAULT_PAINT_BRANDS;
+
+  if (isSupabaseConfigured) {
+    try {
+      const client = await getSupabaseClient();
+      if (client) {
+        const { data, error } = await raceTimeout(
+          client.from('paint_brands').select('id,name,slug,logo_url,display_order').eq('is_active', true).order('display_order').limit(40),
+          1500
+        );
+        if (!error && Array.isArray(data) && data.length > 0) {
+          allBrands = data;
+          setStorage(CACHE_PAINT_BRANDS_KEY, data);
+        }
+
+        if (paintTypeId) {
+          const { data: prodRefs, error: refErr } = await raceTimeout(
+            client.from('paint_products').select('paint_brand_id').eq('paint_type_id', paintTypeId).eq('is_active', true).limit(100),
+            1500
+          );
+          if (!refErr && Array.isArray(prodRefs) && prodRefs.length > 0) {
+            const allowedIds = new Set(prodRefs.map(r => String(r.paint_brand_id)));
+            const filtered = allBrands.filter(b => allowedIds.has(String(b.id)));
+            if (filtered.length > 0) return filtered;
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  if (paintTypeId && Array.isArray(localPaintProds) && localPaintProds.length > 0) {
+    const localIds = new Set(localPaintProds.filter(p => String(p.paint_type_id) === String(paintTypeId)).map(p => String(p.paint_brand_id)));
+    const filtered = allBrands.filter(b => localIds.has(String(b.id)));
+    if (filtered.length > 0) return filtered;
+  }
+
+  return allBrands;
+}
+
+/**
+ * Fetch Paint Products + Container Sizes (Step 3 & Step 5) for selected Type + Brand
+ */
+export async function fetchPaintProducts(paintTypeId, paintBrandId) {
+  const localProds = getStorage('devshree_paint_products_local', []);
+  if (isSupabaseConfigured && paintTypeId && paintBrandId) {
+    try {
+      const client = await getSupabaseClient();
+      if (client) {
+        const { data, error } = await raceTimeout(
+          client
+            .from('paint_products')
+            .select('id,product_id,paint_type_id,paint_brand_id,name,finish,coverage_sqft,specs,image_url,gst_rate,paint_sizes(id,size_label,litres,price,stock,is_available,display_order)')
+            .eq('paint_type_id', paintTypeId)
+            .eq('paint_brand_id', paintBrandId)
+            .eq('is_active', true)
+            .limit(40),
+          1800
+        );
+        if (!error && Array.isArray(data) && data.length > 0) {
+          return data;
+        }
+      }
+    } catch (_) {}
+  }
+
+  return localProds.filter(p =>
+    (!paintTypeId || String(p.paint_type_id) === String(paintTypeId)) &&
+    (!paintBrandId || String(p.paint_brand_id) === String(paintBrandId))
+  );
+}
+
+/**
+ * Search Official Paint Colors for a Brand (Step 4) - Free-Tier Paginated (max 40 rows per query)
+ * Never generates fake codes; only returns genuine colors stored in DB/local admin store.
+ */
+export async function searchPaintColors(paintBrandId, queryText = '', limit = 40) {
+  const q = String(queryText || '').trim();
+  const localColors = getStorage('devshree_paint_colors_local', []);
+
+  if (isSupabaseConfigured && paintBrandId) {
+    try {
+      const client = await getSupabaseClient();
+      if (client) {
+        let query = client
+          .from('paint_colors')
+          .select('id,paint_brand_id,color_name,official_code,hex_code,color_family,tinting_charge')
+          .eq('paint_brand_id', paintBrandId)
+          .eq('is_active', true);
+
+        if (q) {
+          query = query.or(`color_name.ilike.%${q}%,official_code.ilike.%${q}%`);
+        }
+
+        const { data, error } = await raceTimeout(query.order('color_name').limit(limit), 1600);
+        if (!error && Array.isArray(data)) {
+          return data;
+        }
+      }
+    } catch (_) {}
+  }
+
+  const lower = q.toLowerCase();
+  return localColors
+    .filter(c => (!paintBrandId || String(c.paint_brand_id) === String(paintBrandId)) &&
+      (!lower || (c.color_name || '').toLowerCase().includes(lower) || (c.official_code || '').toLowerCase().includes(lower)))
+    .slice(0, limit);
 }

@@ -88,6 +88,17 @@ import {
   saveStoreShippingConfig,
   fetchRemoteShippingConfig
 } from './cart.js';
+import {
+  initAdminVariationsAndPaintStudio,
+  loadVariantsForProduct,
+  saveVariantsForProduct,
+  clearWorkingVariants,
+  openProductSizesModal,
+  getWorkingOptionGroups,
+  getWorkingVariants,
+  getVariantsSummaryPayload,
+  validateOptionGroupsAndVariants
+} from './admin-variations.js';
 
 const CACHE_PRODUCTS_KEY = 'devshree_cached_products';
 
@@ -538,6 +549,7 @@ function initDevshreeAdmin() {
   try { initCatalogsTab(); } catch (e) { console.error('[Admin] CatalogsTab init:', e); }
   try { initOffersTab(); } catch (e) { console.error('[Admin] OffersTab init:', e); }
   try { initCategoriesView(); } catch (e) { console.error('[Admin] CategoriesView init:', e); }
+  try { initAdminVariationsAndPaintStudio(); } catch (e) { console.error('[Admin] Variations/PaintStudio init:', e); }
 
   // 0ms Eager Dashboard Hydration: Ensures products and orders are populated in memory and DOM instantly
   try {
@@ -632,6 +644,7 @@ function initAdminNavigation() {
         customers: 'Customers',
         catalogs: 'PDF Catalogs',
         offers: 'Offers & Carousel',
+        'paint-studio': 'Paint Studio',
         settings: 'Store Settings'
       };
 
@@ -643,6 +656,7 @@ function initAdminNavigation() {
         customers: 'Customer Directory',
         catalogs: 'Brand PDF Catalogs & Spec Sheets',
         offers: 'Promotional Offers & Top Carousel Bar',
+        'paint-studio': 'Wall Paint Customization Studio',
         settings: 'Store Settings'
       };
 
@@ -654,6 +668,7 @@ function initAdminNavigation() {
         customers: 'Registered contractor and trade customer accounts.',
         catalogs: 'Manage manufacturer lookbooks, brand brochures and technical spec sheets downloadable by customers.',
         offers: 'Manage top autoscrolling carousel slides, festive promotional banners and category shortcuts.',
+        'paint-studio': 'Manage paint types, brands, container sizes (1L/4L/10L/20L), and official colour swatches.',
         settings: 'Store legal details, tax configuration, and support helpline.'
       };
 
@@ -1114,12 +1129,28 @@ function initProductForm() {
       discountPercentage = Math.round(((compareAtPrice - customerPrice) / compareAtPrice) * 100);
     }
 
+    const varValidation = validateOptionGroupsAndVariants(getWorkingOptionGroups(), getWorkingVariants());
+    if (!varValidation.valid) {
+      showToast(varValidation.error || 'Please fix product option errors.', 'error');
+      return;
+    }
+    const varSummary = getVariantsSummaryPayload();
+
     const submitBtn = document.getElementById('btn-save-product');
     if (submitBtn) submitBtn.disabled = true;
 
     try {
       if (editId) {
         // Edit Mode
+        const pricingMethod = document.getElementById('prod-pricing-method')?.value || 'per_piece';
+        const configType = document.getElementById('prod-config-type')?.value || 'standard';
+        const unitLabel = document.getElementById('prod-unit-label')?.value.trim() || 'piece';
+        const isCustomizable = !!document.getElementById('prod-is-customizable')?.checked;
+        const minLengthIn = parseFloat(document.getElementById('prod-min-length')?.value) || null;
+        const maxLengthIn = parseFloat(document.getElementById('prod-max-length')?.value) || null;
+        const minWidthIn = parseFloat(document.getElementById('prod-min-width')?.value) || null;
+        const maxWidthIn = parseFloat(document.getElementById('prod-max-width')?.value) || null;
+
         const updatedFields = {
           name,
           categoryId,
@@ -1141,10 +1172,20 @@ function initProductForm() {
           isNew,
           isFeatured,
           isRegularDeal,
+          pricingMethod,
+          configType,
+          unitLabel,
+          isCustomizable,
+          minLengthIn,
+          maxLengthIn,
+          minWidthIn,
+          maxWidthIn,
+          ...varSummary,
           updatedAt: new Date().toISOString()
         };
 
         setProductLowStockThreshold(editId, lowStockThreshold);
+        await saveVariantsForProduct(editId);
 
         if (isSupabaseConfigured) {
           try {
@@ -1172,6 +1213,15 @@ function initProductForm() {
       } else {
         // Add Mode
         const targetId = 'prod-' + Date.now();
+        const pricingMethod = document.getElementById('prod-pricing-method')?.value || 'per_piece';
+        const configType = document.getElementById('prod-config-type')?.value || 'standard';
+        const unitLabel = document.getElementById('prod-unit-label')?.value.trim() || 'piece';
+        const isCustomizable = !!document.getElementById('prod-is-customizable')?.checked;
+        const minLengthIn = parseFloat(document.getElementById('prod-min-length')?.value) || null;
+        const maxLengthIn = parseFloat(document.getElementById('prod-max-length')?.value) || null;
+        const minWidthIn = parseFloat(document.getElementById('prod-min-width')?.value) || null;
+        const maxWidthIn = parseFloat(document.getElementById('prod-max-width')?.value) || null;
+
         const newProd = {
           id: targetId,
           name,
@@ -1194,12 +1244,22 @@ function initProductForm() {
           isNew,
           isFeatured,
           isRegularDeal,
+          pricingMethod,
+          configType,
+          unitLabel,
+          isCustomizable,
+          minLengthIn,
+          maxLengthIn,
+          minWidthIn,
+          maxWidthIn,
+          ...varSummary,
           rating: 0,
           reviewCount: 0,
           createdAt: new Date().toISOString()
         };
 
         setProductLowStockThreshold(targetId, lowStockThreshold);
+        await saveVariantsForProduct(targetId);
 
         if (isSupabaseConfigured) {
           try {
@@ -1275,6 +1335,9 @@ function resetProductForm() {
   const subcatInput = document.getElementById('prod-subcategory');
   if (subcatInput) subcatInput.value = '';
   updateCategorySelectElements();
+  clearWorkingVariants();
+  const dimsBounds = document.getElementById('admin-custom-dims-bounds');
+  if (dimsBounds) dimsBounds.style.display = 'none';
 
   // Trigger price recalculation to defaults
   document.getElementById('prod-price')?.dispatchEvent(new Event('input'));
@@ -1342,6 +1405,16 @@ function editProduct(prod) {
   if (newCheckbox) newCheckbox.checked = !!prod.isNew;
   if (featuredCheckbox) featuredCheckbox.checked = !!prod.isFeatured;
   if (regularDealCheckbox) regularDealCheckbox.checked = !!prod.isRegularDeal;
+
+  const pmSel = document.getElementById('prod-pricing-method');
+  const ctSel = document.getElementById('prod-config-type');
+  const ulInput = document.getElementById('prod-unit-label');
+  const custChk = document.getElementById('prod-is-customizable');
+  if (pmSel) { pmSel.value = prod.pricingMethod || 'per_piece'; pmSel.dispatchEvent(new Event('change')); }
+  if (ctSel) ctSel.value = prod.configType || 'standard';
+  if (ulInput) ulInput.value = prod.unitLabel || 'piece';
+  if (custChk) custChk.checked = !!prod.isCustomizable;
+  loadVariantsForProduct(prod.id);
 
   const lowStockThresholdInput = document.getElementById('prod-low-stock-threshold');
   if (lowStockThresholdInput) {
@@ -1651,6 +1724,9 @@ function renderProductsTable(products = null) {
         </td>
         <td style="text-align:right;">
           <div class="admin-row-actions">
+            <button type="button" class="btn-table-edit" data-sizes-id="${prod.id}" style="background:#FAF5EF;color:#C2623B;border-color:#E5D5C5;" title="Add or change sizes and prices for this product">
+              <span>📏 Sizes</span>
+            </button>
             <button type="button" class="btn-table-edit" data-edit-id="${prod.id}">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
@@ -1672,6 +1748,17 @@ function renderProductsTable(products = null) {
   }).join('');
 
   // Attach Table Button Listeners
+  tbody.querySelectorAll('[data-sizes-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.sizesId;
+      const target = allProducts.find(p => p.id === id);
+      if (target) {
+        editProduct(target);
+        setTimeout(() => openProductSizesModal(target), 80);
+      }
+    });
+  });
+
   tbody.querySelectorAll('[data-edit-id]').forEach(btn => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.editId;
@@ -2264,6 +2351,13 @@ function renderOrdersTable(data = null) {
         </td>
         <td>
           <span style="font-weight:700;">${itemsCount} unit(s)</span>
+          <div style="font-size:0.73rem;color:#64748B;margin-top:2px;">
+            ${(order.itemsSnapshot || []).slice(0, 2).map(i => {
+              const nm = escapeHTML(i.name || i.productSnapshot?.name || 'Item');
+              const sp = i.specSummary || i.configuration?.variantLabel || '';
+              return `${i.quantity || 1}× ${nm}${sp ? ` (${escapeHTML(sp)})` : ''}`;
+            }).join(', ')}
+          </div>
         </td>
         <td>
           <span style="font-weight:700;color:var(--admin-text-main);">${formatINR(order.total || 0)}</span>

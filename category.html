@@ -375,7 +375,22 @@
               </div>
             </div>
 
-            <div class="catalog-toolbar-right">
+            <div class="catalog-toolbar-right" style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+              <select id="category-size-filter" class="sort-select" aria-label="Filter by size">
+                <option value="all">Size: All</option>
+              </select>
+              <select id="category-price-filter" class="sort-select" aria-label="Filter by price">
+                <option value="all">Price: All</option>
+                <option value="0-500">Under ₹500</option>
+                <option value="500-2000">₹500 – ₹2,000</option>
+                <option value="2000-5000">₹2,000 – ₹5,000</option>
+                <option value="5000-999999">₹5,000+</option>
+              </select>
+              <select id="category-stock-filter" class="sort-select" aria-label="Filter by stock">
+                <option value="all">Stock: All</option>
+                <option value="in">In Stock</option>
+                <option value="out">Out of Stock</option>
+              </select>
               <label for="category-sort-select" class="sort-label">Sort by:</label>
               <select id="category-sort-select" class="sort-select" aria-label="Sort products">
                 <option value="featured">Featured / Recommended</option>

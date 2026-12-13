@@ -6,6 +6,7 @@
 
 import { getStorage, setStorage, showToast } from './utils.js';
 import { MOCK_PRODUCTS } from './mock-data.js';
+import { buildConfigKey } from './pricing-engine.js';
 
 const STORAGE_KEY = 'devshree_cart';
 
@@ -42,13 +43,14 @@ function notifyCartUpdated(cart) {
 }
 
 /**
- * Add product to cart with stock validation
+ * Add product (or configured variant/paint item) to cart
  * @param {string|Object} productId
  * @param {number} quantity
  * @param {Object|null} snapshot
+ * @param {Object|null} config - Optional variant, dimensions, attributes, or paint configuration
  * @returns {boolean}
  */
-export function addToCart(productId, quantity = 1, snapshot = null) {
+export function addToCart(productId, quantity = 1, snapshot = null, config = null) {
   let product = snapshot;
 
   // Handle case where an object was passed as first argument
@@ -100,8 +102,13 @@ export function addToCart(productId, quantity = 1, snapshot = null) {
     return false;
   }
 
+  const effectiveConfig = config || product.configuration || null;
+  const configKey = effectiveConfig
+    ? buildConfigKey(productId, effectiveConfig)
+    : String(productId);
+
   const cart = getCart();
-  const existingIndex = cart.findIndex(item => String(item.productId) === String(productId));
+  const existingIndex = cart.findIndex(item => (item.configKey || String(item.productId)) === configKey);
 
   let newQuantity = quantity;
   if (existingIndex > -1) {
@@ -116,17 +123,22 @@ export function addToCart(productId, quantity = 1, snapshot = null) {
     image: product.image || '',
     brand: product.brand || 'Devshree',
     stock: typeof product.stock === 'number' ? product.stock : 999,
+    gstRate: typeof product.gstRate === 'number' ? product.gstRate : 18,
+    pricingMethod: product.pricingMethod || 'per_piece',
     categoryName: product.categoryName || ''
   };
 
   if (existingIndex > -1) {
     cart[existingIndex].quantity = newQuantity;
     cart[existingIndex].productSnapshot = cleanSnapshot;
+    if (effectiveConfig) cart[existingIndex].configuration = effectiveConfig;
   } else {
     cart.push({
       productId: String(productId),
+      configKey,
       quantity: newQuantity,
-      productSnapshot: cleanSnapshot
+      productSnapshot: cleanSnapshot,
+      ...(effectiveConfig ? { configuration: effectiveConfig } : {})
     });
   }
 
@@ -136,17 +148,44 @@ export function addToCart(productId, quantity = 1, snapshot = null) {
 }
 
 /**
- * Update quantity of a specific item
- * @param {string} productId
+ * Format human-readable specification summary for a configured cart item
+ * @param {Object} item
+ * @returns {string}
+ */
+export function formatCartItemSummary(item) {
+  const cfg = item?.configuration;
+  if (!cfg) return '';
+  if (cfg.paint) {
+    const p = cfg.paint;
+    const parts = [p.paintType, p.brand, p.colorName ? `${p.colorName} (${p.officialCode})` : '', p.containerSize].filter(Boolean);
+    return parts.join(' • ');
+  }
+  const parts = [];
+  if (cfg.variantLabel) parts.push(cfg.variantLabel);
+  if (cfg.size && !parts.includes(cfg.size)) parts.push(cfg.size);
+  if (cfg.dimensions && cfg.dimensions.lengthIn && cfg.dimensions.widthIn) {
+    parts.push(`${cfg.dimensions.lengthIn}" × ${cfg.dimensions.widthIn}" (${cfg.dimensions.areaSqFt || ''} sq.ft)`);
+  }
+  if (cfg.attributes && typeof cfg.attributes === 'object') {
+    Object.entries(cfg.attributes).forEach(([k, v]) => {
+      if (v) parts.push(`${k}: ${v}`);
+    });
+  }
+  return parts.join(' • ');
+}
+
+/**
+ * Update quantity of a specific item (supports both configKey and legacy productId)
+ * @param {string} itemKey
  * @param {number} newQuantity
  */
-export function updateQuantity(productId, newQuantity) {
+export function updateQuantity(itemKey, newQuantity) {
   let cart = getCart();
-  const item = cart.find(i => String(i.productId) === String(productId));
+  const item = cart.find(i => (i.configKey || String(i.productId)) === String(itemKey) || String(i.productId) === String(itemKey));
   if (!item) return;
 
   if (newQuantity <= 0) {
-    removeFromCart(productId);
+    removeFromCart(item.configKey || item.productId);
     return;
   }
 
@@ -155,13 +194,14 @@ export function updateQuantity(productId, newQuantity) {
 }
 
 /**
- * Remove product from cart
- * @param {string} productId
+ * Remove product from cart (supports both configKey and legacy productId)
+ * @param {string} itemKey
  */
-export function removeFromCart(productId) {
+export function removeFromCart(itemKey) {
   let cart = getCart();
-  const removedItem = cart.find(i => i.productId === productId);
-  cart = cart.filter(i => i.productId !== productId);
+  const targetKey = String(itemKey);
+  const removedItem = cart.find(i => (i.configKey || String(i.productId)) === targetKey || String(i.productId) === targetKey);
+  cart = cart.filter(i => (i.configKey || String(i.productId)) !== targetKey && String(i.productId) !== targetKey);
   saveCart(cart);
   if (removedItem) {
     showToast(`Removed "${removedItem.productSnapshot?.name || 'item'}" from cart.`, 'info');

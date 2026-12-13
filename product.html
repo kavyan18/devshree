@@ -33,6 +33,7 @@
     .pdp-gallery-card {
       position: sticky;
       top: 90px;
+      min-width: 0;
       background: var(--color-card);
       border: 1px solid var(--color-border);
       border-radius: var(--radius-lg);
@@ -73,6 +74,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.65rem;
       border-top: 1px solid var(--color-border);
       padding-top: 1rem;
       font-size: 0.85rem;
@@ -82,6 +85,7 @@
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
+      min-width: 0;
     }
     .pdp-meta-row {
       display: flex;
@@ -265,6 +269,7 @@
           </div>
           <img src="assets/images/logo.png" alt="Product photo" class="pdp-main-image" id="pdp-image" />
         </div>
+        <div class="pdp-gallery-thumbs" id="pdp-gallery-thumbs" style="display:none;"></div>
 
         <div class="pdp-share-bar">
           <span style="display:flex; align-items:center; gap:6px;">
@@ -307,11 +312,13 @@
 
         <!-- Pricing Card with GST Breakdown -->
         <div class="pdp-pricing-card">
-          <div style="display:flex; align-items:baseline; gap:0.75rem; margin-bottom:0.5rem;">
+          <div style="display:flex; align-items:baseline; gap:0.75rem; margin-bottom:0.35rem; flex-wrap:wrap;">
             <span style="font-size:2.2rem; font-weight:800; color:var(--color-text-primary);" id="pdp-price">₹0</span>
             <span style="font-size:1.15rem; color:var(--color-text-secondary); text-decoration:line-through;" id="pdp-mrp"></span>
             <span class="badge badge-discount" id="pdp-discount-badge" style="display:none;"></span>
+            <span class="pdp-stock-pill in" id="pdp-stock-status" style="display:none;">In Stock</span>
           </div>
+          <div id="pdp-savings-line" style="display:none; font-size:0.84rem; font-weight:700; color:#16A34A; margin-bottom:0.65rem;"></div>
 
           <div style="font-size:0.82rem; color:var(--color-text-secondary); line-height:1.5; border-top:1px dashed var(--color-border); padding-top:0.75rem;">
             <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
@@ -328,6 +335,9 @@
             </div>
           </div>
         </div>
+
+        <!-- Dynamic Product Configuration & Option Buttons (right below price) -->
+        <div id="pdp-configurator-mount"></div>
 
         <!-- Contractor B2B Bulk Discount Table -->
         <div class="pdp-bulk-tier-card">
@@ -524,48 +534,62 @@
     import { MOCK_PRODUCTS } from './assets/js/mock-data.js';
     import { formatINR, showToast, escapeHTML } from './assets/js/utils.js';
     import { addToCart, getCartCount, getCartTotals, getStoreShippingConfig, initStoreShippingSync } from './assets/js/cart.js';
-    import { fetchProducts } from './assets/js/products.js';
+    import { fetchProducts, fetchProductFullDetails, getAllAvailableProducts } from './assets/js/products.js';
+    import { initProductConfigurator, renderProductGallery } from './assets/js/product-configurator.js';
     import { renderCustomerFeedback, openFeedbackModal, initFeedbackSystem } from './assets/js/feedback.js';
     import { initMaintenanceGuard } from './assets/js/maintenance.js?v=2.7.0';
 
     let currentProduct = null;
     let selectedQuantity = 1;
+    let configuratorApi = null;
 
     async function loadPDP() {
-      const isMaint = await initMaintenanceGuard();
-      if (isMaint) return;
+      // Non-blocking maintenance check so PDP paints in 0ms
+      initMaintenanceGuard().then(isMaint => { if (isMaint) return; }).catch(() => {});
 
       const params = new URLSearchParams(window.location.search);
       const prodId = params.get('id');
 
-      // Try fetching from Firestore catalog
-      let allProducts = [];
-      try {
-        allProducts = await fetchProducts();
-      } catch (e) {
-        allProducts = [];
+      // 1. Instant 0ms local/seed render
+      const localProducts = getAllAvailableProducts();
+      const instantPool = localProducts.length > 0 ? localProducts : MOCK_PRODUCTS;
+      let instantMatch = prodId
+        ? instantPool.find(p => String(p.id) === String(prodId))
+        : instantPool[0];
+
+      if (instantMatch) {
+        currentProduct = instantMatch;
+        renderPDP(currentProduct);
       }
 
-      if (!prodId) {
-        if (allProducts.length > 0) {
-          currentProduct = allProducts[0];
-        } else if (MOCK_PRODUCTS.length > 0) {
-          currentProduct = MOCK_PRODUCTS[0];
-        } else {
-          showNotFound();
-          return;
+      // 2. Background Supabase enrichment (variants, gallery images, fresh pricing)
+      try {
+        const targetId = prodId || instantMatch?.id;
+        if (targetId) {
+          const enriched = await fetchProductFullDetails(targetId);
+          if (enriched) {
+            currentProduct = enriched;
+            renderPDP(currentProduct);
+            return;
+          }
         }
-      } else {
-        currentProduct = allProducts.find(p => String(p.id) === String(prodId)) ||
-                         MOCK_PRODUCTS.find(p => String(p.id) === String(prodId));
+        if (!currentProduct) {
+          const allProducts = await fetchProducts();
+          currentProduct = prodId
+            ? allProducts.find(p => String(p.id) === String(prodId))
+            : allProducts[0];
+          if (currentProduct) {
+            renderPDP(currentProduct);
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('[PDP] Background fetch notice:', e);
       }
 
       if (!currentProduct) {
         showNotFound();
-        return;
       }
-
-      renderPDP(currentProduct);
     }
 
     function showNotFound() {
@@ -704,6 +728,10 @@
         openFeedbackModal(p.id, p.name);
       };
 
+      // Initialize Gallery & Dynamic Category Configurator
+      renderProductGallery(p.images || [{ imageUrl: p.image, altText: p.name }]);
+      configuratorApi = initProductConfigurator(p);
+
       updateCartBadge();
     }
 
@@ -753,21 +781,30 @@
     // Add to Cart
     document.getElementById('pdp-btn-add-cart').onclick = () => {
       if (!currentProduct) return;
-      addToCart(currentProduct.id, selectedQuantity, currentProduct);
-      showToast(`Added ${selectedQuantity} × "${currentProduct.name}" to cart!`, 'success');
-      // Real Customer Feedback for this product
-      renderCustomerFeedback('pdp-reviews-list', p.id);
-      document.getElementById('pdp-write-review-btn').onclick = () => {
-        openFeedbackModal(p.id, p.name);
-      };
-
+      const selection = configuratorApi ? configuratorApi.getSelection() : null;
+      if (selection && !selection.isValid) {
+        showToast(selection.validationError || 'Please complete valid product configuration.', 'error');
+        return;
+      }
+      const snapshot = selection
+        ? { ...currentProduct, price: selection.unitPrice, sku: selection.sku || currentProduct.sku }
+        : currentProduct;
+      addToCart(currentProduct.id, selectedQuantity, snapshot, selection?.configuration || null);
       updateCartBadge();
     };
 
     // Buy Now
     document.getElementById('pdp-btn-buy-now').onclick = () => {
       if (!currentProduct) return;
-      addToCart(currentProduct.id, selectedQuantity, currentProduct);
+      const selection = configuratorApi ? configuratorApi.getSelection() : null;
+      if (selection && !selection.isValid) {
+        showToast(selection.validationError || 'Please complete valid product configuration.', 'error');
+        return;
+      }
+      const snapshot = selection
+        ? { ...currentProduct, price: selection.unitPrice, sku: selection.sku || currentProduct.sku }
+        : currentProduct;
+      addToCart(currentProduct.id, selectedQuantity, snapshot, selection?.configuration || null);
       window.location.href = 'index.html';
     };
 

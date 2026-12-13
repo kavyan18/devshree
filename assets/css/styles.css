@@ -11241,3 +11241,599 @@ h6 {
 .category-product-grid .btn-add-cart:hover {
   background-color: #A94E2B !important;
 }
+
+/* ==========================================================================
+   KYZO-INSPIRED PRODUCT CONFIGURATOR & 7-STEP PAINT STUDIO (PDP)
+   ========================================================================== */
+.pdp-gallery-thumbs {
+  display: flex;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.pdp-gallery-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  border: 1.5px solid var(--color-border, #E5E0D8);
+  background: #FFFFFF;
+  padding: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.pdp-gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pdp-gallery-thumb.active {
+  border-color: var(--color-accent, #C2623B);
+  box-shadow: 0 0 0 2px rgba(194, 98, 59, 0.15);
+}
+
+.pdp-config-section {
+  background: #FAF8F5;
+  border: 1px solid #E5DFD5;
+  border-radius: 12px;
+  padding: 1.15rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.pdp-config-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid #E5DFD5;
+}
+
+.pdp-config-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--color-accent, #C2623B);
+  text-transform: uppercase;
+}
+
+.pdp-config-hint {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary, #64748B);
+  font-weight: 600;
+}
+
+.pdp-config-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #1E293B);
+  margin-bottom: 0.55rem;
+}
+
+.pdp-option-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.pdp-option-card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 0.6rem 0.9rem;
+  background: #FFFFFF;
+  border: 1.5px solid #DDD6CB;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  min-width: 92px;
+}
+
+.pdp-option-card:hover:not(:disabled) {
+  border-color: var(--color-accent, #C2623B);
+}
+
+.pdp-option-card.active {
+  border-color: var(--color-accent, #C2623B);
+  background: #FFF7F4;
+  box-shadow: 0 0 0 2px rgba(194, 98, 59, 0.15);
+}
+
+.pdp-option-card:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pdp-option-card .opt-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #1E293B);
+}
+
+.pdp-option-card .opt-sub {
+  font-size: 0.73rem;
+  color: var(--color-text-secondary, #64748B);
+}
+
+.pdp-option-card .opt-price {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-accent, #C2623B);
+}
+
+.pdp-dim-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+  align-items: end;
+}
+
+@media (max-width: 560px) {
+  .pdp-dim-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pdp-dim-sublabel {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-text-secondary, #64748B);
+  margin-bottom: 4px;
+}
+
+.pdp-dim-input {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1.5px solid #D6CFC4;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  background: #FFFFFF;
+}
+
+.pdp-dim-input:focus {
+  outline: none;
+  border-color: var(--color-accent, #C2623B);
+}
+
+.pdp-dim-area-box {
+  background: #FFFFFF;
+  border: 1.5px dashed #D6CFC4;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary, #64748B);
+}
+
+.pdp-dim-area-box strong {
+  font-size: 0.95rem;
+  color: var(--color-text-primary, #1E293B);
+}
+
+/* Paint Studio Steps & Swatches */
+.paint-step-block {
+  margin-top: 0.95rem;
+}
+
+.paint-step-block:first-of-type {
+  margin-top: 0;
+}
+
+.paint-products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.65rem;
+}
+
+.paint-product-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+}
+
+.paint-prod-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #FAF8F5;
+  flex-shrink: 0;
+}
+
+.paint-prod-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.paint-color-toolbar {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.paint-preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.65rem 0.85rem;
+  background: #FFFFFF;
+  border: 1.5px solid var(--color-accent, #C2623B);
+  border-radius: 8px;
+  margin-bottom: 0.7rem;
+}
+
+.preview-swatch-lg {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  flex-shrink: 0;
+}
+
+.paint-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.5rem;
+  max-height: 230px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.paint-swatch-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.6rem;
+  background: #FFFFFF;
+  border: 1.5px solid #E2DBD0;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease;
+}
+
+.paint-swatch-item.active {
+  border-color: var(--color-accent, #C2623B);
+  background: #FFF7F4;
+}
+
+.swatch-chip {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  flex-shrink: 0;
+}
+
+.swatch-meta {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.swatch-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1E293B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.swatch-code {
+  font-size: 0.7rem;
+  color: #64748B;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.paint-summary-callout {
+  background: #FFFFFF;
+  border: 1px solid #DDD6CB;
+  border-left: 4px solid var(--color-accent, #C2623B);
+  border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+}
+
+.pdp-empty-note,
+.pdp-loading-inline {
+  font-size: 0.82rem;
+  color: #64748B;
+  padding: 0.4rem 0;
+}
+
+/* Sold-out / Unavailable option pill on PDP */
+.pdp-option-card.sold-out {
+  opacity: 0.52;
+  background: #F8FAFC;
+  border-style: dashed;
+  text-decoration: line-through;
+}
+
+.pdp-stock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.pdp-stock-pill.in { background: #DCFCE7; color: #166534; }
+.pdp-stock-pill.low { background: #FEF3C7; color: #92400E; }
+.pdp-stock-pill.out { background: #FEE2E2; color: #991B1B; }
+
+/* Listing Card "X options ▾" Pill (Devshree Terracotta/Ivory Branding) */
+.btn-product-options-pill {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--color-accent, #C2623B);
+  background: #FFF7F4;
+  border: 1.5px solid var(--color-accent, #C2623B);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.btn-product-options-pill:hover {
+  background: var(--color-accent, #C2623B);
+  color: #FFFFFF;
+}
+
+/* Quick Options Modal (Screenshots 2-4 Inspired, Devshree Theme) */
+.quick-opts-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.quick-opts-backdrop.active {
+  display: flex;
+}
+.quick-opts-dialog {
+  background: #FFFFFF;
+  border-radius: 16px;
+  max-width: 560px;
+  width: 100%;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+}
+.quick-opts-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #ECE7DF;
+  background: #FAF8F5;
+}
+.quick-opts-prod-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.quick-opts-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: #FFFFFF;
+  border: 1px solid #E5DFD5;
+  padding: 3px;
+  flex-shrink: 0;
+}
+.quick-opts-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #1E293B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.quick-opts-sub {
+  font-size: 0.76rem;
+  color: #64748B;
+}
+.quick-opts-close {
+  background: #FFFFFF;
+  border: 1px solid #E5DFD5;
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: #475569;
+  flex-shrink: 0;
+}
+.quick-opts-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding: 0.8rem 1.25rem;
+  border-bottom: 1px solid #F1ECE4;
+  background: #FFFFFF;
+}
+.qo-filter-dropdown-wrap {
+  position: relative;
+}
+.qo-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1.5px solid #D6CFC4;
+  font-size: 0.82rem;
+  color: #334155;
+  cursor: pointer;
+}
+.qo-filter-pill.filtered,
+.qo-filter-pill:hover {
+  border-color: var(--color-accent, #C2623B);
+  background: #FFF7F4;
+}
+.qo-pill-val {
+  color: var(--color-accent, #C2623B);
+}
+.qo-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 150px;
+  background: #FFFFFF;
+  border: 1px solid #E5DFD5;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+  padding: 0.35rem;
+  display: none;
+  z-index: 30;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.qo-dropdown-menu.open {
+  display: flex;
+  flex-direction: column;
+}
+.qo-dropdown-opt {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  cursor: pointer;
+  color: #1E293B;
+}
+.qo-dropdown-opt:hover {
+  background: #FAF8F5;
+}
+.qo-dropdown-opt.active {
+  background: #FFF0EA;
+  color: var(--color-accent, #C2623B);
+  font-weight: 700;
+}
+.quick-opts-list {
+  padding: 0.85rem 1.25rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.qo-variant-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #E5DFD5;
+  border-radius: 12px;
+  background: #FFFFFF;
+}
+.qo-variant-row.sold-out {
+  opacity: 0.6;
+  background: #F8FAFC;
+}
+.qo-row-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.qo-row-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: contain;
+  border: 1px solid #F1ECE4;
+  padding: 2px;
+  flex-shrink: 0;
+}
+.qo-row-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1E293B;
+}
+.qo-row-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0;
+}
+.qo-disc-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #15803D;
+  background: #DCFCE7;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.qo-stock-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.qo-stock-tag.in { color: #166534; }
+.qo-stock-tag.low { color: #B45309; }
+.qo-stock-tag.out { color: #DC2626; }
+.qo-row-prices {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.qo-price {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #1E293B;
+}
+.qo-mrp {
+  font-size: 0.78rem;
+  color: #94A3B8;
+  text-decoration: line-through;
+}
+.qo-add-btn {
+  padding: 0.45rem 1.15rem;
+  border-radius: 8px;
+  border: 1.5px solid var(--color-accent, #C2623B);
+  background: #FFFFFF;
+  color: var(--color-accent, #C2623B);
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+.qo-add-btn:hover:not(:disabled),
+.qo-add-btn.added {
+  background: var(--color-accent, #C2623B);
+  color: #FFFFFF;
+}
+.qo-add-btn:disabled {
+  border-color: #CBD5E1;
+  color: #94A3B8;
+  cursor: not-allowed;
+}

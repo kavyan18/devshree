@@ -1114,7 +1114,22 @@
           </button>
         </div>
 
-        <div class="catalog-sort-wrap">
+        <div class="catalog-sort-wrap" style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+          <select id="catalog-size-filter" class="catalog-sort-select" aria-label="Filter by size">
+            <option value="all">Size: All</option>
+          </select>
+          <select id="catalog-price-filter" class="catalog-sort-select" aria-label="Filter by price">
+            <option value="all">Price: All</option>
+            <option value="0-500">Under ₹500</option>
+            <option value="500-2000">₹500 – ₹2,000</option>
+            <option value="2000-5000">₹2,000 – ₹5,000</option>
+            <option value="5000-999999">₹5,000+</option>
+          </select>
+          <select id="catalog-stock-filter" class="catalog-sort-select" aria-label="Filter by stock">
+            <option value="all">Stock: All</option>
+            <option value="in">In Stock</option>
+            <option value="out">Out of Stock</option>
+          </select>
           <label for="catalog-sort-select" class="catalog-sort-label">Sort:</label>
           <select id="catalog-sort-select" class="catalog-sort-select">
             <option value="featured">Featured First</option>

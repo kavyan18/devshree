@@ -5,7 +5,7 @@
  */
 
 import { getCurrentUser, requireAuth } from './auth.js';
-import { getCart, getCartTotals, clearCart, getStoreShippingConfig, calculateShippingFee } from './cart.js';
+import { getCart, getCartTotals, clearCart, getStoreShippingConfig, calculateShippingFee, formatCartItemSummary } from './cart.js';
 import { createOrderAndInvoice, openInvoiceViewer, openOrderTrackingModal } from './orders.js';
 import { formatINR, showToast, escapeHTML, getStorage } from './utils.js';
 import { 
@@ -479,6 +479,8 @@ function getStep2PaymentHtml() {
                 const price = item.price || item.productSnapshot?.price || 0;
                 const image = item.image || item.productSnapshot?.image || 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=100&auto=format&fit=crop&q=80';
                 const qty = item.quantity || 1;
+                const specText = formatCartItemSummary(item);
+                const paintHex = item.configuration?.paint?.hexCode;
                 return `
                   <div class="checkout-item-row">
                     <div class="checkout-item-thumb-box">
@@ -488,6 +490,12 @@ function getStep2PaymentHtml() {
                     <div class="checkout-item-info">
                       <h5 class="checkout-item-title" title="${escapeHTML(name)}">${escapeHTML(name)}</h5>
                       <span class="checkout-item-brand">${escapeHTML(brand)}</span>
+                      ${specText ? `
+                        <div style="font-size:0.74rem;color:#64748B;margin-top:2px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                          ${paintHex ? `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${escapeHTML(paintHex)};border:1px solid rgba(0,0,0,0.2);"></span>` : ''}
+                          <span>${escapeHTML(specText)}</span>
+                        </div>
+                      ` : ''}
                     </div>
                     <strong class="checkout-item-total">${formatINR(price * qty)}</strong>
                   </div>
@@ -973,8 +981,42 @@ export function openRazorpaySimulationModal() {
 async function executeOrderPlacement(paymentMethod, paymentStatus, utrNumber = '') {
   const user = getCurrentUser();
   const address = window.__devshree_checkout_address || {};
-  const totals = currentCheckoutTotals || getCartTotals() || { total: 0, subtotal: 0, shipping: 0 };
-  const items = currentCheckoutItems || [];
+  let totals = currentCheckoutTotals || getCartTotals() || { total: 0, subtotal: 0, shipping: 0 };
+  let items = currentCheckoutItems || [];
+
+  // Server-Side Trusted Price & Stock Revalidation (never trust browser prices)
+  if (typeof fetch !== 'undefined' && typeof window !== 'undefined' && window.location.protocol.startsWith('http')) {
+    try {
+      const revRes = await fetch('/api/checkout/revalidate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items })
+      });
+      if (revRes.ok) {
+        const revData = await revRes.json();
+        if (revData && revData.success && Array.isArray(revData.items)) {
+          items = revData.items.map(ri => ({
+            ...ri,
+            price: ri.trustedUnitPrice ?? ri.price ?? ri.productSnapshot?.price
+          }));
+          const shipping = calculateShippingFee(revData.subtotal);
+          totals = {
+            ...totals,
+            subtotal: revData.subtotal,
+            gstAmount: revData.gstAmount,
+            shipping,
+            total: revData.grandTotal + shipping
+          };
+        }
+      } else if (revRes.status === 409) {
+        const errData = await revRes.json().catch(() => ({}));
+        showToast(errData.error || 'Selected item is out of stock.', 'error');
+        return;
+      }
+    } catch (_) {
+      // Static/offline mode fallback continues cleanly
+    }
+  }
 
   // Normalize payment method to canonical schema enum
   let canonicalPaymentMethod = 'Cash on Delivery (COD)';
@@ -1034,7 +1076,9 @@ async function executeOrderPlacement(paymentMethod, paymentStatus, utrNumber = '
       name: i.name || i.productSnapshot?.name,
       brand: i.brand || i.productSnapshot?.brand,
       price: i.price || i.productSnapshot?.price,
-      quantity: i.quantity || 1
+      quantity: i.quantity || 1,
+      ...(i.configuration ? { configuration: i.configuration } : {}),
+      ...(formatCartItemSummary(i) ? { specSummary: formatCartItemSummary(i) } : {})
     })),
     subtotal: totals.subtotal || 0,
     shipping: totals.shipping || 0,
