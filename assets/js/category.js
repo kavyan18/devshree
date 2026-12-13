@@ -8,7 +8,7 @@
  * 5. Full shopping capabilities: Quick View modal, Cart Drawer, Wishlist, WhatsApp alerts.
  */
 
-import { getAllAvailableProducts, getProductById } from './products.js';
+import { getAllAvailableProducts, getProductById, fetchProductFullDetails } from './products.js';
 import { getActiveCategories, getSubcategoriesForCategory, DEFAULT_CATEGORIES } from './categories-data.js';
 import { addToCart, initCartBadge, getCart, getCartCount, getCartTotals, updateQuantity, removeFromCart, initStoreShippingSync } from './cart.js';
 import { initWishlistBadge, isInWishlist, toggleWishlist } from './wishlist.js';
@@ -510,8 +510,12 @@ async function openQuickViewModal(productId) {
   const closeBtn = document.getElementById('modal-close-btn');
   if (!modal || !body) return;
 
-  const product = await getProductById(productId);
+  const product = await fetchProductFullDetails(productId) || await getProductById(productId);
   if (!product) return;
+
+  const variants = Array.isArray(product.variants) ? product.variants.filter(v => v.isAvailable !== false) : [];
+  let selectedVariant = variants.find(v => Number(v.stock || 0) > 0) || variants[0] || null;
+  const displayPrice = selectedVariant ? Number(selectedVariant.price) : Number(product.price);
 
   body.innerHTML = `
     <div style="display:flex; gap:1.5rem; flex-wrap:wrap;">
@@ -521,7 +525,23 @@ async function openQuickViewModal(productId) {
       <div style="flex:1.2; min-width:280px; display:flex; flex-direction:column; gap:0.75rem;">
         <span style="font-size:0.75rem; color:var(--color-accent); font-weight:700; text-transform:uppercase;">${escapeHTML(product.brand || 'Devshree')}</span>
         <h2 style="font-size:1.25rem; font-weight:700; margin:0;">${escapeHTML(product.name)}</h2>
-        <div style="font-size:1.35rem; font-weight:800; color:var(--color-accent);">${formatINR(product.price)}</div>
+        <div id="cat-qv-price" style="font-size:1.35rem; font-weight:800; color:var(--color-accent);">${formatINR(displayPrice)}</div>
+        ${variants.length > 0 ? `
+          <div>
+            <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.06em;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:0.35rem;">SIZE</div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+              ${variants.map(v => {
+                const isSoldOut = Number(v.stock || 0) <= 0;
+                const isActive = selectedVariant && String(selectedVariant.id) === String(v.id);
+                return `
+                  <button type="button" class="pdp-option-card ${isActive ? 'active' : ''} ${isSoldOut ? 'sold-out' : ''}" data-cat-qv-var="${escapeHTML(v.id)}" style="padding:0.38rem 0.75rem;">
+                    <span class="opt-title">${escapeHTML(v.label)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
         <p style="font-size:0.85rem; color:var(--color-text-secondary); line-height:1.5;">${escapeHTML(product.description || 'Verified architectural trade hardware item.')}</p>
         <div style="display:flex; gap:0.75rem; margin-top:auto;">
           <button type="button" class="btn btn-primary" id="modal-add-cart-action" style="flex:1;">Add to Cart</button>
@@ -533,9 +553,28 @@ async function openQuickViewModal(productId) {
 
   modal.classList.add('is-open');
 
+  body.querySelectorAll('[data-cat-qv-var]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedVariant = variants.find(v => String(v.id) === String(btn.dataset.catQvVar)) || selectedVariant;
+      body.querySelectorAll('[data-cat-qv-var]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const priceEl = body.querySelector('#cat-qv-price');
+      if (priceEl && selectedVariant) priceEl.textContent = formatINR(Number(selectedVariant.price));
+    });
+  });
+
   const addAction = body.querySelector('#modal-add-cart-action');
   addAction?.addEventListener('click', () => {
-    addToCart(product.id, 1);
+    const cfg = selectedVariant ? {
+      unitPrice: Number(selectedVariant.price),
+      configuration: {
+        variantId: selectedVariant.id,
+        variantLabel: selectedVariant.label,
+        size: selectedVariant.label,
+        attributes: selectedVariant.attributes || { Size: selectedVariant.label }
+      }
+    } : null;
+    addToCart(product.id, 1, product, cfg);
     addAction.textContent = '✓ Added to Cart!';
     setTimeout(() => { modal.classList.remove('is-open'); }, 800);
   });

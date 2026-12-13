@@ -51,6 +51,7 @@ import {
   fetchProducts, 
   getProductById, 
   getAllAvailableProducts,
+  fetchProductFullDetails,
   seedFirestoreCatalog, 
   isCatalogSeeded 
 } from './products.js';
@@ -2013,7 +2014,7 @@ function initQuickViewModal() {
  * Populate and Open Quick View Modal
  */
 async function openQuickView(productId) {
-  let product = await getProductById(productId);
+  let product = await fetchProductFullDetails(productId) || await getProductById(productId);
   if (!product) {
     const allProds = getAllAvailableProducts();
     product = allProds.find(p => String(p.id) === String(productId));
@@ -2024,9 +2025,13 @@ async function openQuickView(productId) {
   const body = document.getElementById('modal-dynamic-body');
   if (!modal || !body) return;
 
-  const discount = calculateDiscount(product.price, product.compareAtPrice, product.discountPercentage);
+  const variants = Array.isArray(product.variants) ? product.variants.filter(v => v.isAvailable !== false) : [];
+  let selectedVariant = variants.find(v => Number(v.stock || 0) > 0) || variants[0] || null;
+  const displayPrice = selectedVariant ? Number(selectedVariant.price) : Number(product.price);
+  const displayCompare = selectedVariant ? (selectedVariant.compareAtPrice ? Number(selectedVariant.compareAtPrice) : null) : product.compareAtPrice;
+  const discount = calculateDiscount(displayPrice, displayCompare, selectedVariant ? null : product.discountPercentage);
   const inWishlist = isInWishlist(product.id);
-  const comparePrice = product.compareAtPrice || (discount > 0 ? Math.round(product.price / (1 - discount / 100)) : null);
+  const comparePrice = displayCompare || (discount > 0 ? Math.round(displayPrice / (1 - discount / 100)) : null);
   const stockLimit = (typeof product.stock === 'number' && !isNaN(product.stock)) 
     ? product.stock 
     : (parseInt(product.stock, 10) || 50);
@@ -2152,9 +2157,9 @@ async function openQuickView(productId) {
 
         <div class="modal-pricing-box">
           <div class="modal-price-main">
-            <span class="modal-price-current">${formatINR(product.price)}</span>
-            ${comparePrice ? `<span class="modal-price-mrp">${formatINR(comparePrice)}</span>` : ''}
-            ${discount > 0 && comparePrice ? `<span class="modal-savings-tag">Save ${formatINR(comparePrice - product.price)} (${discount}% OFF)</span>` : ''}
+            <span class="modal-price-current" id="qv-price-current">${formatINR(displayPrice)}</span>
+            <span class="modal-price-mrp" id="qv-price-mrp" style="${comparePrice ? '' : 'display:none;'}">${comparePrice ? formatINR(comparePrice) : ''}</span>
+            <span class="modal-savings-tag" id="qv-savings-tag" style="${discount > 0 && comparePrice ? '' : 'display:none;'}">${discount > 0 && comparePrice ? `Save ${formatINR(comparePrice - displayPrice)} (${discount}% OFF)` : ''}</span>
           </div>
           <div class="modal-gst-note">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -2165,6 +2170,24 @@ async function openQuickView(productId) {
             <span>Price inclusive of all taxes &bull; Official GST Tax Invoice included</span>
           </div>
         </div>
+
+        ${variants.length > 0 ? `
+          <div id="qv-size-options" style="margin: 0.35rem 0 0.75rem;">
+            <div style="font-size:0.75rem;font-weight:800;letter-spacing:0.06em;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:0.45rem;">SIZE</div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+              ${variants.map(v => {
+                const isSoldOut = Number(v.stock || 0) <= 0;
+                const isActive = selectedVariant && String(selectedVariant.id) === String(v.id);
+                return `
+                  <button type="button" class="pdp-option-card ${isActive ? 'active' : ''} ${isSoldOut ? 'sold-out' : ''}" data-qv-var-id="${escapeHTML(v.id)}" style="padding:0.42rem 0.85rem;">
+                    <span class="opt-title">${escapeHTML(v.label)}</span>
+                    ${isSoldOut ? `<span class="opt-sub" style="color:#DC2626;font-size:0.65rem;">Sold Out</span>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
 
         <div class="modal-description-text">
           ${escapeHTML(product.description || 'Premium architectural-grade hardware and trade supplies carefully curated for longevity and superior performance.')}
@@ -2242,17 +2265,70 @@ async function openQuickView(productId) {
     qtyInput.value = current + 1;
   });
 
+  const syncQvVariantUI = () => {
+    const addBtn = document.getElementById('modal-add-cart-btn');
+    const buyBtn = document.getElementById('modal-buy-now-btn');
+    if (!selectedVariant) return;
+    const p = Number(selectedVariant.price);
+    const mrp = selectedVariant.compareAtPrice ? Number(selectedVariant.compareAtPrice) : null;
+    const disc = mrp && mrp > p ? Math.round(((mrp - p) / mrp) * 100) : 0;
+    const pEl = document.getElementById('qv-price-current');
+    const mrpEl = document.getElementById('qv-price-mrp');
+    const savEl = document.getElementById('qv-savings-tag');
+    const skuEl = body.querySelector('.modal-sku-chip');
+    if (pEl) pEl.textContent = formatINR(p);
+    if (mrpEl) {
+      mrpEl.textContent = mrp && mrp > p ? formatINR(mrp) : '';
+      mrpEl.style.display = mrp && mrp > p ? '' : 'none';
+    }
+    if (savEl) {
+      savEl.textContent = disc > 0 ? `Save ${formatINR(mrp - p)} (${disc}% OFF)` : '';
+      savEl.style.display = disc > 0 ? '' : 'none';
+    }
+    if (skuEl && selectedVariant.sku) skuEl.textContent = `SKU: ${selectedVariant.sku}`;
+
+    const soldOut = Number(selectedVariant.stock || 0) <= 0;
+    if (addBtn) {
+      addBtn.disabled = soldOut;
+      addBtn.querySelector('span').textContent = soldOut ? 'Out of Stock' : 'Add to Cart';
+    }
+    if (buyBtn) buyBtn.disabled = soldOut;
+  };
+  syncQvVariantUI();
+
+  body.querySelectorAll('[data-qv-var-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const vid = btn.dataset.qvVarId;
+      selectedVariant = variants.find(v => String(v.id) === String(vid)) || selectedVariant;
+      body.querySelectorAll('[data-qv-var-id]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      syncQvVariantUI();
+    });
+  });
+
+  const buildQvCartConfig = () => selectedVariant ? {
+    unitPrice: Number(selectedVariant.price),
+    configuration: {
+      variantId: selectedVariant.id,
+      variantLabel: selectedVariant.label,
+      size: selectedVariant.label,
+      attributes: selectedVariant.attributes || { Size: selectedVariant.label }
+    }
+  } : null;
+
   document.getElementById('modal-add-cart-btn')?.addEventListener('click', () => {
+    if (selectedVariant && Number(selectedVariant.stock || 0) <= 0) return;
     const qty = parseInt(qtyInput.value, 10) || 1;
-    addToCart(product.id, qty, product);
+    addToCart(product.id, qty, product, buildQvCartConfig());
     modal.classList.remove('active');
     document.body.style.overflow = '';
     openCartDrawer();
   });
 
   document.getElementById('modal-buy-now-btn')?.addEventListener('click', () => {
+    if (selectedVariant && Number(selectedVariant.stock || 0) <= 0) return;
     const qty = parseInt(qtyInput.value, 10) || 1;
-    addToCart(product.id, qty, product);
+    addToCart(product.id, qty, product, buildQvCartConfig());
     modal.classList.remove('active');
     document.body.style.overflow = '';
     handleInstantCheckout();
