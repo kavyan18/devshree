@@ -164,7 +164,8 @@ export function getActiveCategories() {
         image: c.image || 'assets/images/cat_hardware.jpg',
         imageUrl: c.imageUrl || 'assets/images/cat_hardware.jpg',
         badgeClass: 'hardware',
-        displayOrder: 1
+        isEnabled: c.isEnabled !== false,
+        displayOrder: c.displayOrder != null ? Number(c.displayOrder) : 1
       };
     }
     if (c.id === 'cat-electric' || c.id === 'cat-electrical') {
@@ -175,7 +176,8 @@ export function getActiveCategories() {
         slug: 'electric',
         icon: '⚡',
         badgeClass: 'electrical',
-        displayOrder: 2
+        isEnabled: c.isEnabled !== false,
+        displayOrder: c.displayOrder != null ? Number(c.displayOrder) : 2
       };
     }
     if (c.id === 'cat-plumbing') {
@@ -185,7 +187,8 @@ export function getActiveCategories() {
         slug: 'plumbing',
         icon: '🚰',
         badgeClass: 'plumbing',
-        displayOrder: 3
+        isEnabled: c.isEnabled !== false,
+        displayOrder: c.displayOrder != null ? Number(c.displayOrder) : 3
       };
     }
     if (c.id === 'cat-paints') {
@@ -195,7 +198,8 @@ export function getActiveCategories() {
         slug: 'paints',
         icon: '🎨',
         badgeClass: 'paints',
-        displayOrder: 4
+        isEnabled: c.isEnabled !== false,
+        displayOrder: c.displayOrder != null ? Number(c.displayOrder) : 4
       };
     }
     if (c.id === 'cat-lamination') {
@@ -205,10 +209,11 @@ export function getActiveCategories() {
         slug: 'lamination',
         icon: '🪵',
         badgeClass: 'lamination',
-        displayOrder: 5
+        isEnabled: c.isEnabled !== false,
+        displayOrder: c.displayOrder != null ? Number(c.displayOrder) : 5
       };
     }
-    return c;
+    return { ...c, isEnabled: c.isEnabled !== false };
   });
 
   // Core categories can NEVER be deleted
@@ -230,6 +235,56 @@ export function getActiveCategories() {
   // Sort ascending by displayOrder
   deduped.sort((a, b) => (Number(a.displayOrder || 99) - Number(b.displayOrder || 99)));
   return deduped;
+}
+
+/**
+ * Get only storefront-enabled categories sorted by displayOrder
+ * @returns {Array}
+ */
+export function getVisibleStorefrontCategories() {
+  return getActiveCategories().filter(c => c.isEnabled !== false);
+}
+
+/**
+ * Enable or disable a category for storefront display
+ * @param {string} categoryId
+ * @returns {Promise<boolean>} new enabled state
+ */
+export async function toggleCategoryEnabled(categoryId) {
+  const list = getActiveCategories();
+  const idx = list.findIndex(c => c.id === categoryId);
+  if (idx < 0) return true;
+  const nextEnabled = list[idx].isEnabled === false;
+  list[idx] = { ...list[idx], isEnabled: nextEnabled, updatedAt: new Date().toISOString() };
+  saveActiveCategories(list);
+  return nextEnabled;
+}
+
+/**
+ * Move a category up or down in display order
+ * @param {string} categoryId
+ * @param {'up'|'down'} direction
+ */
+export async function reorderCategory(categoryId, direction = 'up') {
+  const list = getActiveCategories().map((c, idx) => ({ ...c, displayOrder: idx + 1 }));
+  const idx = list.findIndex(c => c.id === categoryId);
+  if (idx < 0) return list;
+  const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+  if (targetIdx < 0 || targetIdx >= list.length) return list;
+  [list[idx], list[targetIdx]] = [list[targetIdx], list[idx]];
+  const reindexed = list.map((c, i) => ({ ...c, displayOrder: i + 1 }));
+  saveActiveCategories(reindexed);
+  if (isSupabaseConfigured && !isTestingEnvironment) {
+    try {
+      const client = await getSupabaseClient();
+      if (client) {
+        await Promise.all(reindexed.map(c =>
+          client.from('categories').update({ display_order: c.displayOrder }).eq('id', c.id)
+        ));
+      }
+    } catch (_) {}
+  }
+  return reindexed;
 }
 
 /**

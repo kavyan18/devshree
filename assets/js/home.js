@@ -7,14 +7,14 @@
 import { MOCK_CATEGORIES, MOCK_PRODUCTS, STORE_INFO } from './mock-data.js';
 import { formatINR, calculateDiscount, escapeHTML, showToast, getStorage, setStorage } from './utils.js';
 import { renderCustomerFeedback, initFeedbackSystem, openFeedbackModal } from './feedback.js';
-import { 
-  addToCart, 
-  getCart, 
-  updateQuantity, 
-  removeFromCart, 
-  getCartCount, 
-  getCartTotals, 
-  clearCart, 
+import {
+  addToCart,
+  getCart,
+  updateQuantity,
+  removeFromCart,
+  getCartCount,
+  getCartTotals,
+  clearCart,
   initCartBadge,
   initStoreShippingSync,
   updateStorefrontShippingElements,
@@ -22,58 +22,59 @@ import {
 } from './cart.js';
 import { openQuickOptionsModal } from './quick-options-modal.js';
 import { toggleWishlist, isInWishlist, getWishlistCount, initWishlistBadge } from './wishlist.js';
-import { 
-  registerCustomer, 
-  loginCustomer, 
-  loginWithGoogle, 
-  logoutCustomer, 
-  resetPassword, 
-  getCurrentUser, 
-  listenAuthState, 
-  requireAuth, 
-  openAuthModal, 
-  closeAuthModal, 
+import {
+  registerCustomer,
+  loginCustomer,
+  loginWithGoogle,
+  logoutCustomer,
+  resetPassword,
+  getCurrentUser,
+  listenAuthState,
+  requireAuth,
+  openAuthModal,
+  closeAuthModal,
   switchAuthTab,
   updateHeaderAuthUI,
   isAdminEmail,
   checkIsUserAdmin,
   notifyAuthChange
 } from './auth.js';
-import { 
-  createOrderAndInvoice, 
-  openUserInvoicesModal, 
+import {
+  createOrderAndInvoice,
+  openUserInvoicesModal,
   openInvoiceViewer,
   openOrderTrackingModal
 } from './orders.js';
 import { openCheckoutModal, closeCheckoutModal } from './checkout.js';
-import { 
-  fetchCategories, 
-  fetchProducts, 
-  getProductById, 
+import {
+  fetchCategories,
+  fetchProducts,
+  getProductById,
   getAllAvailableProducts,
   fetchProductFullDetails,
-  seedFirestoreCatalog, 
-  isCatalogSeeded 
+  seedFirestoreCatalog,
+  isCatalogSeeded
 } from './products.js';
 export { getAllAvailableProducts };
 import { setupOrderNotificationsListener } from './order-notifications.js';
-import { 
-  DEVSHREE_CATALOGS, 
-  DEVSHREE_CATEGORIES, 
-  getActiveCatalogs, 
+import {
+  DEVSHREE_CATALOGS,
+  DEVSHREE_CATEGORIES,
+  getActiveCatalogs,
   fetchActiveCatalogs,
-  openPdfViewerModal, 
-  closePdfViewerModal 
+  openPdfViewerModal,
+  closePdfViewerModal
 } from './catalogs-data.js';
-import { 
-  DEFAULT_OFFERS, 
-  getActiveOffers 
+import {
+  DEFAULT_OFFERS,
+  getActiveOffers
 } from './offers-data.js';
-import { 
-  getActiveCategories, 
-  getSubcategoriesForCategory, 
+import {
+  getActiveCategories,
+  getVisibleStorefrontCategories,
+  getSubcategoriesForCategory,
   formatCategoryName,
-  formatSubcategoryName 
+  formatSubcategoryName
 } from './categories-data.js';
 
 // Helper to get all available products imported from products.js
@@ -120,36 +121,37 @@ async function initDevshreeHome() {
   }
 
   // 1. Initialize all interactive UI controls immediately on 0ms first paint
-  try { checkCatalogSyncUrl(); } catch (e) {}
-  try { initHeaderAndNavigation(); } catch (e) {}
-  try { initHeaderCategoryNav(); } catch (e) {}
-  try { initSearchUI(); } catch (e) {}
-  try { initAuthUI(); } catch (e) {}
-  try { initTopCategoriesBar(); } catch (e) {}
-  try { initCatalogToolbar(); } catch (e) {}
-  try { renderSubcategorySidebar('', ''); } catch (e) {}
-  try { initShopByCategoryRail(); } catch (e) {}
-  try { initOffersCarousel(); } catch (e) {}
-  try { initHomeCatalogsCarousel(); } catch (e) {}
-  try { initSyncButton(); } catch (e) {}
-  try { initQuickViewModal(); } catch (e) {}
-  try { initCartDrawer(); } catch (e) {}
-  try { initTrackingAndCheckoutModals(); } catch (e) {}
-  try { initNewsletterForm(); } catch (e) {}
+  try { checkCatalogSyncUrl(); } catch (e) { }
+  try { initHeaderAndNavigation(); } catch (e) { }
+  try { initHeaderCategoryNav(); } catch (e) { }
+  try { initSearchUI(); } catch (e) { }
+  try { initAuthUI(); } catch (e) { }
+  try { initTopCategoriesBar(); } catch (e) { }
+  try { initCatalogToolbar(); } catch (e) { }
+  try { renderSubcategorySidebar('', ''); } catch (e) { }
+  try { initShopByCategoryRail(); } catch (e) { }
+  try { initOffersCarousel(); } catch (e) { }
+  try { initHomeCatalogsCarousel(); } catch (e) { }
+  try { initSyncButton(); } catch (e) { }
+  try { initQuickViewModal(); } catch (e) { }
+  try { initCartDrawer(); } catch (e) { }
+  try { initTrackingAndCheckoutModals(); } catch (e) { }
+  try { initNewsletterForm(); } catch (e) { }
 
-  // 2. Load catalog, deals, sections, and shipping sync in parallel
+  // 2. Load catalog, sections, and shipping sync in parallel
   await Promise.allSettled([
     renderCatalogGrid(),
-    renderDealsRail(),
     renderProductSections(),
     initStoreShippingSync()
   ]);
-  try { renderCategories(); } catch (e) {}
-  try { renderReviews(); } catch (e) {}
-  try { initFeedbackSystem(); } catch (e) {}
-  try { initCartBadge(); } catch (e) {}
-  try { initWishlistBadge(); } catch (e) {}
-  try { setupOrderNotificationsListener(); } catch (e) {}
+  try { initTopCategoriesBar(); } catch (e) { }
+  try { renderAllCategoriesMegaMenu(); } catch (e) { }
+  try { renderCategories(); } catch (e) { }
+  try { renderReviews(); } catch (e) { }
+  try { initFeedbackSystem(); } catch (e) { }
+  try { initCartBadge(); } catch (e) { }
+  try { initWishlistBadge(); } catch (e) { }
+  try { setupOrderNotificationsListener(); } catch (e) { }
 }
 
 if (document.readyState === 'loading') {
@@ -377,7 +379,7 @@ function initSearchUI() {
     const allProds = getAllAvailableProducts();
     const matched = allProds.filter(p => {
       const matchCat = !selectedCat || p.categoryId === selectedCat;
-      const matchText = 
+      const matchText =
         p.name.toLowerCase().includes(lowerQuery) ||
         (p.brand && p.brand.toLowerCase().includes(lowerQuery)) ||
         (p.sku && p.sku.toLowerCase().includes(lowerQuery)) ||
@@ -433,7 +435,7 @@ function initSearchUI() {
 
         <div class="search-results-list">
           ${topMatches.map(product => {
-            return `
+      return `
               <div class="search-result-row" data-product-id="${product.id}" tabindex="0">
                 <div class="search-result-thumb">
                   <img src="${product.image}" alt="${escapeHTML(product.name)}" loading="lazy" />
@@ -462,7 +464,7 @@ function initSearchUI() {
                 </div>
               </div>
             `;
-          }).join('')}
+    }).join('')}
         </div>
 
         <div class="search-dropdown-action-bar">
@@ -632,7 +634,7 @@ function filterProductsByQuery(query, category) {
   const allProds = getAllAvailableProducts();
   const matched = allProds.filter(p => {
     const matchCat = !category || p.categoryId === category;
-    const matchText = !query || 
+    const matchText = !query ||
       p.name.toLowerCase().includes(lowerQuery) ||
       p.brand.toLowerCase().includes(lowerQuery) ||
       p.sku.toLowerCase().includes(lowerQuery) ||
@@ -721,9 +723,9 @@ async function renderCategories() {
 }
 
 /**
- * Create reusable HTML for a single product card
+ * Create reusable HTML for a single product card (Befurbe-Inspired Clean Layout)
  */
-function createProductCardHtml(product) {
+export function createProductCardHtml(product) {
   const activeVars = Array.isArray(product.variants) ? product.variants.filter(v => v.isAvailable !== false) : [];
   const variantCount = product.variantCount > 0 ? product.variantCount : activeVars.length;
   const hasVariants = variantCount > 0;
@@ -732,6 +734,7 @@ function createProductCardHtml(product) {
   const discount = calculateDiscount(effectivePrice, rawCompare, product.discountPercentage);
   const inWishlist = isInWishlist(product.id);
   const comparePrice = rawCompare || (discount > 0 ? Math.round(effectivePrice / (1 - discount / 100)) : null);
+  const productUrl = `product.html?id=${encodeURIComponent(product.id)}`;
 
   let badgeHtml = '';
   if (discount > 0) {
@@ -744,7 +747,7 @@ function createProductCardHtml(product) {
   }
 
   return `
-    <article class="product-card" data-product-id="${product.id}">
+    <article class="product-card befurbe-card" data-product-id="${escapeHTML(product.id)}">
       <div class="product-img-wrap">
         <div class="product-badge-stack">
           ${badgeHtml}
@@ -752,71 +755,50 @@ function createProductCardHtml(product) {
         <button 
           class="product-wishlist-btn ${inWishlist ? 'active' : ''}" 
           data-wishlist-btn 
-          data-product-id="${product.id}"
+          data-product-id="${escapeHTML(product.id)}"
           title="${inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}"
           aria-label="${inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="${inWishlist ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="${inWishlist ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
           </svg>
         </button>
-        <img 
-          src="${product.image}" 
-          alt="${escapeHTML(product.name)}" 
-          class="product-img" 
-          loading="lazy"
-          decoding="async"
-        />
-        <button class="product-quick-view-btn" data-quick-view-btn data-product-id="${product.id}">
-          Quick View
-        </button>
+        <a href="${productUrl}" class="product-img-link" aria-label="${escapeHTML(product.name)}">
+          <img 
+            src="${escapeHTML(product.image || 'assets/images/logo.png')}" 
+            alt="${escapeHTML(product.name)}" 
+            class="product-img" 
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+        <span class="product-speed-pill speed-quick">⚡ Quick</span>
+        ${hasVariants ? `
+          <button type="button" class="product-quick-add-btn product-options-add-btn" data-open-options-id="${escapeHTML(product.id)}" aria-label="Choose options for ${escapeHTML(product.name)}">
+            + Options
+          </button>
+        ` : `
+          <button type="button" class="product-quick-add-btn" data-add-cart-btn data-product-id="${escapeHTML(product.id)}" aria-label="Add ${escapeHTML(product.name)} to cart">
+            + ADD
+          </button>
+        `}
       </div>
 
       <div class="product-body">
         <div class="product-category-brand">
-          <span class="product-brand">${escapeHTML(product.brand)}</span>
+          <span class="product-brand">${escapeHTML(product.brand || 'DEVSHREE')}</span>
+          ${hasVariants ? `<span class="price-options-hint">${variantCount} options</span>` : ''}
         </div>
 
         <h3 class="product-title">
-          <a href="product.html?id=${encodeURIComponent(product.id)}">
+          <a href="${productUrl}">
             ${escapeHTML(product.name)}
           </a>
         </h3>
 
-        <div class="product-rating product-rating-clean" data-product-rating-box="${product.id}">
-          ${(product.reviewCount && product.reviewCount > 0 && product.rating > 0) ? `
-            <div class="rating-stars" aria-label="${product.rating} out of 5 stars">
-              ${renderStars(product.rating)}
-            </div>
-            <span class="rating-score">${Number(product.rating).toFixed(1)}</span>
-            <span class="rating-count">(${product.reviewCount})</span>
-            <button type="button" class="btn-product-review-trigger" data-review-product-id="${product.id}" data-review-product-name="${escapeHTML(product.name)}" title="Add your review">
-              + Review
-            </button>
-          ` : `
-            <span class="rating-no-reviews">☆ No reviews yet</span>
-            <button type="button" class="btn-product-review-trigger" data-review-product-id="${product.id}" data-review-product-name="${escapeHTML(product.name)}" title="Be the first to review this product">
-              ✍️ Review
-            </button>
-          `}
-        </div>
-
         <div class="product-price-block">
-          <span class="price-current">${hasVariants ? `<span style="font-size:0.78rem;font-weight:600;color:#64748B;">From </span>` : ''}${formatINR(effectivePrice)}</span>
-          ${comparePrice ? `<span class="price-original">${formatINR(comparePrice)}</span>` : ''}
-          ${discount > 0 && comparePrice ? `<span class="price-discount-chip">${discount}% OFF</span>` : ''}
-        </div>
-
-        <div class="product-footer" style="display:flex;gap:0.45rem;align-items:center;">
-          ${hasVariants ? `
-            <button type="button" class="btn-add-cart" data-open-options-id="${escapeHTML(product.id)}">
-              Add to Cart
-            </button>
-          ` : `
-            <button class="btn-add-cart" data-add-cart-btn data-product-id="${product.id}">
-              Add to Cart
-            </button>
-          `}
+          <span class="price-current">${hasVariants ? `<span class="price-from-prefix">From </span>` : ''}${formatINR(effectivePrice)}</span>
+          ${comparePrice && comparePrice > effectivePrice ? `<span class="price-original">${formatINR(comparePrice)}</span>` : ''}
         </div>
       </div>
     </article>
@@ -1070,36 +1052,213 @@ function initCatalogToolbar() {
 /**
  * Initialize Top Categories Horizontal Scrollbar (Flipkart/Amazon Reference Style)
  */
+function getCategoryProductCount(catId, allProds = []) {
+  return allProds.filter(p => {
+    const pCat = String(p.categoryId || '').toLowerCase();
+    const target = String(catId || '').toLowerCase();
+    if (pCat === target) return true;
+    if ((target === 'cat-electric' || target === 'cat-electrical') && (pCat === 'cat-electric' || pCat === 'cat-electrical')) return true;
+    return false;
+  }).length;
+}
+
+function renderAllCategoriesMegaMenu() {
+  const wrap = document.getElementById('all-categories-mega-wrap');
+  const btn = document.getElementById('btn-all-categories-mega');
+  const leftEl = document.getElementById('all-cats-mega-left');
+  const rightEl = document.getElementById('all-cats-mega-right');
+  if (!wrap || !btn || !leftEl || !rightEl) return;
+
+  const cats = getVisibleStorefrontCategories();
+  const allProds = getAllAvailableProducts() || [];
+
+  if (cats.length === 0) {
+    leftEl.innerHTML = `<div style="padding:1rem;font-size:0.82rem;color:#6E685F;">No categories available yet. Add categories in Admin.</div>`;
+    rightEl.innerHTML = '';
+    return;
+  }
+
+  let activeCatId = cats[0].id;
+
+  const renderRightPane = (catId) => {
+    const cat = cats.find(c => c.id === catId) || cats[0];
+    if (!cat) return;
+    const subcats = getSubcategoriesForCategory(cat.id);
+    const catProducts = allProds.filter(p => {
+      const pCat = String(p.categoryId || '').toLowerCase();
+      const target = String(cat.id || '').toLowerCase();
+      if (pCat === target) return true;
+      if ((target === 'cat-electric' || target === 'cat-electrical') && (pCat === 'cat-electric' || pCat === 'cat-electrical')) return true;
+      return false;
+    });
+    const count = catProducts.length;
+    const previewProds = catProducts.slice(0, 4);
+
+    rightEl.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;border-bottom:1px solid #ECE7DF;padding-bottom:0.65rem;">
+        <div>
+          <div style="font-size:1rem;font-weight:800;color:#1E1B18;">${escapeHTML(cat.icon || '📦')} ${escapeHTML(cat.name)}</div>
+          <div style="font-size:0.78rem;color:#6E685F;">${escapeHTML(cat.description || 'Verified Devshree supplies')}</div>
+        </div>
+        <a href="category.html?cat=${encodeURIComponent(cat.id)}" class="btn btn-primary btn-sm" style="white-space:nowrap;font-size:0.78rem;">
+          See all (${count}) &rarr;
+        </a>
+      </div>
+      <div class="all-cats-mega-subgrid">
+        ${subcats.length > 0 ? subcats.map(sub => `
+          <a href="category.html?cat=${encodeURIComponent(cat.id)}&subcat=${encodeURIComponent(sub.id)}" class="all-cats-mega-sublink">
+            <span>${escapeHTML(sub.name)}</span>
+            <span style="color:#C2623B;">&rsaquo;</span>
+          </a>
+        `).join('') : `<div style="grid-column:1/-1;font-size:0.82rem;color:#6E685F;">Browse all ${escapeHTML(cat.name)} products</div>`}
+      </div>
+      ${previewProds.length > 0 ? `
+        <div class="mega-preview-section">
+          <div class="mega-preview-heading">Popular in ${escapeHTML(cat.name)}</div>
+          <div class="mega-preview-grid">
+            ${previewProds.map(p => {
+              const pPrice = (p.minVariantPrice != null && Number(p.variantCount || 0) > 0) ? Number(p.minVariantPrice) : Number(p.price || 0);
+              return `
+                <a href="product.html?id=${encodeURIComponent(p.id)}" class="mega-preview-card">
+                  <div class="mega-preview-img-wrap">
+                    <span class="mega-preview-quick">⚡ Quick</span>
+                    <img src="${escapeHTML(p.image || 'assets/images/logo.png')}" alt="${escapeHTML(p.name)}" loading="lazy" />
+                  </div>
+                  <div class="mega-preview-title">${escapeHTML(p.name)}</div>
+                  <div class="mega-preview-price">${formatINR(pPrice)}</div>
+                </a>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : ''}
+    `;
+  };
+
+  leftEl.innerHTML = cats.map((cat, idx) => {
+    const count = getCategoryProductCount(cat.id, allProds);
+    return `
+      <button type="button" class="all-cats-mega-cat-btn ${idx === 0 ? 'active' : ''}" data-mega-cat="${escapeHTML(cat.id)}">
+        <span style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <span>${escapeHTML(cat.icon || '📦')}</span>
+          <span>${escapeHTML(cat.name)}</span>
+        </span>
+        <span class="all-cats-mega-count">${count}</span>
+      </button>
+    `;
+  }).join('');
+
+  renderRightPane(activeCatId);
+
+  leftEl.querySelectorAll('[data-mega-cat]').forEach(catBtn => {
+    const activate = () => {
+      activeCatId = catBtn.dataset.megaCat;
+      leftEl.querySelectorAll('[data-mega-cat]').forEach(b => b.classList.remove('active'));
+      catBtn.classList.add('active');
+      renderRightPane(activeCatId);
+    };
+    catBtn.addEventListener('mouseenter', activate);
+    catBtn.addEventListener('click', () => {
+      window.location.href = `category.html?cat=${encodeURIComponent(catBtn.dataset.megaCat)}`;
+    });
+  });
+
+  if (!btn.dataset.megaBound) {
+    btn.dataset.megaBound = '1';
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = wrap.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', (e) => {
+      if (!wrap.contains(e.target)) {
+        wrap.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+}
+
 function initTopCategoriesBar() {
   const container = document.getElementById('top-categories-scroll');
   const prevBtn = document.getElementById('top-cat-scroll-prev');
   const nextBtn = document.getElementById('top-cat-scroll-next');
   if (!container) return;
 
-  const items = container.querySelectorAll('.top-cat-square-item, .top-cat-item');
-  items.forEach(item => {
-    item.addEventListener('click', (e) => {
-      e.preventDefault();
-      const catId = item.dataset.topCat || item.dataset.catalogCat || '';
-      if (catId) {
-        window.location.href = `category.html?cat=${encodeURIComponent(catId)}`;
-      } else {
-        window.location.href = 'category.html?cat=all';
-      }
-    });
-  });
+  const cats = getVisibleStorefrontCategories();
+  const allProds = getAllAvailableProducts() || [];
 
-  // Desktop Scroll Controls
-  prevBtn?.addEventListener('click', () => {
-    container.scrollBy({ left: -240, behavior: 'smooth' });
-  });
-  nextBtn?.addEventListener('click', () => {
-    container.scrollBy({ left: 240, behavior: 'smooth' });
-  });
+  const defaultSubs = {
+    'cat-hardware': 'Handles, Locks, Hinges & Fittings',
+    'cat-electric': 'Switches, Wires & LED',
+    'cat-electrical': 'Switches, Wires & LED',
+    'cat-plumbing': 'Pipes, Valves & Taps',
+    'cat-paints': 'Emulsions, Putty & Shades',
+    'cat-lamination': 'Mica, Acrylic & Edge Bands'
+  };
+
+  if (cats.length === 0) {
+    container.innerHTML = `<div style="padding:1rem;color:#6E685F;font-size:0.86rem;">No categories configured yet. Add categories in Admin Console.</div>`;
+  } else {
+    container.innerHTML = cats.map((cat, idx) => {
+      const imgSrc = cat.imageUrl || cat.image || 'assets/images/placeholder.webp';
+      const catProds = allProds.filter(p => {
+        const pCat = String(p.categoryId || '').toLowerCase();
+        const target = String(cat.id || '').toLowerCase();
+        if (pCat === target) return true;
+        if ((target === 'cat-electric' || target === 'cat-electrical') && (pCat === 'cat-electric' || pCat === 'cat-electrical')) return true;
+        return false;
+      });
+
+      let maxDiscount = 0;
+      catProds.forEach(p => {
+        const d = calculateDiscount(p.price, p.compareAtPrice, p.discountPercentage);
+        if (d > maxDiscount) maxDiscount = d;
+      });
+      const discountLabel = maxDiscount >= 10
+        ? `UP TO ${maxDiscount}% OFF`
+        : (idx === 0 ? 'UP TO 30% OFF' : 'BEST DEALS');
+
+      const subText = catProds.length > 0
+        ? `${catProds.length} product${catProds.length === 1 ? '' : 's'} available`
+        : (defaultSubs[cat.id] || cat.description || 'Explore range');
+
+      const toneClass = `bento-tone-${(idx % 5) + 1}`;
+      const featuredClass = idx === 0 ? 'bento-cat-card--featured' : '';
+
+      return `
+        <a href="category.html?cat=${encodeURIComponent(cat.id)}" class="bento-cat-card ${featuredClass} ${toneClass}" data-top-cat="${escapeHTML(cat.id)}" data-catalog-cat="${escapeHTML(cat.id)}" title="${escapeHTML(cat.name)}">
+          <div class="bento-cat-media">
+            ${idx === 0 ? `<span class="bento-cat-popular-pill">⭐ Popular</span>` : ''}
+            <span class="bento-cat-discount-flag">${escapeHTML(discountLabel)}</span>
+            <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(cat.name)}" class="bento-cat-img" loading="eager" decoding="async" />
+          </div>
+          <div class="bento-cat-footer">
+            <div>
+              <span class="bento-cat-name">${escapeHTML(cat.name)}</span>
+              <span class="bento-cat-sub">${escapeHTML(subText)}</span>
+            </div>
+            <span class="bento-cat-cta">Shop now &rarr;</span>
+          </div>
+        </a>
+      `;
+    }).join('');
+  }
+
+  // Desktop Scroll Controls (if present)
+  if (prevBtn && !prevBtn.dataset.bound) {
+    prevBtn.dataset.bound = '1';
+    prevBtn.addEventListener('click', () => container.scrollBy({ left: -240, behavior: 'smooth' }));
+  }
+  if (nextBtn && !nextBtn.dataset.bound) {
+    nextBtn.dataset.bound = '1';
+    nextBtn.addEventListener('click', () => container.scrollBy({ left: 240, behavior: 'smooth' }));
+  }
 
   // "See All" header link
   const viewAllBtn = document.getElementById('top-cat-view-all');
-  if (viewAllBtn) {
+  if (viewAllBtn && !viewAllBtn.dataset.bound) {
+    viewAllBtn.dataset.bound = '1';
     viewAllBtn.addEventListener('click', (e) => {
       e.preventDefault();
       window.location.href = 'category.html?cat=all';
@@ -1387,25 +1546,37 @@ async function renderDealsRail() {
   }
 
   track.innerHTML = dealItems.map(p => {
-    const disc = calculateDiscount(p.price, p.compareAtPrice, p.discountPercentage);
-    const comparePrice = p.compareAtPrice || (disc > 0 ? Math.round(p.price / (1 - disc / 100)) : null);
-    
-    let discBadge = disc > 0 ? `${disc}% off` : (p.isBestseller ? 'Bestseller' : 'Deal');
+    const activeVars = Array.isArray(p.variants) ? p.variants.filter(v => v.isAvailable !== false) : [];
+    const hasVariants = (p.variantCount > 0) || activeVars.length > 0;
+    const effectivePrice = (hasVariants && p.minVariantPrice != null) ? Number(p.minVariantPrice) : Number(p.price || 0);
+    const rawCompare = (hasVariants && p.minVariantComparePrice != null) ? Number(p.minVariantComparePrice) : p.compareAtPrice;
+    const disc = calculateDiscount(effectivePrice, rawCompare, p.discountPercentage);
+    const comparePrice = rawCompare || (disc > 0 ? Math.round(effectivePrice / (1 - disc / 100)) : null);
+
+    let discBadge = disc > 0 ? `${disc}% OFF` : (p.isBestseller ? 'BESTSELLER' : 'DEAL');
     if (p.isRegularDeal) {
-      discBadge = disc > 0 ? `${disc}% off • Regular Deal` : 'Regular Deal';
+      discBadge = disc > 0 ? `${disc}% OFF • DEAL` : 'REGULAR DEAL';
     }
 
     const catObj = (typeof MOCK_CATEGORIES !== 'undefined' && Array.isArray(MOCK_CATEGORIES))
       ? MOCK_CATEGORIES.find(c => c.id === p.categoryId)
       : null;
-    const catLabel = catObj ? catObj.name.split(' ')[0] : 'Hardware';
+    const catLabel = p.brand || (catObj ? catObj.name.split(' ')[0] : 'Hardware');
 
     return `
-      <article class="deals-rail-card" data-product-id="${p.id}">
-        <a href="product.html?id=${encodeURIComponent(p.id)}" class="deals-rail-card-img-wrap" style="text-decoration:none;" aria-label="${escapeHTML(p.name)}">
-          <span class="deals-rail-discount-chip ${p.isRegularDeal ? 'regular-deal-chip' : ''}">${escapeHTML(discBadge)}</span>
-          <img src="${p.image}" alt="${escapeHTML(p.name)}" class="deals-rail-card-img" loading="lazy" />
-        </a>
+      <article class="deals-rail-card" data-product-id="${escapeHTML(p.id)}">
+        <div class="deals-rail-card-img-wrap">
+          <a href="product.html?id=${encodeURIComponent(p.id)}" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;text-decoration:none;" aria-label="${escapeHTML(p.name)}">
+            <span class="deals-rail-discount-chip ${p.isRegularDeal ? 'regular-deal-chip' : ''}">${escapeHTML(discBadge)}</span>
+            <img src="${escapeHTML(p.image || 'assets/images/logo.png')}" alt="${escapeHTML(p.name)}" class="deals-rail-card-img" loading="lazy" />
+          </a>
+          <span class="product-speed-pill speed-quick">⚡ Quick</span>
+          ${hasVariants ? `
+            <button type="button" class="product-quick-add-btn product-options-add-btn" data-open-options-id="${escapeHTML(p.id)}" aria-label="Choose options for ${escapeHTML(p.name)}">+ Options</button>
+          ` : `
+            <button type="button" class="product-quick-add-btn" data-add-cart-btn data-product-id="${escapeHTML(p.id)}" aria-label="Add ${escapeHTML(p.name)} to cart">+ ADD</button>
+          `}
+        </div>
         <div class="deals-rail-card-body">
           <span class="deals-rail-card-cat">${escapeHTML(catLabel)}</span>
           <h3 class="deals-rail-card-title" title="${escapeHTML(p.name)}">
@@ -1414,13 +1585,9 @@ async function renderDealsRail() {
             </a>
           </h3>
           <div class="deals-rail-card-price-row">
-            <span class="deals-rail-current-price">${formatINR(p.price)}</span>
-            ${comparePrice ? `<span class="deals-rail-compare-price">${formatINR(comparePrice)}</span>` : ''}
+            <span class="deals-rail-current-price">${hasVariants ? '<span class="price-from-prefix">From </span>' : ''}${formatINR(effectivePrice)}</span>
+            ${comparePrice && comparePrice > effectivePrice ? `<span class="deals-rail-compare-price">${formatINR(comparePrice)}</span>` : ''}
           </div>
-          <button type="button" class="btn-deals-rail-add" data-add-cart-btn data-product-id="${p.id}" aria-label="Add ${escapeHTML(p.name)} to cart">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-            <span>Add</span>
-          </button>
         </div>
       </article>
     `;
@@ -1872,6 +2039,52 @@ function initHeaderCategoryNav() {
   const strip = document.getElementById('header-category-strip');
   if (!strip) return;
 
+  renderAllCategoriesMegaMenu();
+
+  // Sync top header department strip with Admin's enabled & ordered categories
+  const catListEl = document.getElementById('header-cat-list');
+  if (catListEl) {
+    const visibleCats = getVisibleStorefrontCategories();
+    const visibleSet = new Set(visibleCats.map(c => c.id));
+    catListEl.querySelectorAll('.header-cat-item[data-cat]').forEach(li => {
+      li.style.display = visibleSet.has(li.dataset.cat) ? '' : 'none';
+    });
+    // Append any custom Admin-created categories not in static HTML
+    visibleCats.forEach(cat => {
+      if (!catListEl.querySelector(`.header-cat-item[data-cat="${CSS.escape(cat.id)}"]`)) {
+        const subcats = getSubcategoriesForCategory(cat.id);
+        const li = document.createElement('li');
+        li.className = 'header-cat-item has-dropdown';
+        li.dataset.cat = cat.id;
+        li.innerHTML = `
+          <a href="category.html?cat=${encodeURIComponent(cat.id)}" class="header-cat-link" data-cat-id="${escapeHTML(cat.id)}">
+            <span class="header-cat-icon">${escapeHTML(cat.icon || '📦')}</span>
+            <span class="header-cat-name">${escapeHTML(cat.name)}</span>
+            <svg class="header-cat-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </a>
+          <div class="header-cat-dropdown" id="dropdown-${escapeHTML(cat.id)}">
+            <div class="header-cat-dropdown-card">
+              <div class="dropdown-dept-head">
+                <span class="dropdown-dept-icon">${escapeHTML(cat.icon || '📦')}</span>
+                <div class="dropdown-dept-info">
+                  <div class="dropdown-dept-name">${escapeHTML(cat.name)}</div>
+                  <div class="dropdown-dept-desc">${escapeHTML(cat.description || 'Devshree supplies')}</div>
+                </div>
+              </div>
+              <ul class="dropdown-subcat-grid" data-subcat-grid="${escapeHTML(cat.id)}">
+                ${subcats.map(s => `<li><a href="category.html?cat=${encodeURIComponent(cat.id)}&subcat=${encodeURIComponent(s.id)}" class="dropdown-subcat-link" data-cat-id="${escapeHTML(cat.id)}" data-subcat-id="${escapeHTML(s.id)}">${escapeHTML(s.name)}</a></li>`).join('')}
+              </ul>
+              <a href="category.html?cat=${encodeURIComponent(cat.id)}" class="dropdown-dept-all-btn" data-cat-id="${escapeHTML(cat.id)}">View All ${escapeHTML(cat.name)} &rarr;</a>
+            </div>
+          </div>
+        `;
+        const lookbooksItem = catListEl.querySelector('a[href="catalogs.html"]')?.closest('li');
+        if (lookbooksItem) catListEl.insertBefore(li, lookbooksItem);
+        else catListEl.appendChild(li);
+      }
+    });
+  }
+
   // Dynamically populate subcategories for any custom departments added by admin
   try {
     const grids = strip.querySelectorAll('[data-subcat-grid]');
@@ -1909,7 +2122,7 @@ function initHeaderCategoryNav() {
       const catId = subLink.dataset.catId;
       const subcatId = subLink.dataset.subcatId;
       if (catId) {
-        const url = subcatId 
+        const url = subcatId
           ? `category.html?cat=${encodeURIComponent(catId)}&subcat=${encodeURIComponent(subcatId)}`
           : `category.html?cat=${encodeURIComponent(catId)}`;
         window.location.href = url;
@@ -2032,8 +2245,8 @@ async function openQuickView(productId) {
   const discount = calculateDiscount(displayPrice, displayCompare, selectedVariant ? null : product.discountPercentage);
   const inWishlist = isInWishlist(product.id);
   const comparePrice = displayCompare || (discount > 0 ? Math.round(displayPrice / (1 - discount / 100)) : null);
-  const stockLimit = (typeof product.stock === 'number' && !isNaN(product.stock)) 
-    ? product.stock 
+  const stockLimit = (typeof product.stock === 'number' && !isNaN(product.stock))
+    ? product.stock
     : (parseInt(product.stock, 10) || 50);
 
   // Technical Specs Chips
@@ -2176,15 +2389,15 @@ async function openQuickView(productId) {
             <div style="font-size:0.75rem;font-weight:800;letter-spacing:0.06em;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:0.45rem;">SIZE</div>
             <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
               ${variants.map(v => {
-                const isSoldOut = Number(v.stock || 0) <= 0;
-                const isActive = selectedVariant && String(selectedVariant.id) === String(v.id);
-                return `
+    const isSoldOut = Number(v.stock || 0) <= 0;
+    const isActive = selectedVariant && String(selectedVariant.id) === String(v.id);
+    return `
                   <button type="button" class="pdp-option-card ${isActive ? 'active' : ''} ${isSoldOut ? 'sold-out' : ''}" data-qv-var-id="${escapeHTML(v.id)}" style="padding:0.42rem 0.85rem;">
                     <span class="opt-title">${escapeHTML(v.label)}</span>
                     ${isSoldOut ? `<span class="opt-sub" style="color:#DC2626;font-size:0.65rem;">Sold Out</span>` : ''}
                   </button>
                 `;
-              }).join('')}
+  }).join('')}
             </div>
           </div>
         ` : ''}
@@ -2364,6 +2577,7 @@ function initCartDrawer() {
   const headerCartBtn = document.getElementById('header-cart-btn');
   const continueBtn = document.getElementById('cart-continue-btn');
   const checkoutBtn = document.getElementById('cart-checkout-btn');
+  const clearAllBtn = document.getElementById('cart-drawer-clear-all');
 
   const closeCart = () => {
     backdrop?.classList.remove('active');
@@ -2374,6 +2588,11 @@ function initCartDrawer() {
     renderCartDrawerContent();
     backdrop?.classList.add('active');
     document.body.style.overflow = 'hidden';
+  });
+
+  clearAllBtn?.addEventListener('click', () => {
+    clearCart();
+    renderCartDrawerContent();
   });
 
   closeBtn?.addEventListener('click', closeCart);
@@ -2394,6 +2613,22 @@ function initCartDrawer() {
   window.addEventListener('devshree:cart-updated', () => {
     renderCartDrawerContent();
   });
+
+  // Auto-open Checkout if navigated from PDP/Category via #checkout
+  if (typeof window !== 'undefined' && window.location.hash === '#checkout') {
+    setTimeout(() => {
+      if (getCartCount() > 0) {
+        openCheckoutModal();
+      } else {
+        renderCartDrawerContent();
+        backdrop?.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+      try {
+        window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+      } catch (_) {}
+    }, 120);
+  }
 }
 
 /**
@@ -2453,6 +2688,11 @@ export function openCartDrawer() {
 function renderCartDrawerContent() {
   const itemsContainer = document.getElementById('cart-drawer-items');
   const countEl = document.getElementById('cart-drawer-count');
+  const clearAllBtn = document.getElementById('cart-drawer-clear-all');
+  const mrpRow = document.getElementById('cart-drawer-mrp-row');
+  const mrpEl = document.getElementById('cart-drawer-mrp');
+  const exclGstEl = document.getElementById('cart-drawer-excl-gst');
+  const gstEl = document.getElementById('cart-drawer-gst');
   const subtotalEl = document.getElementById('cart-drawer-subtotal');
   const shippingEl = document.getElementById('cart-drawer-shipping');
   const totalEl = document.getElementById('cart-drawer-total');
@@ -2464,6 +2704,17 @@ function renderCartDrawerContent() {
   const count = getCartCount();
 
   if (countEl) countEl.textContent = count;
+  if (clearAllBtn) clearAllBtn.style.display = cart.length > 0 ? 'inline-block' : 'none';
+  if (mrpRow && mrpEl) {
+    if (totals.totalMrp > totals.subtotal) {
+      mrpRow.style.display = 'flex';
+      mrpEl.textContent = formatINR(totals.totalMrp);
+    } else {
+      mrpRow.style.display = 'none';
+    }
+  }
+  if (exclGstEl) exclGstEl.textContent = formatINR(totals.priceExclGst);
+  if (gstEl) gstEl.textContent = formatINR(totals.gstAmount);
   if (subtotalEl) subtotalEl.textContent = formatINR(totals.subtotal);
   if (shippingEl) shippingEl.textContent = totals.shipping === 0 ? (totals.subtotal > 0 ? 'FREE' : '₹0') : formatINR(totals.shipping);
   if (totalEl) totalEl.textContent = formatINR(totals.total);
@@ -2972,7 +3223,7 @@ function initHomeCatalogsCarousel() {
       if (Array.isArray(fresh) && JSON.stringify(fresh.map(c => c.id)) !== JSON.stringify(initialCatalogs.map(c => c.id))) {
         renderTrackItems(fresh);
       }
-    }).catch(() => {});
+    }).catch(() => { });
   }
 
   // Next / Prev Smooth Horizontal Scrolling
@@ -3000,11 +3251,9 @@ if (typeof window !== 'undefined' && !window._devshreeHomeCatalogsBound) {
     if (e.key === 'devshree_custom_catalogs') initHomeCatalogsCarousel();
     if (e.key === 'devshree_cached_products') {
       renderProductSections();
-      renderDealsRail();
     }
   });
   window.addEventListener('devshree:products-updated', () => {
     renderProductSections();
-    renderDealsRail();
   });
 }

@@ -8,7 +8,7 @@
   <meta property="og:title" content="Shop by Category &amp; Subcategory | DEVSHREE" />
   <meta property="og:description" content="Explore trade departments and specialized subcategories with verified trade pricing." />
   <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#C2623B" />
+  <meta name="theme-color" content="#ED2024" />
   <link rel="manifest" href="manifest.json" />
 
   <title>Shop by Category &amp; Subcategories | DEVSHREE</title>
@@ -368,6 +368,9 @@
             </div>
           </div>
 
+          <!-- Subcategories Big Photo Grid (No Price, Photo + Name Only) -->
+          <div id="category-subcats-photo-grid" class="cat-subcats-photo-grid" style="display:none;"></div>
+
           <!-- Interactive Controls & Sorting -->
           <div class="catalog-toolbar" id="category-toolbar">
             <div class="catalog-toolbar-left">
@@ -378,6 +381,9 @@
             </div>
 
             <div class="catalog-toolbar-right" style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+              <select id="category-dept-switcher" class="sort-select" aria-label="Switch category">
+                <option value="all">Categories: All</option>
+              </select>
               <select id="category-size-filter" class="sort-select" aria-label="Filter by size">
                 <option value="all">Size: All</option>
               </select>
@@ -404,7 +410,7 @@
           </div>
 
           <!-- Product Grid -->
-          <div class="product-grid category-product-grid" id="category-products-grid">
+          <div class="product-grid befurbe-product-grid category-product-grid" id="category-products-grid">
             <!-- Dynamically populated by category.js with instant 0ms painting -->
           </div>
 
@@ -440,16 +446,33 @@
   <div class="cart-drawer-backdrop" id="cart-drawer-backdrop"></div>
   <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping Cart">
     <div class="cart-drawer-header">
-      <div class="cart-drawer-title-row">
+      <div class="cart-drawer-title-row" style="display:flex;align-items:center;gap:0.65rem;">
         <h3>Your Cart</h3>
         <span class="cart-drawer-count" id="cart-drawer-count">(0)</span>
+        <button type="button" class="btn-link" id="cart-drawer-clear-all" style="font-size:0.76rem;font-weight:700;color:#ED2024;background:none;border:none;cursor:pointer;padding:2px 6px;display:none;">Clear All</button>
       </div>
       <button type="button" class="cart-drawer-close" id="cart-drawer-close" aria-label="Close Cart">&times;</button>
     </div>
     <div class="cart-drawer-items" id="cart-drawer-items"></div>
     <div class="cart-drawer-footer" id="cart-drawer-footer">
+      <div class="cart-subtotal-row" id="cart-drawer-mrp-row" style="display:none;">
+        <span style="color:var(--color-text-secondary);">Total MRP:</span>
+        <span id="cart-drawer-mrp" style="color:var(--color-text-secondary);text-decoration:line-through;">₹0</span>
+      </div>
+      <div class="cart-subtotal-row">
+        <span style="color:var(--color-text-secondary);">Price (without GST):</span>
+        <strong id="cart-drawer-excl-gst">₹0</strong>
+      </div>
+      <div class="cart-subtotal-row">
+        <span style="color:var(--color-text-secondary);">GST (18% Included):</span>
+        <strong id="cart-drawer-gst">₹0</strong>
+      </div>
+      <div class="cart-subtotal-row">
+        <span style="color:var(--color-text-secondary);">Estimated Shipping:</span>
+        <strong id="cart-drawer-shipping" style="color:var(--color-success);">FREE</strong>
+      </div>
       <div class="cart-total-row">
-        <span>Subtotal</span>
+        <span>Total</span>
         <span class="cart-subtotal-val" id="cart-subtotal-val">₹0</span>
       </div>
       <div class="cart-gst-notice">✓ Inclusive of GST &amp; Express Courier Delivery</div>

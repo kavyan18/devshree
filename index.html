@@ -8,7 +8,7 @@
   <meta property="og:title" content="DEVSHREE — Quality Supplies for Every Project" />
   <meta property="og:description" content="Better Spaces Begin with Better Materials. Thoughtfully curated electrical, hardware, plumbing, and wall paints." />
   <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#C2623B" />
+  <meta name="theme-color" content="#ED2024" />
   <link rel="manifest" href="manifest.json" />
 
   <!-- Schema.org Structured Data (Rich Snippets for Google Search) -->
@@ -205,8 +205,24 @@
          (Directly Under Search Bar with Dynamic Hover Menus)
          ========================================================================= -->
     <div class="header-category-strip" id="header-category-strip">
-      <div class="container header-category-container">
-        <nav class="header-cat-nav" aria-label="Trade Department Navigation">
+      <div class="container header-category-container" style="display:flex;align-items:center;gap:0.75rem;position:relative;">
+        <!-- Befurbe-Inspired "All Categories" Mega Menu (Populated strictly from Devshree categories) -->
+        <div class="all-cats-mega-wrap" id="all-categories-mega-wrap">
+          <button type="button" class="all-cats-mega-btn" id="btn-all-categories-mega" aria-expanded="false" aria-controls="all-categories-mega-menu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            <span>All Categories</span>
+          </button>
+          <div class="all-cats-mega-menu" id="all-categories-mega-menu" role="region" aria-label="Devshree Categories Mega Menu">
+            <div class="all-cats-mega-left" id="all-cats-mega-left"></div>
+            <div class="all-cats-mega-right" id="all-cats-mega-right"></div>
+          </div>
+        </div>
+
+        <nav class="header-cat-nav" aria-label="Trade Department Navigation" style="flex:1;min-width:0;">
           <ul class="header-cat-list" id="header-cat-list">
             <!-- 1. Hardware -->
             <li class="header-cat-item has-dropdown" data-cat="cat-hardware">
@@ -383,7 +399,7 @@
 
             <!-- Regular Deals Link -->
             <li class="header-cat-item">
-              <a href="#deals-product-rail-section" class="header-cat-link header-cat-link-deals">
+              <a href="#bestsellers-section" class="header-cat-link header-cat-link-deals">
                 <span class="header-cat-icon">🔥</span>
                 <span class="header-cat-name">Hot Deals</span>
               </a>
@@ -565,90 +581,102 @@
   </section>
 
   <!-- =========================================================================
-       5. Under-Autoscrolling Bar: Regular & Product Rail Shelf (Reference Photo Purple Card)
+       4. First-Page Bento Main Categories Showcase (Befurbe-Inspired)
        ========================================================================= -->
-  <section class="deals-shelf-section" id="deals-product-rail-section" aria-label="Special Deals and Featured Product Rail">
-    <div class="container">
-      <div class="deals-shelf-card">
-        <div class="deals-shelf-header">
-          <div class="deals-shelf-title-wrap">
-            <h2 class="deals-shelf-title">Best Value Picks &amp; Regular Hardware Deals</h2>
-            <p class="deals-shelf-subtitle">Hand-picked essentials for contractors &amp; homeowners with verified discounts</p>
-          </div>
-          <a href="#bestsellers-section" class="deals-shelf-view-all">
-            <span>Explore All</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </a>
-        </div>
-
-        <!-- Horizontal Swipeable Rail of Product Cards -->
-        <div class="deals-rail-wrapper">
-          <div class="deals-rail-track" id="deals-rail-track">
-            <!-- Dynamically populated by home.js renderDealsRail() -->
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================================
-       Photo Categories Bar (Inserted Under Best Value Picks & Regular Hardware Deals Bar)
-       ========================================================================= -->
-  <section class="top-categories-bar-section" id="top-categories-bar-section" aria-label="Shop by Category">
+  <section class="top-categories-bar-section bento-categories-section" id="top-categories-bar-section" aria-label="Shop by Category">
     <div class="container top-categories-container">
-      <div class="top-categories-header">
-        <h2 class="top-categories-title">Shop by Category</h2>
+      <div class="top-categories-header bento-section-head">
+        <div>
+          <span class="bento-eyebrow">BROWSE OUR RANGE</span>
+          <h2 class="top-categories-title">Shop by Category</h2>
+        </div>
         <a href="category.html?cat=all" class="top-categories-view-all" id="top-cat-view-all" title="View all departments in catalog">
           <span>See All</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </a>
       </div>
-      <div class="top-categories-scroll-wrapper" id="top-categories-scroll">
-        <!-- 1. Hardware -->
-        <a href="category.html?cat=cat-hardware" class="top-cat-square-item" data-top-cat="cat-hardware" data-catalog-cat="cat-hardware" title="Hardware Products">
-          <div class="top-cat-square-img-box">
-            <img src="assets/images/cat_hardware.jpg" alt="Hardware" class="top-cat-square-img" loading="eager" />
+      <div class="bento-categories-grid" id="top-categories-scroll">
+        <!-- 1. Hardware (Featured 2x2 Bento Card) -->
+        <a href="category.html?cat=cat-hardware" class="bento-cat-card bento-cat-card--featured bento-tone-1" data-top-cat="cat-hardware" data-catalog-cat="cat-hardware" title="Hardware Products">
+          <div class="bento-cat-media">
+            <span class="bento-cat-popular-pill">⭐ Popular</span>
+            <span class="bento-cat-discount-flag">UP TO 30% OFF</span>
+            <img src="assets/images/cat_hardware.jpg" alt="Hardware" class="bento-cat-img" loading="eager" />
           </div>
-          <span class="top-cat-square-label">Hardware</span>
+          <div class="bento-cat-footer">
+            <div>
+              <span class="bento-cat-name">Hardware</span>
+              <span class="bento-cat-sub">Handles, Locks, Hinges &amp; Fittings</span>
+            </div>
+            <span class="bento-cat-cta">Shop now &rarr;</span>
+          </div>
         </a>
 
         <!-- 2. Electric -->
-        <a href="category.html?cat=cat-electric" class="top-cat-square-item" data-top-cat="cat-electric" data-catalog-cat="cat-electric" title="Electric Supplies">
-          <div class="top-cat-square-img-box">
-            <img src="assets/images/cat_electrical.jpg" alt="Electric" class="top-cat-square-img" loading="eager" />
+        <a href="category.html?cat=cat-electric" class="bento-cat-card bento-tone-2" data-top-cat="cat-electric" data-catalog-cat="cat-electric" title="Electric Supplies">
+          <div class="bento-cat-media">
+            <span class="bento-cat-discount-flag">UP TO 35% OFF</span>
+            <img src="assets/images/cat_electrical.jpg" alt="Electric" class="bento-cat-img" loading="eager" />
           </div>
-          <span class="top-cat-square-label">Electric</span>
+          <div class="bento-cat-footer">
+            <div>
+              <span class="bento-cat-name">Electric</span>
+              <span class="bento-cat-sub">Switches, Wires &amp; LED</span>
+            </div>
+            <span class="bento-cat-cta">Shop now &rarr;</span>
+          </div>
         </a>
 
         <!-- 3. Plumbing -->
-        <a href="category.html?cat=cat-plumbing" class="top-cat-square-item" data-top-cat="cat-plumbing" data-catalog-cat="cat-plumbing" title="Plumbing Products">
-          <div class="top-cat-square-img-box">
-            <img src="assets/images/cat_plumbing.jpg" alt="Plumbing" class="top-cat-square-img" loading="eager" />
+        <a href="category.html?cat=cat-plumbing" class="bento-cat-card bento-tone-3" data-top-cat="cat-plumbing" data-catalog-cat="cat-plumbing" title="Plumbing Products">
+          <div class="bento-cat-media">
+            <span class="bento-cat-discount-flag">UP TO 25% OFF</span>
+            <img src="assets/images/cat_plumbing.jpg" alt="Plumbing" class="bento-cat-img" loading="eager" />
           </div>
-          <span class="top-cat-square-label">Plumbing</span>
+          <div class="bento-cat-footer">
+            <div>
+              <span class="bento-cat-name">Plumbing</span>
+              <span class="bento-cat-sub">Pipes, Valves &amp; Taps</span>
+            </div>
+            <span class="bento-cat-cta">Shop now &rarr;</span>
+          </div>
         </a>
 
         <!-- 4. Paints -->
-        <a href="category.html?cat=cat-paints" class="top-cat-square-item" data-top-cat="cat-paints" data-catalog-cat="cat-paints" title="Paint Products">
-          <div class="top-cat-square-img-box">
-            <img src="assets/images/cat_paints.jpg" alt="Paints" class="top-cat-square-img" loading="eager" />
+        <a href="category.html?cat=cat-paints" class="bento-cat-card bento-tone-4" data-top-cat="cat-paints" data-catalog-cat="cat-paints" title="Paint Products">
+          <div class="bento-cat-media">
+            <span class="bento-cat-discount-flag">UP TO 30% OFF</span>
+            <img src="assets/images/cat_paints.jpg" alt="Paints" class="bento-cat-img" loading="eager" />
           </div>
-          <span class="top-cat-square-label">Paints</span>
+          <div class="bento-cat-footer">
+            <div>
+              <span class="bento-cat-name">Paints</span>
+              <span class="bento-cat-sub">Emulsions, Putty &amp; Shades</span>
+            </div>
+            <span class="bento-cat-cta">Shop now &rarr;</span>
+          </div>
         </a>
 
         <!-- 5. Lamination -->
-        <a href="category.html?cat=cat-lamination" class="top-cat-square-item" data-top-cat="cat-lamination" data-catalog-cat="cat-lamination" title="Lamination Supplies">
-          <div class="top-cat-square-img-box">
-            <img src="assets/images/categories/cat_laminates_liners.jpg" alt="Lamination" class="top-cat-square-img" loading="eager" />
+        <a href="category.html?cat=cat-lamination" class="bento-cat-card bento-tone-5" data-top-cat="cat-lamination" data-catalog-cat="cat-lamination" title="Lamination Supplies">
+          <div class="bento-cat-media">
+            <span class="bento-cat-discount-flag">UP TO 20% OFF</span>
+            <img src="assets/images/categories/cat_laminates_liners.jpg" alt="Lamination" class="bento-cat-img" loading="eager" />
           </div>
-          <span class="top-cat-square-label">Lamination</span>
+          <div class="bento-cat-footer">
+            <div>
+              <span class="bento-cat-name">Lamination</span>
+              <span class="bento-cat-sub">Mica, Acrylic &amp; Edge Bands</span>
+            </div>
+            <span class="bento-cat-cta">Shop now &rarr;</span>
+          </div>
         </a>
       </div>
     </div>
   </section>
 
   <!-- =========================================================================
-       5B. Official Brand PDF Catalogs & Spec Sheets (Under Second Bar)
+       5. Official Brand PDF Catalogs & Spec Sheets
        ========================================================================= -->
   <section class="home-pdf-catalogs-section" id="home-pdf-catalogs-section" aria-label="Official Brand PDF Catalogs">
     <div class="container">
@@ -1144,24 +1172,25 @@
         </div>
       </div>
 
-      <!-- Main Product Grid -->
+      <!-- Main Product Grid (Befurbe-Inspired Clean Scannable Cards) -->
       <div class="product-grid" id="bestsellers-grid">
 
         <!-- Product 1: TANDAM (6 Pcs) -->
-        <article class="product-card" data-product-id="prod-1793886256682">
+        <article class="product-card befurbe-card" data-product-id="prod-1793886256682">
           <div class="product-img-wrap">
             <div class="product-badge-stack">
-              <span class="badge badge-sale">-15%</span>
+              <span class="badge badge-discount">15% OFF</span>
             </div>
             <button class="product-wishlist-btn" data-wishlist-btn data-product-id="prod-1793886256682" title="Add to wishlist" aria-label="Add to wishlist">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
               </svg>
             </button>
-            <img src="assets/images/products/prod-1793886256682.webp" alt="TANDAM (6 Pcs) ROMANI" class="product-img" loading="lazy" />
-            <button class="product-quick-view-btn" data-quick-view-btn data-product-id="prod-1793886256682">
-              Quick View
-            </button>
+            <a href="product.html?id=prod-1793886256682" class="product-img-link" aria-label="TANDAM (6 Pcs)">
+              <img src="assets/images/products/prod-1793886256682.webp" alt="TANDAM (6 Pcs) ROMANI" class="product-img" loading="lazy" />
+            </a>
+            <span class="product-speed-pill speed-quick">⚡ Quick</span>
+            <button type="button" class="product-quick-add-btn" data-add-cart-btn data-product-id="prod-1793886256682">+ ADD</button>
           </div>
           <div class="product-body">
             <div class="product-category-brand">
@@ -1170,80 +1199,60 @@
             <h3 class="product-title">
               <a href="product.html?id=prod-1793886256682">TANDAM (6 Pcs)</a>
             </h3>
-            <div class="product-rating product-rating-clean" data-product-rating-box="prod-1793886256682">
-              <div class="rating-stars" aria-label="4.8 out of 5 stars"><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D1D5DB" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></div>
-              <span class="rating-score">4.8</span>
-              <span class="rating-count">(1)</span>
-            </div>
             <div class="product-price-block">
               <span class="price-current">₹8,260</span>
               <span class="price-original">₹9,718</span>
-              <span class="price-discount-chip">Save ₹1,458</span>
-            </div>
-            <div class="product-footer">
-              <button class="btn-add-cart" data-add-cart-btn data-product-id="prod-1793886256682">
-                Add to Cart
-              </button>
             </div>
           </div>
         </article>
 
         <!-- Product 2: LED LEMP 9w -->
-        <article class="product-card" data-product-id="prod-1793888265596">
+        <article class="product-card befurbe-card" data-product-id="prod-1793888265596">
           <div class="product-img-wrap">
             <div class="product-badge-stack">
-              <span class="badge badge-sale">-58%</span>
+              <span class="badge badge-discount">58% OFF</span>
             </div>
             <button class="product-wishlist-btn" data-wishlist-btn data-product-id="prod-1793888265596" title="Add to wishlist" aria-label="Add to wishlist">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
               </svg>
             </button>
-            <img src="assets/images/products/prod-1793888265596.webp" alt="LED LEMP 9w wit" class="product-img" loading="lazy" />
-            <button class="product-quick-view-btn" data-quick-view-btn data-product-id="prod-1793888265596">
-              Quick View
-            </button>
+            <a href="product.html?id=prod-1793888265596" class="product-img-link" aria-label="LED LEMP 9w">
+              <img src="assets/images/products/prod-1793888265596.webp" alt="LED LEMP 9w wit" class="product-img" loading="lazy" />
+            </a>
+            <span class="product-speed-pill speed-quick">⚡ Quick</span>
+            <button type="button" class="product-quick-add-btn" data-add-cart-btn data-product-id="prod-1793888265596">+ ADD</button>
           </div>
           <div class="product-body">
             <div class="product-category-brand">
-              <span class="product-brand">wit</span>
+              <span class="product-brand">WIT</span>
             </div>
             <h3 class="product-title">
               <a href="product.html?id=prod-1793888265596">LED LEMP 9w</a>
             </h3>
-            <div class="product-rating product-rating-clean" data-product-rating-box="prod-1793888265596">
-              <div class="rating-stars" aria-label="4.8 out of 5 stars"><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D1D5DB" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></div>
-              <span class="rating-score">4.8</span>
-              <span class="rating-count">(1)</span>
-            </div>
             <div class="product-price-block">
               <span class="price-current">₹70.80</span>
               <span class="price-original">₹169</span>
-              <span class="price-discount-chip">Save ₹98.20</span>
-            </div>
-            <div class="product-footer">
-              <button class="btn-add-cart" data-add-cart-btn data-product-id="prod-1793888265596">
-                Add to Cart
-              </button>
             </div>
           </div>
         </article>
 
         <!-- Product 3: NAIL 14x1III -->
-        <article class="product-card" data-product-id="prod-1793894449026">
+        <article class="product-card befurbe-card" data-product-id="prod-1793894449026">
           <div class="product-img-wrap">
             <div class="product-badge-stack">
-              <span class="badge badge-sale">-21%</span>
+              <span class="badge badge-discount">21% OFF</span>
             </div>
             <button class="product-wishlist-btn" data-wishlist-btn data-product-id="prod-1793894449026" title="Add to wishlist" aria-label="Add to wishlist">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
               </svg>
             </button>
-            <img src="assets/images/products/prod-1793894449026.png" alt="NAIL 14x1III GN" class="product-img" loading="lazy" />
-            <button class="product-quick-view-btn" data-quick-view-btn data-product-id="prod-1793894449026">
-              Quick View
-            </button>
+            <a href="product.html?id=prod-1793894449026" class="product-img-link" aria-label="NAIL 14x1III">
+              <img src="assets/images/products/prod-1793894449026.png" alt="NAIL 14x1III GN" class="product-img" loading="lazy" />
+            </a>
+            <span class="product-speed-pill speed-quick">⚡ Quick</span>
+            <button type="button" class="product-quick-add-btn" data-add-cart-btn data-product-id="prod-1793894449026">+ ADD</button>
           </div>
           <div class="product-body">
             <div class="product-category-brand">
@@ -1252,39 +1261,29 @@
             <h3 class="product-title">
               <a href="product.html?id=prod-1793894449026">NAIL 14x1III</a>
             </h3>
-            <div class="product-rating product-rating-clean" data-product-rating-box="prod-1793894449026">
-              <div class="rating-stars" aria-label="4.8 out of 5 stars"><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D1D5DB" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></div>
-              <span class="rating-score">4.8</span>
-              <span class="rating-count">(1)</span>
-            </div>
             <div class="product-price-block">
               <span class="price-current">₹141.60</span>
               <span class="price-original">₹179</span>
-              <span class="price-discount-chip">Save ₹37.40</span>
-            </div>
-            <div class="product-footer">
-              <button class="btn-add-cart" data-add-cart-btn data-product-id="prod-1793894449026">
-                Add to Cart
-              </button>
             </div>
           </div>
         </article>
 
         <!-- Product 4: NAIL 17x1I LH -->
-        <article class="product-card" data-product-id="prod-1793902949035">
+        <article class="product-card befurbe-card" data-product-id="prod-1793902949035">
           <div class="product-img-wrap">
             <div class="product-badge-stack">
-              <span class="badge badge-sale">-12%</span>
+              <span class="badge badge-discount">12% OFF</span>
             </div>
             <button class="product-wishlist-btn" data-wishlist-btn data-product-id="prod-1793902949035" title="Add to wishlist" aria-label="Add to wishlist">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
               </svg>
             </button>
-            <img src="assets/images/products/prod-1793902949035.png" alt="NAIL 17x1I LH GN" class="product-img" loading="lazy" />
-            <button class="product-quick-view-btn" data-quick-view-btn data-product-id="prod-1793902949035">
-              Quick View
-            </button>
+            <a href="product.html?id=prod-1793902949035" class="product-img-link" aria-label="NAIL 17x1I LH">
+              <img src="assets/images/products/prod-1793902949035.png" alt="NAIL 17x1I LH GN" class="product-img" loading="lazy" />
+            </a>
+            <span class="product-speed-pill speed-quick">⚡ Quick</span>
+            <button type="button" class="product-quick-add-btn" data-add-cart-btn data-product-id="prod-1793902949035">+ ADD</button>
           </div>
           <div class="product-body">
             <div class="product-category-brand">
@@ -1293,80 +1292,60 @@
             <h3 class="product-title">
               <a href="product.html?id=prod-1793902949035">NAIL 17x1I LH</a>
             </h3>
-            <div class="product-rating product-rating-clean" data-product-rating-box="prod-1793902949035">
-              <div class="rating-stars" aria-label="4.8 out of 5 stars"><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D1D5DB" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></div>
-              <span class="rating-score">4.8</span>
-              <span class="rating-count">(1)</span>
-            </div>
             <div class="product-price-block">
               <span class="price-current">₹141.60</span>
               <span class="price-original">₹161</span>
-              <span class="price-discount-chip">Save ₹19.40</span>
-            </div>
-            <div class="product-footer">
-              <button class="btn-add-cart" data-add-cart-btn data-product-id="prod-1793902949035">
-                Add to Cart
-              </button>
             </div>
           </div>
         </article>
 
         <!-- Product 5: Biding 1x0I—-3’ -->
-        <article class="product-card" data-product-id="prod-1794041923563">
+        <article class="product-card befurbe-card" data-product-id="prod-1794041923563">
           <div class="product-img-wrap">
             <div class="product-badge-stack">
-              <span class="badge badge-sale">-16%</span>
+              <span class="badge badge-discount">16% OFF</span>
             </div>
             <button class="product-wishlist-btn" data-wishlist-btn data-product-id="prod-1794041923563" title="Add to wishlist" aria-label="Add to wishlist">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
               </svg>
             </button>
-            <img src="assets/images/products/prod-1794041923563.webp" alt="Biding 1x0I—-3’ Sag" class="product-img" loading="lazy" />
-            <button class="product-quick-view-btn" data-quick-view-btn data-product-id="prod-1794041923563">
-              Quick View
-            </button>
+            <a href="product.html?id=prod-1794041923563" class="product-img-link" aria-label="Biding 1x0I—-3’">
+              <img src="assets/images/products/prod-1794041923563.webp" alt="Biding 1x0I—-3’ Sag" class="product-img" loading="lazy" />
+            </a>
+            <span class="product-speed-pill speed-quick">⚡ Quick</span>
+            <button type="button" class="product-quick-add-btn" data-add-cart-btn data-product-id="prod-1794041923563">+ ADD</button>
           </div>
           <div class="product-body">
             <div class="product-category-brand">
-              <span class="product-brand">Sag</span>
+              <span class="product-brand">SAG</span>
             </div>
             <h3 class="product-title">
               <a href="product.html?id=prod-1794041923563">Biding 1x0I—-3’</a>
             </h3>
-            <div class="product-rating product-rating-clean" data-product-rating-box="prod-1794041923563">
-              <div class="rating-stars" aria-label="4.8 out of 5 stars"><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D1D5DB" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></div>
-              <span class="rating-score">4.8</span>
-              <span class="rating-count">(1)</span>
-            </div>
             <div class="product-price-block">
               <span class="price-current">₹5.90</span>
               <span class="price-original">₹7.00</span>
-              <span class="price-discount-chip">Save ₹1.10</span>
-            </div>
-            <div class="product-footer">
-              <button class="btn-add-cart" data-add-cart-btn data-product-id="prod-1794041923563">
-                Add to Cart
-              </button>
             </div>
           </div>
         </article>
 
         <!-- Product 6: NAIL 14x1I LH -->
-        <article class="product-card" data-product-id="prod-1793902715089">
+        <article class="product-card befurbe-card" data-product-id="prod-1793902715089">
           <div class="product-img-wrap">
             <div class="product-badge-stack">
-              <span class="badge badge-sale">Hardware</span>
+              <span class="badge badge-new">HARDWARE</span>
             </div>
             <button class="product-wishlist-btn" data-wishlist-btn data-product-id="prod-1793902715089" title="Add to wishlist" aria-label="Add to wishlist">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
               </svg>
             </button>
-            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80" alt="NAIL 14x1I LH GN" class="product-img" loading="lazy" />
-            <button class="product-quick-view-btn" data-quick-view-btn data-product-id="prod-1793902715089">
-              Quick View
-            </button>
+            <a href="product.html?id=prod-1793902715089" class="product-img-link" aria-label="NAIL 14x1I LH">
+              <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80" alt="NAIL 14x1I LH GN" class="product-img" loading="lazy" />
+            </a>
+            <span class="product-speed-pill speed-quick">⚡ Quick</span>
+            <button type="button" class="product-quick-add-btn" data-add-cart-btn data-product-id="prod-1793902715089">+ ADD</button>
           </div>
           <div class="product-body">
             <div class="product-category-brand">
@@ -1375,18 +1354,8 @@
             <h3 class="product-title">
               <a href="product.html?id=prod-1793902715089">NAIL 14x1I LH</a>
             </h3>
-            <div class="product-rating product-rating-clean" data-product-rating-box="prod-1793902715089">
-              <div class="rating-stars" aria-label="4.8 out of 5 stars"><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#F5A623" stroke="#F5A623" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D1D5DB" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></div>
-              <span class="rating-score">4.8</span>
-              <span class="rating-count">(1)</span>
-            </div>
             <div class="product-price-block">
               <span class="price-current">₹141.60</span>
-            </div>
-            <div class="product-footer">
-              <button class="btn-add-cart" data-add-cart-btn data-product-id="prod-1793902715089">
-                Add to Cart
-              </button>
             </div>
           </div>
         </article>
@@ -1712,7 +1681,10 @@
   <div class="cart-drawer-backdrop" id="cart-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
     <aside class="cart-drawer" id="cart-drawer">
       <div class="cart-drawer-header">
-        <h3 class="cart-drawer-title" id="cart-drawer-title">Your Cart (<span id="cart-drawer-count">0</span>)</h3>
+        <div style="display:flex;align-items:center;gap:0.65rem;">
+          <h3 class="cart-drawer-title" id="cart-drawer-title">Your Cart (<span id="cart-drawer-count">0</span>)</h3>
+          <button type="button" class="btn-link" id="cart-drawer-clear-all" style="font-size:0.76rem;font-weight:700;color:#ED2024;background:none;border:none;cursor:pointer;padding:2px 6px;display:none;">Clear All</button>
+        </div>
         <button type="button" class="cart-drawer-close" id="cart-drawer-close" aria-label="Close cart">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -1734,9 +1706,21 @@
         <!-- Populated dynamically by home.js -->
       </div>
 
-      <!-- Footer Summary -->
+      <!-- Footer Summary (Befurbe-Inspired MRP + Excl. GST + GST + Total Breakdown) -->
       <div class="cart-drawer-footer" id="cart-drawer-footer">
+        <div class="cart-subtotal-row" id="cart-drawer-mrp-row" style="display:none;">
+          <span style="color:var(--color-text-secondary);">Total MRP:</span>
+          <span id="cart-drawer-mrp" style="color:var(--color-text-secondary);text-decoration:line-through;">₹0</span>
+        </div>
         <div class="cart-subtotal-row">
+          <span style="color:var(--color-text-secondary);">Price (without GST):</span>
+          <strong id="cart-drawer-excl-gst">₹0</strong>
+        </div>
+        <div class="cart-subtotal-row">
+          <span style="color:var(--color-text-secondary);">GST (18% Included):</span>
+          <strong id="cart-drawer-gst">₹0</strong>
+        </div>
+        <div class="cart-subtotal-row" style="display:none;">
           <span style="color:var(--color-text-secondary);">Subtotal:</span>
           <strong id="cart-drawer-subtotal">₹0</strong>
         </div>
@@ -1745,11 +1729,14 @@
           <strong id="cart-drawer-shipping" style="color:var(--color-success);">FREE</strong>
         </div>
         <div class="cart-total-row">
-          <span>Estimated Total:</span>
+          <div>
+            <span>Estimated Total:</span>
+            <div style="font-size:0.7rem;font-weight:500;color:var(--color-text-secondary);">Inclusive of GST • Official tax invoice</div>
+          </div>
           <span id="cart-drawer-total">₹0</span>
         </div>
         <button type="button" class="btn btn-primary" id="cart-checkout-btn" style="width:100%;font-size:0.92rem;padding:0.9rem;">
-          Proceed to Checkout
+          Proceed to Checkout &rarr;
         </button>
         <button type="button" class="btn btn-outline" id="cart-continue-btn" style="width:100%;margin-top:0.6rem;font-size:0.85rem;">
           Continue Shopping

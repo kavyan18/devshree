@@ -7,7 +7,7 @@
  *  - Dedicated 7-Step Wall Paint Customization System (Type -> Brand -> Product -> Official Colour -> Litre -> Qty -> Live GST)
  */
 
-import { formatINR, escapeHTML, showToast } from './utils.js';
+import { formatINR, escapeHTML, showToast, getStorage } from './utils.js';
 import {
   calculateConfiguredPrice,
   calculateAreaSqFt,
@@ -17,7 +17,9 @@ import {
   fetchPaintTypes,
   fetchPaintBrands,
   fetchPaintProducts,
-  searchPaintColors
+  searchPaintColors,
+  getPaintStudioConfig,
+  fetchRemotePaintStudioConfig
 } from './products.js';
 
 /**
@@ -63,9 +65,11 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
   const mount = document.getElementById('pdp-configurator-mount');
   const qtyInput = document.getElementById('pdp-qty-input');
 
-  const isPaintCategory =
+  const isPaintCategoryRaw =
     product.configType === 'paint' ||
     product.categoryId === 'cat-paints';
+  let studioConfig = getPaintStudioConfig();
+  const isPaintCategory = isPaintCategoryRaw && studioConfig.enabled !== false;
 
   const state = {
     selectedVariant: Array.isArray(product.variants) && product.variants.length > 0 ? product.variants[0] : null,
@@ -86,14 +90,53 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
     colorSearchQuery: ''
   };
 
+  function getActivePaintColor() {
+    if (state.selectedPaintColor) return state.selectedPaintColor;
+    const quickEl = typeof document !== 'undefined' ? document.getElementById('paint-quick-code-input') : null;
+    const rawQuick = (quickEl?.value || '').trim().toUpperCase();
+    if (rawQuick) {
+      return {
+        id: null,
+        official_code: rawQuick,
+        color_name: rawQuick,
+        hex_code: '',
+        tinting_charge: 0,
+        isCustomCode: true,
+        isCodeOnly: true
+      };
+    }
+    return null;
+  }
+
   function getCalculation() {
+    const activeColor = isPaintCategory ? getActivePaintColor() : null;
+
+    if (isPaintCategory && studioConfig.requireCode && !activeColor) {
+      const baseFallback = state.selectedPaintSize ? Number(state.selectedPaintSize.price) : Number(product.price || 0);
+      const gstFallback = Number(state.selectedPaintProduct?.gst_rate ?? product.gstRate ?? 18);
+      return {
+        isValid: false,
+        validationError: `Please enter your ${studioConfig.codeLabel || 'Paint Code'} before adding to cart.`,
+        calc: calculateConfiguredPrice({
+          pricingMethod: state.selectedPaintSize ? 'paint' : 'per_piece',
+          unitPrice: baseFallback,
+          quantity: state.quantity,
+          gstRate: gstFallback,
+          priceIncludesGst: !state.selectedPaintSize
+        }),
+        unitPrice: baseFallback,
+        sku: product.sku,
+        configuration: null
+      };
+    }
+
     if (isPaintCategory && state.selectedPaintProduct && state.selectedPaintSize) {
       const calc = calculateConfiguredPrice({
         pricingMethod: 'paint',
         unitPrice: Number(state.selectedPaintSize.price) || 0,
         quantity: state.quantity,
         gstRate: Number(state.selectedPaintProduct.gst_rate ?? product.gstRate ?? 18),
-        tintingCharge: Number(state.selectedPaintColor?.tinting_charge || 0)
+        tintingCharge: Number(activeColor?.tinting_charge || 0)
       });
       return {
         isValid: true,
@@ -106,13 +149,55 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
             paintProductName: state.selectedPaintProduct.name,
             paintType: state.selectedPaintType?.name || '',
             brand: state.selectedPaintBrand?.name || '',
-            colorId: state.selectedPaintColor?.id || null,
-            colorName: state.selectedPaintColor?.color_name || 'Base White (No Tint)',
-            officialCode: state.selectedPaintColor?.official_code || 'BASE',
-            hexCode: state.selectedPaintColor?.hex_code || '#FFFFFF',
-            tintingCharge: Number(state.selectedPaintColor?.tinting_charge || 0),
+            colorId: activeColor?.id || null,
+            colorName: activeColor?.official_code || '',
+            officialCode: activeColor?.official_code || '',
+            hexCode: '',
+            tintingCharge: Number(activeColor?.tinting_charge || 0),
             containerSize: state.selectedPaintSize.size_label,
-            litres: Number(state.selectedPaintSize.litres)
+            litres: Number(state.selectedPaintSize.litres),
+            isCustomCode: Boolean(activeColor?.isCustomCode),
+            isCodeOnly: true
+          }
+        }
+      };
+    }
+
+    if (isPaintCategory && activeColor) {
+      const v = state.selectedVariant;
+      const baseUnit = v ? Number(v.price) : Number(product.price || 0);
+      const gstRate = Number(product.gstRate ?? 18);
+      const tinting = Number(activeColor.tinting_charge || 0);
+      const calc = calculateConfiguredPrice({
+        pricingMethod: 'per_piece',
+        unitPrice: baseUnit + tinting,
+        quantity: state.quantity,
+        gstRate,
+        priceIncludesGst: !v
+      });
+      return {
+        isValid: true,
+        calc,
+        unitPrice: v ? calc.effectiveUnitPrice : baseUnit + tinting,
+        compareAtPrice: v ? (v.compareAtPrice || null) : (product.compareAtPrice || null),
+        stock: v ? Number(v.stock || 0) : Number(product.stock || 0),
+        sku: v?.sku || product.sku,
+        configuration: {
+          ...(v ? { variantId: v.id, variantLabel: v.label, size: v.label, attributes: v.attributes || {} } : {}),
+          paint: {
+            paintProductId: null,
+            paintProductName: product.name || '',
+            paintType: state.selectedPaintType?.name || '',
+            brand: state.selectedPaintBrand?.name || product.brand || '',
+            colorId: activeColor.id || null,
+            colorName: activeColor.official_code,
+            officialCode: activeColor.official_code,
+            hexCode: '',
+            tintingCharge: tinting,
+            containerSize: v?.label || product.unitLabel || 'Standard Pack',
+            litres: null,
+            isCustomCode: Boolean(activeColor.isCustomCode),
+            isCodeOnly: true
           }
         }
       };
@@ -328,12 +413,92 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
     renderStandardOrCustomConfigurator();
   }
 
+  function applyCustomPaintColor(rawCode) {
+    const code = String(rawCode || '').trim().toUpperCase();
+    if (!code) {
+      showToast(`Please enter a ${studioConfig.codeLabel || 'Paint Code'} (e.g. L104, 7948).`, 'error');
+      return false;
+    }
+    state.selectedPaintColor = {
+      id: null,
+      official_code: code,
+      color_name: code,
+      hex_code: '',
+      tinting_charge: 0,
+      isCustomCode: true,
+      isCodeOnly: true
+    };
+    const qInput = document.getElementById('paint-quick-code-input');
+    if (qInput) qInput.value = code;
+    renderQuickCodePreview();
+    renderSelectedColorPreview();
+    updatePaintSummary();
+    syncPriceUI();
+    showToast(`Paint code "${code}" added to your order!`, 'success');
+    return true;
+  }
+
+  function clearSelectedPaintColor() {
+    state.selectedPaintColor = null;
+    const qInput = document.getElementById('paint-quick-code-input');
+    if (qInput) qInput.value = '';
+    document.querySelectorAll('.paint-swatch-item.active').forEach(b => b.classList.remove('active'));
+    renderQuickCodePreview();
+    renderSelectedColorPreview();
+    updatePaintSummary();
+    syncPriceUI();
+  }
+
+  function renderQuickCodePreview() {
+    const previewEl = document.getElementById('paint-quick-code-preview');
+    if (!previewEl) return;
+    if (!state.selectedPaintColor) {
+      previewEl.style.display = 'none';
+      previewEl.innerHTML = '';
+      return;
+    }
+    const c = state.selectedPaintColor;
+    previewEl.style.display = 'flex';
+    previewEl.innerHTML = `
+      <span class="paint-code-preview-text">
+        <span class="paint-code-pill">Paint Code: ${escapeHTML(c.official_code)}</span>
+        ${Number(c.tinting_charge) > 0 ? `<span style="font-size:0.78rem;color:#166534;">Tinting: ${formatINR(Number(c.tinting_charge))}/can</span>` : ''}
+      </span>
+      <button type="button" class="paint-code-clear-btn" id="paint-quick-code-clear" aria-label="Remove paint code" title="Remove paint code">&times;</button>
+    `;
+    previewEl.querySelector('#paint-quick-code-clear')?.addEventListener('click', clearSelectedPaintColor);
+  }
+
+  function applyStudioConfigLabels() {
+    const badgeEl = document.getElementById('paint-studio-badge-title');
+    const hintEl = document.getElementById('paint-studio-hint-text');
+    const labelEl = document.getElementById('paint-quick-code-label');
+    const inputEl = document.getElementById('paint-quick-code-input');
+    const helperEl = document.getElementById('paint-quick-code-helper');
+    if (badgeEl) badgeEl.textContent = studioConfig.badgeTitle;
+    if (hintEl) hintEl.textContent = studioConfig.hintText;
+    if (labelEl) labelEl.textContent = studioConfig.codeLabel + (studioConfig.requireCode ? ' *' : '');
+    if (inputEl) inputEl.placeholder = studioConfig.codePlaceholder;
+    if (helperEl) helperEl.textContent = studioConfig.helperText;
+  }
+
   async function renderPaintStudio() {
     mount.innerHTML = `
       <div class="pdp-config-section paint-studio-box">
         <div class="pdp-config-header">
-          <span class="pdp-config-badge">PAINT CUSTOMIZATION STUDIO</span>
-          <span class="pdp-config-hint">Follow Steps 1–7 for exact shade &amp; pack pricing</span>
+          <span class="pdp-config-badge" id="paint-studio-badge-title">${escapeHTML(studioConfig.badgeTitle)}</span>
+          <span class="pdp-config-hint" id="paint-studio-hint-text">${escapeHTML(studioConfig.hintText)}</span>
+        </div>
+
+        <!-- Always-available Customer Paint Code Entry (Code Only — No Shade) -->
+        <div class="paint-quick-code-card" id="paint-quick-code-box">
+          <label class="pdp-config-label" id="paint-quick-code-label" for="paint-quick-code-input">${escapeHTML(studioConfig.codeLabel)}${studioConfig.requireCode ? ' *' : ''}</label>
+          <div class="paint-quick-code-row paint-quick-code-row--single">
+            <input type="text" id="paint-quick-code-input" class="pdp-dim-input" placeholder="${escapeHTML(studioConfig.codePlaceholder)}" maxlength="40" autocomplete="off" />
+            <button type="button" class="btn btn-primary btn-sm" id="paint-quick-code-apply-btn">+ Add Paint Code</button>
+          </div>
+          <div class="paint-quick-code-hint" id="paint-quick-code-helper">${escapeHTML(studioConfig.helperText)}</div>
+          <div class="paint-quick-code-preview" id="paint-quick-code-preview" style="display:none;"></div>
         </div>
 
         <div class="paint-step-block">
@@ -352,13 +517,13 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
         </div>
 
         <div class="paint-step-block" id="paint-step4-wrap" style="display:none;">
-          <label class="pdp-config-label">Step 4: Colour Selection (Official Codes Only)</label>
+          <label class="pdp-config-label">Step 4: Select or Search Paint Code</label>
           <div class="paint-color-toolbar">
-            <input type="text" id="paint-color-search" class="pdp-dim-input" placeholder="Search by colour name or official code (e.g. L104, Ivory)..." />
+            <input type="text" id="paint-color-search" class="pdp-dim-input" placeholder="Search paint code (e.g. L104, 7948)..." />
             <button type="button" class="btn btn-outline btn-sm" id="paint-color-lookup-btn">Find Code</button>
           </div>
           <div class="paint-preview-bar" id="paint-selected-preview" style="display:none;"></div>
-          <div class="paint-swatch-grid" id="paint-step4-swatches"></div>
+          <div class="paint-swatch-grid paint-code-grid" id="paint-step4-swatches"></div>
         </div>
 
         <div class="paint-step-block" id="paint-step5-wrap" style="display:none;">
@@ -372,11 +537,106 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
       </div>
     `;
 
+    // Bind quick paint code box immediately
+    const quickCodeInput = document.getElementById('paint-quick-code-input');
+    const quickApplyBtn = document.getElementById('paint-quick-code-apply-btn');
+    quickApplyBtn?.addEventListener('click', () => {
+      applyCustomPaintColor(quickCodeInput?.value);
+    });
+    quickCodeInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyCustomPaintColor(quickCodeInput.value);
+      }
+    });
+    quickCodeInput?.addEventListener('input', () => {
+      syncPriceUI();
+    });
+
+    // Live sync with Admin Studio Settings updates
+    fetchRemotePaintStudioConfig().then(fresh => {
+      studioConfig = fresh;
+      if (studioConfig.enabled === false) {
+        renderStandardOrCustomConfigurator();
+      } else {
+        applyStudioConfigLabels();
+      }
+    }).catch(() => {});
+
+    if (typeof window !== 'undefined' && !window._devshreePaintStudioSyncBound) {
+      window._devshreePaintStudioSyncBound = true;
+      window.addEventListener('devshree:paint-studio-updated', (e) => {
+        if (e.detail) {
+          studioConfig = e.detail;
+          applyStudioConfigLabels();
+        }
+      });
+      if ('BroadcastChannel' in window) {
+        try {
+          const bc = new BroadcastChannel('devshree_sync');
+          bc.addEventListener('message', (msg) => {
+            if (msg.data && msg.data.type === 'PAINT_STUDIO_UPDATED' && msg.data.config) {
+              studioConfig = msg.data.config;
+              applyStudioConfigLabels();
+            }
+          });
+        } catch (_) {}
+      }
+    }
+
+    // Hydrate per-product inline Paint Studio config saved from Admin product form
+    const paintMap = getStorage('devshree_product_paint_map', {});
+    const productPaintCfg = paintMap?.[product.id] || null;
+    if (productPaintCfg) {
+      if (productPaintCfg.requireCode) studioConfig = { ...studioConfig, requireCode: true };
+      applyStudioConfigLabels();
+      if (productPaintCfg.paintTypeId) {
+        state.selectedPaintType = { id: productPaintCfg.paintTypeId, name: productPaintCfg.paintTypeName || '' };
+      }
+      if (productPaintCfg.paintBrandId) {
+        state.selectedPaintBrand = { id: productPaintCfg.paintBrandId, name: productPaintCfg.paintBrandName || '' };
+      }
+      if (Array.isArray(productPaintCfg.sizes) && productPaintCfg.sizes.length > 0) {
+        state.selectedPaintProduct = {
+          id: `pprod-${product.id}`,
+          product_id: product.id,
+          name: product.name,
+          gst_rate: Number(product.gstRate ?? 18),
+          paint_sizes: productPaintCfg.sizes
+        };
+        state.selectedPaintSize = productPaintCfg.sizes[0];
+        const step5Wrap = document.getElementById('paint-step5-wrap');
+        const sizesEl = document.getElementById('paint-step5-sizes');
+        const step7Wrap = document.getElementById('paint-step7-wrap');
+        if (step5Wrap && sizesEl) {
+          step5Wrap.style.display = 'block';
+          if (step7Wrap) step7Wrap.style.display = 'block';
+          sizesEl.innerHTML = productPaintCfg.sizes.map((s, idx) => `
+            <button type="button" class="pdp-option-card ${idx === 0 ? 'active' : ''}" data-paint-size-id="${escapeHTML(s.id)}">
+              <span class="opt-title">${escapeHTML(s.size_label)}</span>
+              <span class="opt-price">${formatINR(Number(s.price))}</span>
+            </button>
+          `).join('');
+          sizesEl.querySelectorAll('[data-paint-size-id]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              sizesEl.querySelectorAll('.pdp-option-card').forEach(b => b.classList.remove('active'));
+              btn.classList.add('active');
+              state.selectedPaintSize = productPaintCfg.sizes.find(s => String(s.id) === btn.dataset.paintSizeId);
+              updatePaintSummary();
+              syncPriceUI();
+            });
+          });
+          updatePaintSummary();
+          syncPriceUI();
+        }
+      }
+    }
+
     state.paintTypes = await fetchPaintTypes();
     const typesEl = document.getElementById('paint-step1-types');
     if (typesEl) {
       typesEl.innerHTML = state.paintTypes.map(pt => `
-        <button type="button" class="pdp-option-card" data-paint-type-id="${escapeHTML(pt.id)}">
+        <button type="button" class="pdp-option-card ${state.selectedPaintType?.id === pt.id ? 'active' : ''}" data-paint-type-id="${escapeHTML(pt.id)}">
           <span class="opt-title">${escapeHTML(pt.name)}</span>
         </button>
       `).join('');
@@ -513,14 +773,27 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
       state.paintColors = await searchPaintColors(state.selectedPaintBrand.id, q, 40);
 
       if (state.paintColors.length === 0) {
-        swatchesEl.innerHTML = `<div class="pdp-empty-note">Official colour code "${escapeHTML(q)}" not found in database for ${escapeHTML(state.selectedPaintBrand.name)}.</div>`;
+        if (q) {
+          swatchesEl.innerHTML = `
+            <div class="pdp-empty-note" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;">
+              <span>Paint code "${escapeHTML(q.toUpperCase())}" is not in the saved list for ${escapeHTML(state.selectedPaintBrand.name)}.</span>
+              <button type="button" class="btn btn-primary btn-sm" id="paint-use-unlisted-code-btn">+ Use Paint Code "${escapeHTML(q.toUpperCase())}"</button>
+            </div>
+          `;
+          swatchesEl.querySelector('#paint-use-unlisted-code-btn')?.addEventListener('click', () => {
+            applyCustomPaintColor(q);
+          });
+        } else {
+          swatchesEl.innerHTML = `<div class="pdp-empty-note">No saved paint codes yet for ${escapeHTML(state.selectedPaintBrand.name)}. Enter your code in the box above.</div>`;
+        }
         return;
       }
 
       if (autoSelectExact && q) {
         const exact = state.paintColors.find(c => String(c.official_code).toLowerCase() === q.toLowerCase());
         if (exact) {
-          state.selectedPaintColor = exact;
+          state.selectedPaintColor = { ...exact, isCodeOnly: true };
+          renderQuickCodePreview();
           renderSelectedColorPreview();
           updatePaintSummary();
           syncPriceUI();
@@ -528,12 +801,9 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
       }
 
       swatchesEl.innerHTML = state.paintColors.map(c => `
-        <button type="button" class="paint-swatch-item ${state.selectedPaintColor?.id === c.id ? 'active' : ''}" data-color-id="${escapeHTML(c.id)}" title="${escapeHTML(c.color_name)} (${escapeHTML(c.official_code)})">
-          <span class="swatch-chip" style="background:${escapeHTML(c.hex_code)};"></span>
-          <span class="swatch-meta">
-            <strong class="swatch-name">${escapeHTML(c.color_name)}</strong>
-            <span class="swatch-code">${escapeHTML(c.official_code)}</span>
-          </span>
+        <button type="button" class="paint-swatch-item paint-code-only-pill ${state.selectedPaintColor?.official_code === c.official_code ? 'active' : ''}" data-color-id="${escapeHTML(c.id)}" title="Paint Code: ${escapeHTML(c.official_code)}">
+          <strong class="swatch-code-lg">${escapeHTML(c.official_code)}</strong>
+          ${Number(c.tinting_charge) > 0 ? `<span class="swatch-code">+${formatINR(Number(c.tinting_charge))}</span>` : ''}
         </button>
       `).join('');
 
@@ -541,7 +811,11 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
         btn.addEventListener('click', () => {
           swatchesEl.querySelectorAll('.paint-swatch-item').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
-          state.selectedPaintColor = state.paintColors.find(c => String(c.id) === btn.dataset.colorId);
+          const picked = state.paintColors.find(c => String(c.id) === btn.dataset.colorId);
+          state.selectedPaintColor = picked ? { ...picked, isCodeOnly: true } : null;
+          const qInput = document.getElementById('paint-quick-code-input');
+          if (qInput && picked) qInput.value = picked.official_code;
+          renderQuickCodePreview();
           renderSelectedColorPreview();
           updatePaintSummary();
           syncPriceUI();
@@ -576,12 +850,10 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
     const c = state.selectedPaintColor;
     previewEl.style.display = 'flex';
     previewEl.innerHTML = `
-      <span class="preview-swatch-lg" style="background:${escapeHTML(c.hex_code)};"></span>
       <div>
-        <strong>${escapeHTML(c.color_name)}</strong>
+        <strong>Paint Code: <code>${escapeHTML(c.official_code)}</code></strong>
         <div style="font-size:0.8rem;color:var(--color-text-secondary);">
-          Official Code: <code>${escapeHTML(c.official_code)}</code>
-          ${Number(c.tinting_charge) > 0 ? ` • Tinting Charge: ${formatINR(Number(c.tinting_charge))}/can` : ' • Zero extra tinting fee'}
+          ${Number(c.tinting_charge) > 0 ? `Tinting Charge: ${formatINR(Number(c.tinting_charge))}/can` : 'Zero extra tinting fee'}
         </div>
       </div>
     `;

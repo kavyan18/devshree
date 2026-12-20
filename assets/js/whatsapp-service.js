@@ -58,7 +58,9 @@ export function buildCustomerOrderWhatsAppMessage(order) {
     const qty = item.quantity || 1;
     const name = item.name || item.productSnapshot?.name || 'Supply item';
     const price = item.price || item.productSnapshot?.price || 0;
-    return `• *${qty}x* ${name} — ₹${(price * qty).toLocaleString('en-IN')}`;
+    const paintCode = item.configuration?.paint?.officialCode;
+    const spec = item.specSummary || (paintCode ? `Color Code: ${paintCode}` : '');
+    return `• *${qty}x* ${name}${spec ? ` [${spec}]` : ''} — ₹${(price * qty).toLocaleString('en-IN')}`;
   }).join('\n');
 
   return `🛒 *DEVSHREE HARDWARE & SUPPLIES*
@@ -111,7 +113,11 @@ export function buildStoreOwnerOrderWhatsAppMessage(order) {
     : (order.shippingAddress || 'Not specified');
 
   const itemsPreview = items.length > 0
-    ? items.map(i => `• ${i.quantity || 1}x ${i.name || i.productSnapshot?.name || 'Item'} (₹${(i.price || 0).toLocaleString('en-IN')})`).join('\n')
+    ? items.map(i => {
+      const paintCode = i.configuration?.paint?.officialCode;
+      const spec = i.specSummary || (paintCode ? `Color Code: ${paintCode}` : '');
+      return `• ${i.quantity || 1}x ${i.name || i.productSnapshot?.name || 'Item'}${spec ? ` [${spec}]` : ''} (₹${(i.price || 0).toLocaleString('en-IN')})`;
+    }).join('\n')
     : '• Hardware & Trade Supplies';
 
   return `🔔 *YOU HAVE A NEW ORDER!*

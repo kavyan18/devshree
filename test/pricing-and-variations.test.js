@@ -162,16 +162,18 @@ describe('--- 3. SCHEMA, PDP & ADMIN INTEGRATION CONTRACTS ---', () => {
     assert.match(pdpHtml, /id="pdp-configurator-mount"/);
   });
 
-  it('includes Admin Variation Builder and Paint Studio controls in admin.html', () => {
+  it('includes Admin Variation Builder and inline category-triggered Paint Studio in admin.html', () => {
     const adminHtml = fs.readFileSync(path.resolve('admin.html'), 'utf8');
     assert.match(adminHtml, /id="prod-pricing-method"/);
     assert.match(adminHtml, /id="btn-add-option-group"/);
     assert.match(adminHtml, /id="btn-bulk-apply-prices"/);
     assert.match(adminHtml, /id="btn-add-product-variant"/);
-    assert.match(adminHtml, /id="nav-paint-studio"/);
-    assert.match(adminHtml, /id="view-paint-studio"/);
-    assert.match(adminHtml, /id="btn-ps-save-product"/);
-    assert.match(adminHtml, /id="btn-ps-save-color"/);
+    assert.ok(!adminHtml.includes('id="nav-paint-studio"'), 'Paint Studio sidebar nav must be removed from admin.html');
+    assert.ok(!adminHtml.includes('id="view-paint-studio"'), 'Paint Studio view panel must be removed from admin.html');
+    assert.match(adminHtml, /id="admin-inline-paint-studio"/);
+    assert.match(adminHtml, /id="ips-type-select"/);
+    assert.match(adminHtml, /id="ips-brand-select"/);
+    assert.match(adminHtml, /id="btn-ips-add-custom-size"/);
   });
 });
 

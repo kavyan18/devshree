@@ -10,15 +10,15 @@
 
 import { getAllAvailableProducts, getProductById, fetchProductFullDetails } from './products.js';
 import { getActiveCategories, getSubcategoriesForCategory, DEFAULT_CATEGORIES } from './categories-data.js';
-import { addToCart, initCartBadge, getCart, getCartCount, getCartTotals, updateQuantity, removeFromCart, initStoreShippingSync } from './cart.js';
+import { addToCart, clearCart, formatCartItemSummary, initCartBadge, getCart, getCartCount, getCartTotals, updateQuantity, removeFromCart, initStoreShippingSync } from './cart.js';
 import { initWishlistBadge, isInWishlist, toggleWishlist } from './wishlist.js';
-import { 
-  formatINR, 
-  calculateDiscount, 
+import {
+  formatINR,
+  calculateDiscount,
   escapeHTML,
-  showToast 
+  showToast
 } from './utils.js';
-import { SUBCATEGORY_SIDEBAR_THUMBNAILS } from './home.js';
+import { SUBCATEGORY_SIDEBAR_THUMBNAILS, createProductCardHtml } from './home.js';
 import { openQuickOptionsModal } from './quick-options-modal.js';
 
 // Department naming and icon fallbacks
@@ -48,7 +48,7 @@ export async function initCategoryPage() {
   const paramCat = urlParams.get('cat') || urlParams.get('dept') || 'cat-hardware';
   const paramSubcat = urlParams.get('subcat') || '';
 
-  activeCatId = (paramCat === 'all' || !paramCat) ? 'cat-hardware' : paramCat;
+  activeCatId = !paramCat ? 'cat-hardware' : paramCat;
   activeSubcatId = paramSubcat;
 
   // Initialize UI subsystems
@@ -59,7 +59,7 @@ export async function initCategoryPage() {
   initHeaderCatStrip();
   initSearchAndSort();
   initViewAllButton();
-  try { initStoreShippingSync(); } catch (_) {}
+  try { initStoreShippingSync(); } catch (_) { }
 
   // Render Category Subsystem
   renderCategoryView(activeCatId, activeSubcatId);
@@ -103,8 +103,10 @@ function renderCategoryView(catId, subcatId = '', updateUrl = true) {
   // 4. Render Products Grid
   renderProductsGrid(catId, subcatId);
 
-  // 5. Update Active State in Header Category Strip
+  // 5. Update Active State in Header Category Strip & Department Switcher
   syncHeaderCategoryStrip(catId);
+  const deptSwitcher = document.getElementById('category-dept-switcher');
+  if (deptSwitcher) deptSwitcher.value = catId || 'all';
 }
 
 /**
@@ -115,6 +117,39 @@ function renderSubcategorySidebar(catId, selectedSubcatId) {
   if (!railTrack) return;
 
   const allCategories = getActiveCategories();
+
+  if (catId === 'all') {
+    let railHtml = `
+      <button type="button" class="subcat-vrail-item active" data-vrail-cat="all" data-vrail-subcat="" title="All Products" role="tab" aria-selected="true">
+        <div class="subcat-vrail-thumb">
+          <img src="assets/images/cat_hardware.jpg" alt="All Departments" class="subcat-vrail-img" loading="eager" />
+        </div>
+        <span class="subcat-vrail-label">All Items</span>
+      </button>
+    `;
+    allCategories.forEach(c => {
+      const thumbImg = c.imageUrl || c.image || DEPT_META[c.id]?.image || 'assets/images/cat_hardware.jpg';
+      railHtml += `
+        <button type="button" class="subcat-vrail-item" data-vrail-cat="${escapeHTML(c.id)}" data-vrail-subcat="" title="Browse ${escapeHTML(c.name)}" role="tab" aria-selected="false">
+          <div class="subcat-vrail-thumb">
+            <img src="${escapeHTML(thumbImg)}" alt="${escapeHTML(c.name)}" class="subcat-vrail-img" loading="lazy" />
+          </div>
+          <span class="subcat-vrail-label">${escapeHTML(c.name)}</span>
+        </button>
+      `;
+    });
+    railTrack.innerHTML = railHtml;
+    railTrack.querySelectorAll('.subcat-vrail-item').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        renderCategoryView(btn.dataset.vrailCat || 'all', '', true);
+      });
+    });
+    const subGrid = document.getElementById('category-subcats-photo-grid');
+    if (subGrid) { subGrid.style.display = 'none'; subGrid.innerHTML = ''; }
+    return;
+  }
+
   const currentCat = allCategories.find(c => c.id === catId || ((catId === 'cat-electric' || catId === 'cat-electrical') && (c.id === 'cat-electric' || c.id === 'cat-electrical'))) || DEPT_META[catId] || {
     id: catId,
     name: 'Hardware',
@@ -148,8 +183,8 @@ function renderSubcategorySidebar(catId, selectedSubcatId) {
 
   // 2. Each Subcategory Button with 52px Circular Thumbnail (Matching Video Reference)
   subcategories.forEach(sub => {
-    const isSubActive = String(selectedSubcatId).toLowerCase() === String(sub.id).toLowerCase() || 
-                        String(selectedSubcatId).toLowerCase() === String(sub.name).toLowerCase();
+    const isSubActive = String(selectedSubcatId).toLowerCase() === String(sub.id).toLowerCase() ||
+      String(selectedSubcatId).toLowerCase() === String(sub.name).toLowerCase();
     const thumbImg = SUBCATEGORY_SIDEBAR_THUMBNAILS[sub.id] || currentCat.image || currentCat.imageUrl || 'assets/images/cat_hardware.jpg';
 
     railHtml += `
@@ -180,6 +215,36 @@ function renderSubcategorySidebar(catId, selectedSubcatId) {
       renderCategoryView(catId, targetSubcat, true);
     });
   });
+
+  // Also render big Subcategory Photo Grid (Photo + Name only, no price)
+  const subGrid = document.getElementById('category-subcats-photo-grid');
+  if (subGrid) {
+    if (subcategories.length === 0) {
+      subGrid.style.display = 'none';
+      subGrid.innerHTML = '';
+    } else {
+      subGrid.style.display = 'grid';
+      subGrid.innerHTML = subcategories.map(sub => {
+        const isSubActive = String(selectedSubcatId).toLowerCase() === String(sub.id).toLowerCase() ||
+          String(selectedSubcatId).toLowerCase() === String(sub.name).toLowerCase();
+        const thumbImg = sub.image || SUBCATEGORY_SIDEBAR_THUMBNAILS[sub.id] || currentCat.image || currentCat.imageUrl || 'assets/images/cat_hardware.jpg';
+        return `
+          <button type="button" class="cat-subcat-photo-card ${isSubActive ? 'active' : ''}" data-photo-subcat="${escapeHTML(sub.id)}">
+            <div class="cat-subcat-photo-wrap">
+              <img src="${escapeHTML(thumbImg)}" alt="${escapeHTML(sub.name)}" loading="lazy" decoding="async" />
+            </div>
+            <span class="cat-subcat-photo-name">${escapeHTML(sub.name)}</span>
+          </button>
+        `;
+      }).join('');
+
+      subGrid.querySelectorAll('[data-photo-subcat]').forEach(card => {
+        card.addEventListener('click', () => {
+          renderCategoryView(catId, card.dataset.photoSubcat, true);
+        });
+      });
+    }
+  }
 }
 
 /**
@@ -192,7 +257,9 @@ function renderBreadcrumbs(catId, subcatId) {
   const subcatText = document.getElementById('cat-page-crumb-subcat-text');
 
   const allCategories = getActiveCategories();
-  const currentCat = allCategories.find(c => c.id === catId || ((catId === 'cat-electric' || catId === 'cat-electrical') && (c.id === 'cat-electric' || c.id === 'cat-electrical'))) || DEPT_META[catId] || { name: 'Hardware' };
+  const currentCat = catId === 'all'
+    ? { name: 'All Departments', title: 'All Hardware & Trade Supplies' }
+    : (allCategories.find(c => c.id === catId || ((catId === 'cat-electric' || catId === 'cat-electrical') && (c.id === 'cat-electric' || c.id === 'cat-electrical'))) || DEPT_META[catId] || { name: 'Hardware' });
 
   if (deptLink) {
     deptLink.textContent = currentCat.name;
@@ -226,7 +293,9 @@ function renderHeaderBanner(catId, subcatId) {
   const filterChipText = document.getElementById('category-filter-chip-text');
 
   const allCategories = getActiveCategories();
-  const currentCat = allCategories.find(c => c.id === catId || ((catId === 'cat-electric' || catId === 'cat-electrical') && (c.id === 'cat-electric' || c.id === 'cat-electrical'))) || DEPT_META[catId] || { name: 'Hardware', title: 'Hardware Supplies' };
+  const currentCat = catId === 'all'
+    ? { name: 'All Departments', title: 'All Hardware & Trade Supplies' }
+    : (allCategories.find(c => c.id === catId || ((catId === 'cat-electric' || catId === 'cat-electrical') && (c.id === 'cat-electric' || c.id === 'cat-electrical'))) || DEPT_META[catId] || { name: 'Hardware', title: 'Hardware Supplies' });
 
   if (subcatId) {
     const subcategories = getSubcategoriesForCategory(catId);
@@ -258,11 +327,13 @@ function renderProductsGrid(catId, subcatId) {
   const activeSubObj = subcategories.find(s => s.id === subcatId || s.name.toLowerCase() === subcatId.toLowerCase());
   const subName = activeSubObj ? activeSubObj.name : subcatId;
 
-  // 1. Filter by Department
-  let filtered = allProds.filter(p => {
-    const pCat = p.categoryId || p.category_id || '';
-    return pCat === catId || ((catId === 'cat-electric' || catId === 'cat-electrical') && (pCat === 'cat-electric' || pCat === 'cat-electrical'));
-  });
+  // 1. Filter by Department (supports 'all' from Shop by Category -> See All)
+  let filtered = (catId === 'all' || !catId)
+    ? [...allProds]
+    : allProds.filter(p => {
+        const pCat = p.categoryId || p.category_id || '';
+        return pCat === catId || ((catId === 'cat-electric' || catId === 'cat-electrical') && (pCat === 'cat-electric' || pCat === 'cat-electrical'));
+      });
 
   // 2. Filter by Subcategory if selected
   if (subcatId) {
@@ -351,15 +422,28 @@ function renderProductsGrid(catId, subcatId) {
   // 7. Render Product Cards (Instant 0ms paint)
   grid.innerHTML = filtered.map(product => createCategoryProductCardHtml(product)).join('');
 
-  // Attach button event listeners
+  // Attach button event listeners (Befurbe-inspired instant Cart Drawer on + ADD)
   grid.querySelectorAll('[data-add-cart-btn]').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
+      e.stopPropagation();
       const pid = btn.dataset.productId;
       if (pid) {
-        addToCart(pid, 1);
+        const p = getAllAvailableProducts().find(item => String(item.id) === String(pid));
+        if (p && (Number(p.variantCount || 0) > 0 || (Array.isArray(p.variants) && p.variants.length > 0))) {
+          openQuickOptionsModal(p);
+          return;
+        }
+        addToCart(pid, 1, p || null);
+        initCartBadge();
         btn.textContent = '✓ Added!';
-        setTimeout(() => { btn.textContent = 'Add to Cart'; }, 1500);
+        setTimeout(() => { btn.textContent = '+ ADD'; }, 1200);
+        const drawer = document.getElementById('cart-drawer');
+        const backdrop = document.getElementById('cart-drawer-backdrop');
+        renderCartDrawerItems();
+        drawer?.classList.add('active');
+        backdrop?.classList.add('active');
+        document.body.style.overflow = 'hidden';
       }
     });
   });
@@ -395,97 +479,10 @@ function renderProductsGrid(catId, subcatId) {
 }
 
 /**
- * Reusable Product Card HTML Template
+ * Reusable Product Card HTML Template (Unified Befurbe-Inspired Card)
  */
 function createCategoryProductCardHtml(product) {
-  const activeVars = Array.isArray(product.variants) ? product.variants.filter(v => v.isAvailable !== false) : [];
-  const variantCount = product.variantCount > 0 ? product.variantCount : activeVars.length;
-  const hasVariants = variantCount > 0;
-  const effectivePrice = (hasVariants && product.minVariantPrice != null) ? Number(product.minVariantPrice) : Number(product.price || 0);
-  const rawCompare = (hasVariants && product.minVariantComparePrice != null) ? Number(product.minVariantComparePrice) : product.compareAtPrice;
-  const discount = calculateDiscount(effectivePrice, rawCompare, product.discountPercentage);
-  const inWishlist = isInWishlist(product.id);
-  const comparePrice = rawCompare || (discount > 0 ? Math.round(effectivePrice / (1 - discount / 100)) : null);
-
-  let badgeHtml = '';
-  if (discount > 0) {
-    badgeHtml += `<span class="badge badge-discount">${discount}% OFF</span>`;
-  }
-  if (product.isBestseller) {
-    badgeHtml += `<span class="badge badge-bestseller">BESTSELLER</span>`;
-  }
-
-  return `
-    <article class="product-card" data-product-id="${product.id}">
-      <div class="product-img-wrap">
-        <div class="product-badge-stack">
-          ${badgeHtml}
-        </div>
-        <button 
-          class="product-wishlist-btn ${inWishlist ? 'active' : ''}" 
-          data-wishlist-btn 
-          data-product-id="${product.id}"
-          title="${inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}"
-          aria-label="${inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="${inWishlist ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-          </svg>
-        </button>
-        <img 
-          src="${product.image}" 
-          alt="${escapeHTML(product.name)}" 
-          class="product-img" 
-          loading="lazy"
-        />
-        <button class="product-quick-view-btn" data-quick-view-btn data-product-id="${product.id}">
-          Quick View
-        </button>
-      </div>
-
-      <div class="product-body">
-        <div class="product-category-brand">
-          <span class="product-brand">${escapeHTML(product.brand || 'Devshree')}</span>
-        </div>
-
-        <h3 class="product-title">
-          <a href="product.html?id=${encodeURIComponent(product.id)}">
-            ${escapeHTML(product.name)}
-          </a>
-        </h3>
-
-        <div class="product-rating product-rating-clean" data-product-rating-box="${product.id}">
-          ${(product.reviewCount && product.reviewCount > 0 && product.rating > 0) ? `
-            <div class="rating-stars" aria-label="${product.rating} out of 5 stars">
-              ${renderRatingStars(product.rating)}
-            </div>
-            <span class="rating-score">${Number(product.rating).toFixed(1)}</span>
-            <span class="rating-count">(${product.reviewCount})</span>
-          ` : `
-            <span class="rating-no-reviews">☆ 5.0 (Trade Verified)</span>
-          `}
-        </div>
-
-        <div class="product-price-block">
-          <span class="price-current">${hasVariants ? `<span style="font-size:0.78rem;font-weight:600;color:#64748B;">From </span>` : ''}${formatINR(effectivePrice)}</span>
-          ${comparePrice ? `<span class="price-original">${formatINR(comparePrice)}</span>` : ''}
-          ${discount > 0 && comparePrice ? `<span class="price-discount-chip">${discount}% OFF</span>` : ''}
-        </div>
-
-        <div class="product-footer">
-          ${hasVariants ? `
-            <button type="button" class="btn-add-cart" data-open-options-id="${escapeHTML(product.id)}">
-              Add to Cart
-            </button>
-          ` : `
-            <button class="btn-add-cart" data-add-cart-btn data-product-id="${product.id}">
-              Add to Cart
-            </button>
-          `}
-        </div>
-      </div>
-    </article>
-  `;
+  return createProductCardHtml(product);
 }
 
 function renderRatingStars(rating) {
@@ -531,14 +528,14 @@ async function openQuickViewModal(productId) {
             <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.06em;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:0.35rem;">SIZE</div>
             <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
               ${variants.map(v => {
-                const isSoldOut = Number(v.stock || 0) <= 0;
-                const isActive = selectedVariant && String(selectedVariant.id) === String(v.id);
-                return `
+    const isSoldOut = Number(v.stock || 0) <= 0;
+    const isActive = selectedVariant && String(selectedVariant.id) === String(v.id);
+    return `
                   <button type="button" class="pdp-option-card ${isActive ? 'active' : ''} ${isSoldOut ? 'sold-out' : ''}" data-cat-qv-var="${escapeHTML(v.id)}" style="padding:0.38rem 0.75rem;">
                     <span class="opt-title">${escapeHTML(v.label)}</span>
                   </button>
                 `;
-              }).join('')}
+  }).join('')}
             </div>
           </div>
         ` : ''}
@@ -593,6 +590,7 @@ function initCartDrawer() {
   const drawer = document.getElementById('cart-drawer');
   const backdrop = document.getElementById('cart-drawer-backdrop');
   const closeBtn = document.getElementById('cart-drawer-close');
+  const clearAllBtn = document.getElementById('cart-drawer-clear-all');
 
   const openDrawer = () => {
     renderCartDrawerItems();
@@ -610,6 +608,16 @@ function initCartDrawer() {
   cartBtn?.addEventListener('click', openDrawer);
   closeBtn?.addEventListener('click', closeDrawer);
   backdrop?.addEventListener('click', closeDrawer);
+  clearAllBtn?.addEventListener('click', () => {
+    clearCart();
+    initCartBadge();
+    renderCartDrawerItems();
+  });
+
+  window.addEventListener('devshree:cart-updated', () => {
+    initCartBadge();
+    renderCartDrawerItems();
+  });
 
   window.addEventListener('storage', () => {
     initCartBadge();
@@ -620,6 +628,12 @@ function initCartDrawer() {
 function renderCartDrawerItems() {
   const container = document.getElementById('cart-drawer-items');
   const countEl = document.getElementById('cart-drawer-count');
+  const clearAllBtn = document.getElementById('cart-drawer-clear-all');
+  const mrpRow = document.getElementById('cart-drawer-mrp-row');
+  const mrpEl = document.getElementById('cart-drawer-mrp');
+  const exclGstEl = document.getElementById('cart-drawer-excl-gst');
+  const gstEl = document.getElementById('cart-drawer-gst');
+  const shippingEl = document.getElementById('cart-drawer-shipping');
   const subtotalEl = document.getElementById('cart-subtotal-val');
   if (!container) return;
 
@@ -628,7 +642,19 @@ function renderCartDrawerItems() {
   const totals = getCartTotals();
 
   if (countEl) countEl.textContent = `(${count})`;
-  if (subtotalEl) subtotalEl.textContent = formatINR(totals.subtotal);
+  if (clearAllBtn) clearAllBtn.style.display = cart.length > 0 ? 'inline-block' : 'none';
+  if (mrpRow && mrpEl) {
+    if (totals.totalMrp > totals.subtotal) {
+      mrpRow.style.display = 'flex';
+      mrpEl.textContent = formatINR(totals.totalMrp);
+    } else {
+      mrpRow.style.display = 'none';
+    }
+  }
+  if (exclGstEl) exclGstEl.textContent = formatINR(totals.priceExclGst);
+  if (gstEl) gstEl.textContent = formatINR(totals.gstAmount);
+  if (shippingEl) shippingEl.textContent = totals.shipping === 0 ? (totals.subtotal > 0 ? 'FREE' : '₹0') : formatINR(totals.shipping);
+  if (subtotalEl) subtotalEl.textContent = formatINR(totals.total);
 
   if (cart.length === 0) {
     container.innerHTML = `
@@ -640,29 +666,34 @@ function renderCartDrawerItems() {
     return;
   }
 
-  container.innerHTML = cart.map(item => `
-    <div class="cart-item" data-cart-item-id="${item.productId}" style="display:flex; gap:0.75rem; padding:0.75rem 0; border-bottom:1px solid #E5E0D8; align-items:center;">
-      <div style="width:48px; height:48px; background:#FAF7F2; border-radius:8px; display:flex; align-items:center; justify-content:center; overflow:hidden;">
-        <img src="${item.productSnapshot?.image || 'assets/images/placeholder.webp'}" alt="${escapeHTML(item.productSnapshot?.name || '')}" style="max-width:100%; max-height:100%; object-fit:contain;" />
-      </div>
-      <div style="flex:1;">
-        <h4 style="font-size:0.85rem; font-weight:600; margin:0 0 0.25rem;">${escapeHTML(item.productSnapshot?.name || '')}</h4>
-        <div style="font-size:0.85rem; font-weight:700; color:var(--color-accent);">${formatINR(item.productSnapshot?.price || 0)}</div>
-        <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.25rem;">
-          <button type="button" class="qty-btn" data-cart-minus="${item.productId}" style="width:22px; height:22px; border:1px solid #CBD5E1; border-radius:4px; background:#FFF; cursor:pointer;">-</button>
-          <span style="font-size:0.8rem; font-weight:700;">${item.quantity}</span>
-          <button type="button" class="qty-btn" data-cart-plus="${item.productId}" style="width:22px; height:22px; border:1px solid #CBD5E1; border-radius:4px; background:#FFF; cursor:pointer;">+</button>
-          <button type="button" class="btn-link" data-cart-remove="${item.productId}" style="margin-left:auto; font-size:0.75rem; color:#EF4444; background:none; border:none; cursor:pointer;">Remove</button>
+  container.innerHTML = cart.map(item => {
+    const itemKey = item.configKey || item.productId;
+    const specSummary = formatCartItemSummary(item);
+    return `
+      <div class="cart-item" data-cart-item-id="${escapeHTML(itemKey)}" style="display:flex; gap:0.75rem; padding:0.75rem 0; border-bottom:1px solid #E5E0D8; align-items:center;">
+        <div style="width:48px; height:48px; background:#FAF7F2; border-radius:8px; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
+          <img src="${escapeHTML(item.productSnapshot?.image || 'assets/images/placeholder.webp')}" alt="${escapeHTML(item.productSnapshot?.name || '')}" style="max-width:100%; max-height:100%; object-fit:contain;" />
+        </div>
+        <div style="flex:1; min-width:0;">
+          <h4 style="font-size:0.85rem; font-weight:600; margin:0 0 0.2rem;">${escapeHTML(item.productSnapshot?.name || '')}</h4>
+          ${specSummary ? `<div style="font-size:0.73rem;color:var(--color-text-secondary);margin-bottom:0.2rem;">${escapeHTML(specSummary)}</div>` : ''}
+          <div style="font-size:0.85rem; font-weight:700; color:var(--color-accent);">${formatINR(item.productSnapshot?.price || 0)}</div>
+          <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.25rem;">
+            <button type="button" class="qty-btn" data-cart-minus="${escapeHTML(itemKey)}" style="width:22px; height:22px; border:1px solid #CBD5E1; border-radius:4px; background:#FFF; cursor:pointer;">-</button>
+            <span style="font-size:0.8rem; font-weight:700;">${item.quantity}</span>
+            <button type="button" class="qty-btn" data-cart-plus="${escapeHTML(itemKey)}" style="width:22px; height:22px; border:1px solid #CBD5E1; border-radius:4px; background:#FFF; cursor:pointer;">+</button>
+            <button type="button" class="btn-link" data-cart-remove="${escapeHTML(itemKey)}" style="margin-left:auto; font-size:0.75rem; color:#EF4444; background:none; border:none; cursor:pointer;">Remove</button>
+          </div>
         </div>
       </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 
   container.querySelectorAll('[data-cart-minus]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const pid = btn.dataset.cartMinus;
-      const current = cart.find(i => i.productId === pid)?.quantity || 1;
-      updateQuantity(pid, current - 1);
+      const key = btn.dataset.cartMinus;
+      const current = cart.find(i => (i.configKey || String(i.productId)) === key)?.quantity || 1;
+      updateQuantity(key, current - 1);
       initCartBadge();
       renderCartDrawerItems();
     });
@@ -670,9 +701,9 @@ function renderCartDrawerItems() {
 
   container.querySelectorAll('[data-cart-plus]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const pid = btn.dataset.cartPlus;
-      const current = cart.find(i => i.productId === pid)?.quantity || 1;
-      updateQuantity(pid, current + 1);
+      const key = btn.dataset.cartPlus;
+      const current = cart.find(i => (i.configKey || String(i.productId)) === key)?.quantity || 1;
+      updateQuantity(key, current + 1);
       initCartBadge();
       renderCartDrawerItems();
     });
@@ -680,8 +711,8 @@ function renderCartDrawerItems() {
 
   container.querySelectorAll('[data-cart-remove]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const pid = btn.dataset.cartRemove;
-      removeFromCart(pid);
+      const key = btn.dataset.cartRemove;
+      removeFromCart(key);
       initCartBadge();
       renderCartDrawerItems();
     });
@@ -721,6 +752,17 @@ function initSearchAndSort() {
   const searchInput = document.getElementById('category-search-input');
   const sortSelect = document.getElementById('category-sort-select');
   const clearFilterBtn = document.getElementById('category-filter-chip-clear');
+  const deptSwitcher = document.getElementById('category-dept-switcher');
+
+  if (deptSwitcher) {
+    const cats = getActiveCategories();
+    deptSwitcher.innerHTML = `<option value="all">Categories: All</option>` +
+      cats.map(c => `<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>`).join('');
+    deptSwitcher.value = activeCatId || 'all';
+    deptSwitcher.addEventListener('change', (e) => {
+      renderCategoryView(e.target.value, '', true);
+    });
+  }
 
   searchForm?.addEventListener('submit', (e) => {
     e.preventDefault();

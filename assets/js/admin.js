@@ -70,6 +70,8 @@ import {
   getSubcategoriesForCategory,
   saveCategory,
   deleteCategory,
+  toggleCategoryEnabled,
+  reorderCategory,
   saveSubcategory,
   deleteSubcategory,
   formatCategoryName,
@@ -97,7 +99,11 @@ import {
   getWorkingOptionGroups,
   getWorkingVariants,
   getVariantsSummaryPayload,
-  validateOptionGroupsAndVariants
+  validateOptionGroupsAndVariants,
+  toggleInlinePaintStudio,
+  saveInlinePaintStudioForProduct,
+  loadInlinePaintStudioForProduct,
+  resetInlinePaintStudio
 } from './admin-variations.js';
 
 const CACHE_PRODUCTS_KEY = 'devshree_cached_products';
@@ -644,7 +650,6 @@ function initAdminNavigation() {
         customers: 'Customers',
         catalogs: 'PDF Catalogs',
         offers: 'Offers & Carousel',
-        'paint-studio': 'Paint Studio',
         settings: 'Store Settings'
       };
 
@@ -656,7 +661,6 @@ function initAdminNavigation() {
         customers: 'Customer Directory',
         catalogs: 'Brand PDF Catalogs & Spec Sheets',
         offers: 'Promotional Offers & Top Carousel Bar',
-        'paint-studio': 'Wall Paint Customization Studio',
         settings: 'Store Settings'
       };
 
@@ -668,7 +672,6 @@ function initAdminNavigation() {
         customers: 'Registered contractor and trade customer accounts.',
         catalogs: 'Manage manufacturer lookbooks, brand brochures and technical spec sheets downloadable by customers.',
         offers: 'Manage top autoscrolling carousel slides, festive promotional banners and category shortcuts.',
-        'paint-studio': 'Manage paint types, brands, container sizes (1L/4L/10L/20L), and official colour swatches.',
         settings: 'Store legal details, tax configuration, and support helpline.'
       };
 
@@ -942,6 +945,7 @@ function initProductForm() {
   const prodCatSelect = document.getElementById('prod-category');
   prodCatSelect?.addEventListener('change', () => {
     updateProductFormSubcategories();
+    toggleInlinePaintStudio(prodCatSelect.value);
   });
 
   // Trigger Image File Picker (clears input value so selecting the same file triggers change every time)
@@ -1186,6 +1190,7 @@ function initProductForm() {
 
         setProductLowStockThreshold(editId, lowStockThreshold);
         await saveVariantsForProduct(editId);
+        await saveInlinePaintStudioForProduct(editId, { name, brand, image });
 
         if (isSupabaseConfigured) {
           try {
@@ -1260,6 +1265,7 @@ function initProductForm() {
 
         setProductLowStockThreshold(targetId, lowStockThreshold);
         await saveVariantsForProduct(targetId);
+        await saveInlinePaintStudioForProduct(targetId, { name, brand, image });
 
         if (isSupabaseConfigured) {
           try {
@@ -1336,6 +1342,7 @@ function resetProductForm() {
   if (subcatInput) subcatInput.value = '';
   updateCategorySelectElements();
   clearWorkingVariants();
+  resetInlinePaintStudio();
   const dimsBounds = document.getElementById('admin-custom-dims-bounds');
   if (dimsBounds) dimsBounds.style.display = 'none';
 
@@ -1415,6 +1422,8 @@ function editProduct(prod) {
   if (ulInput) ulInput.value = prod.unitLabel || 'piece';
   if (custChk) custChk.checked = !!prod.isCustomizable;
   loadVariantsForProduct(prod.id);
+  toggleInlinePaintStudio(prod.categoryId);
+  loadInlinePaintStudioForProduct(prod.id);
 
   const lowStockThresholdInput = document.getElementById('prod-low-stock-threshold');
   if (lowStockThresholdInput) {
@@ -1681,7 +1690,7 @@ function renderProductsTable(products = null) {
     // Regular Hardware Deal toggle button
     const isDeal = !!prod.isRegularDeal;
     const dealToggleHtml = isDeal
-      ? `<button type="button" class="btn-toggle-deal active" data-deal-toggle-id="${prod.id}" title="Click to remove from Regular Hardware Deals" style="margin-top:4px;display:inline-flex;align-items:center;gap:3px;font-size:0.7rem;font-weight:700;background:#FFF3EB;color:#C2410C;border:1px solid #FFD8BE;border-radius:4px;padding:3px 6px;cursor:pointer;">
+      ? `<button type="button" class="btn-toggle-deal active" data-deal-toggle-id="${prod.id}" title="Click to remove from Regular Hardware Deals" style="margin-top:4px;display:inline-flex;align-items:center;gap:3px;font-size:0.7rem;font-weight:700;background:#FEF2F2;color:#ED2024;border:1px solid #FFD8BE;border-radius:4px;padding:3px 6px;cursor:pointer;">
           <span>🏷️ REGULAR DEAL</span>
         </button>`
       : `<button type="button" class="btn-toggle-deal" data-deal-toggle-id="${prod.id}" title="Click to mark as Regular Hardware Deal (Promoted on Deals Shelf)" style="margin-top:4px;display:inline-flex;align-items:center;gap:3px;font-size:0.7rem;font-weight:600;background:#F8FAFC;color:#64748B;border:1px dashed #CBD5E1;border-radius:4px;padding:3px 6px;cursor:pointer;">
@@ -1724,7 +1733,7 @@ function renderProductsTable(products = null) {
         </td>
         <td style="text-align:right;">
           <div class="admin-row-actions">
-            <button type="button" class="btn-table-edit" data-sizes-id="${prod.id}" style="background:#FAF5EF;color:#C2623B;border-color:#E5D5C5;" title="Add or change sizes and prices for this product">
+            <button type="button" class="btn-table-edit" data-sizes-id="${prod.id}" style="background:#FAF5EF;color:#ED2024;border-color:#E5D5C5;" title="Add or change sizes and prices for this product">
               <span>📏 Sizes</span>
             </button>
             <button type="button" class="btn-table-edit" data-edit-id="${prod.id}">
@@ -3317,7 +3326,7 @@ function initCatalogsTab() {
           </div>
         </td>
         <td>
-          <span class="badge" style="background:#FAF8F5;border:1px solid #D6CFC4;color:#252720;font-weight:700;font-size:0.75rem;padding:3px 7px;border-radius:4px;">
+          <span class="badge" style="background:#F9FAFB;border:1px solid #D1D5DB;color:#111111;font-weight:700;font-size:0.75rem;padding:3px 7px;border-radius:4px;">
             ${escapeHTML(c.brand || 'Devshree')}
           </span>
         </td>
@@ -3851,7 +3860,7 @@ function initOffersTab() {
           </div>
         </td>
         <td>
-          <span class="badge" style="background:#FFF3EB;color:#C2410C;border:1px solid #FFD8BE;margin-right:4px;font-size:0.72rem;padding:3px 6px;border-radius:4px;">
+          <span class="badge" style="background:#FEF2F2;color:#ED2024;border:1px solid #FFD8BE;margin-right:4px;font-size:0.72rem;padding:3px 6px;border-radius:4px;">
             ${escapeHTML(offer.tagBadge || 'Special')}
           </span>
           <span class="badge" style="background:#1E293B;color:#FFF;font-size:0.72rem;padding:3px 6px;border-radius:4px;">
@@ -4344,16 +4353,21 @@ function renderCategoriesView() {
       <div class="admin-category-card" data-cat-id="${cat.id}">
         <div class="cat-card-header">
           <div class="cat-card-main-info">
-            <div class="cat-card-icon-box">${cat.icon || '📦'}</div>
+            <img src="${escapeHTML(cat.imageUrl || cat.image || 'assets/images/placeholder.webp')}" alt="${escapeHTML(cat.name)}" style="width:42px;height:42px;border-radius:10px;object-fit:cover;border:1px solid #E5E7EB;flex-shrink:0;" />
             <div class="cat-card-title-wrap">
               <h4>
-                <span>${escapeHTML(cat.name)}</span>
+                <span>${escapeHTML(cat.icon || '📦')} ${escapeHTML(cat.name)}</span>
                 <span class="cat-card-slug-pill">${escapeHTML(cat.id)}</span>
               </h4>
               <div class="cat-card-stats">${catProds.length} Product${catProds.length === 1 ? '' : 's'} &bull; ${subcats.length} Subcategor${subcats.length === 1 ? 'y' : 'ies'}</div>
             </div>
           </div>
-          <div class="cat-card-actions">
+          <div class="cat-card-actions" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn-cat-action" data-cat-move-up="${cat.id}" title="Move Up" style="padding:4px 8px;">↑</button>
+            <button type="button" class="btn-cat-action" data-cat-move-down="${cat.id}" title="Move Down" style="padding:4px 8px;">↓</button>
+            <button type="button" class="btn-cat-action" data-cat-toggle-id="${cat.id}" title="Enable or Disable Category" style="padding:4px 9px;${cat.isEnabled === false ? 'background:#F1F5F9;color:#64748B;' : 'background:#EDF7F2;color:#16A34A;border-color:#BBF7D0;'}">
+              <span>${cat.isEnabled === false ? 'Hidden' : '● Active'}</span>
+            </button>
             <button type="button" class="btn-cat-action" data-cat-edit-id="${cat.id}" title="Edit Category Details">
               <span>✏️ Edit</span>
             </button>
@@ -4433,6 +4447,31 @@ function renderCategoriesView() {
       } catch (err) {
         showToast(err.message, 'error');
       }
+    });
+  });
+
+  container.querySelectorAll('[data-cat-toggle-id]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const catId = btn.dataset.catToggleId;
+      const next = await toggleCategoryEnabled(catId);
+      showToast(next ? 'Category enabled on storefront.' : 'Category hidden from storefront.', 'info');
+      renderCategoriesView();
+    });
+  });
+
+  container.querySelectorAll('[data-cat-move-up]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      await reorderCategory(btn.dataset.catMoveUp, 'up');
+      renderCategoriesView();
+      updateCategorySelectElements();
+    });
+  });
+
+  container.querySelectorAll('[data-cat-move-down]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      await reorderCategory(btn.dataset.catMoveDown, 'down');
+      renderCategoriesView();
+      updateCategorySelectElements();
     });
   });
 

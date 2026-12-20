@@ -892,12 +892,10 @@
 | **Admin Console** | Fully Operational & 0ms Paint | Syntax error resolved; Top-level exports verified; 15 products render immediately; Add Product form, Low Stock alerts, Categories, and Settings 100% functional |
 | **Free-Tier 7,000+ Scalability** | 100% Free & Fast | Auto WebP compression (~35KB), 1.5s throttling timeout fallback, 0ms category cache, .limit(100) query safeguards |
 | **Online Payment Gateway** | Zero-Leak & UTR Enforced | Fake auto-timers deleted; mandatory 12-digit UTR input enforced; "Payment Verification Pending" status; store owner WhatsApp alerts with Axis Bank verification reminder |
-| **Homepage Product Catalog** | Full-Width & Clean | `#catalog-subcat-sidebar` and `#catalog-breadcrumb-bar` removed; 4-column product grid spans 100% width without sidebar clutter |
-| **Dedicated Category Page** | Live & Fully Operational | `category.html` + `assets/js/category.js` featuring left circular 52px subcategories rail, breadcrumbs, search, sort, and proportional 240px product grid |
-| **Storefront Navigation** | 100% Seamless | Clicking photo categories bar or header dropdown links navigates directly to `category.html?cat=...&subcat=...` |
-| **Circular Subcategories Rail** | Matching Video Exactly | 52px circular thumbnails (`border-radius: 50%`), terracotta left active bar (`#C2623B`), and active circular ring border on `category.html` |
-| **Header Category Strip** | Left-Aligned Under Search Bar | All 5 trade departments (Hardware, Electric, Plumbing, Paints, Lamination) + Lookbooks + Hot Deals aligned to the left side with hover slide-down subcategory dropdowns |
-| **Top Categories Bar** | Left-Aligned Under Deals Bar | Repositioned directly underneath "Best Value Picks & Regular Hardware Deals" and aligned to the left side with 5 square categories (Hardware, Electric, Plumbing, Paints, Lamination) |
+| **Homepage Product Catalog** | Befurbe-Inspired 5-Col Grid | Clean scannable product cards (`⚡ Quick`, `+ ADD` / `+ Options`, brand, 2-line title, price + MRP) in 5-col desktop / 2-col mobile grid |
+| **Dedicated Category Page** | Live & Full Cards | `category.html` + `assets/js/category.js` featuring left circular subcategories rail, `#category-dept-switcher`, full interactive Befurbe-style product cards, and instant Cart Drawer |
+| **Storefront Navigation** | Mega Menu + Live Previews | `All Categories` mega menu displays subcategories + 4-card live product preview grid per hovered department; `#checkout` hash auto-opens checkout |
+| **First-Page Main Categories** | Bento Grid Under Hero | `#top-categories-bar-section` positioned right below Hero Carousel (`offers-carousel-section`) featuring Hardware 2×2 `⭐ Popular` bento card + Electric, Plumbing, Paints, Lamination |
 | **Category System** | Strictly 5 Trade Departments | Hardware (#1), Electric (#2), Plumbing (#3), Paints (#4), Lamination (#5) across Supabase PostgreSQL, Admin Console, and Storefront Top Nav |
 | **Subcategory Entry** | Manual Input (No Dropdown) | Admin types subcategories manually into `<input type="text" id="prod-subcategory">` with autocomplete datalist hints |
 | **Product Assignment** | Omnipresent & Unrestricted | Products can be added to any of the 5 categories with any manually typed subcategory |
@@ -906,7 +904,7 @@
 | **Admin Low Stock & Inventory** | Fully Operational | Store owner retains full inventory tracking, Low Stock filter button, custom threshold controls, and SKU alerts in Admin Console |
 | **Primary Database** | PostgreSQL 17.11 (Live) | Hosted on Supabase (`kbdjezowhuteumywjoep.supabase.co`); tables: `categories` (5 core), `subcategories`, `products`, `catalogs`, `orders`, `offers`, `users` |
 | **Asset Storage & CDN** | Cloudflare Edge CDN (Live) | Supabase Storage buckets `products` & `catalogs` with global caching and instant HTTP 200 delivery |
-| **Automated Tests** | 100% Passing | 364 unit/integration test assertions passing across 13 test suites |
+| **Automated Tests** | 100% Passing | All 14 test suites passing (`npm.cmd test`) + live Chrome DevTools verification on Home, Category, PDP, Cart Drawer, and 390px mobile |
 | **Deployment Package** | Up to date | Synced with `github_ready_folder` and `devshree_live_store` |
 | **Git Push Status** | Pushed to GitHub | Commit `f79f663` on branch `main` |
 
@@ -974,9 +972,53 @@
 
 ---
 
+### Session Turn 48: Befurbe-Inspired Main Categories Bento Showcase, Product Cards & End-to-End Customer Workflow
+- **User Request:**
+  Analyze `https://www.befurbe.com/` and redesign Devshree Brass's first-page main categories, product display cards, and customer product workflow (preserving Devshree's Terracotta `#C2623B` & warm ivory palette).
+- **Architectural Enhancements Implemented:**
+  1. **First-Page Bento Main Categories ([index.html](file:///d:/e-commers%20website/index.html), [assets/js/home.js](file:///d:/e-commers%20website/assets/js/home.js), [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css), [assets/css/responsive.css](file:///d:/e-commers%20website/assets/css/responsive.css)):**
+     - Positioned `#top-categories-bar-section` (`BROWSE OUR RANGE` → `Shop by Category`) directly below the Hero Banner (`#offers-carousel-section`) and removed the `#deals-product-rail-section` bar per user request.
+     - Styled the 5 core departments as an asymmetric Bento Grid: `Hardware` as featured 2-row card with `⭐ Popular` pill, dynamic `UP TO X% OFF` ribbon, pastel media gradient, and `Shop now →` footer, alongside `Electric`, `Plumbing`, `Paints`, and `Lamination`.
+     - Upgraded `All Categories` Mega Menu (`renderAllCategoriesMegaMenu()`) to show live 4-card product previews (`⚡ Quick`, thumbnail, title, price) for the hovered department.
+  2. **Befurbe-Inspired Product Cards Across Home & Category Pages ([assets/js/home.js](file:///d:/e-commers%20website/assets/js/home.js), [assets/js/category.js](file:///d:/e-commers%20website/assets/js/category.js), [category.html](file:///d:/e-commers%20website/category.html)):**
+     - Upgraded `createProductCardHtml()` to a clean 5-column desktop / 2-column mobile layout with discount flag, hover wishlist heart, `⚡ Quick` dispatch pill, and corner `+ ADD` / `+ Options` button (zero "In Stock" badges).
+     - Replaced `product-card-photo-only` on `category.html` with the unified `createProductCardHtml()` from `home.js`, added `#category-dept-switcher` dropdown and `cat=all` support, and wired `+ ADD` to slide open the Cart Drawer immediately.
+  3. **PDP Hover Zoom, Policy Accordion & Recommendation Rails ([product.html](file:///d:/e-commers%20website/product.html), [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css)):**
+     - Added `#pdp-gallery-brand-pill` and desktop `#pdp-zoom-pane` hover zoom on product images.
+     - Added collapsible `.pdp-policy-accordion` (`Returns, Exchange & Warranty Policy`).
+     - Added 3 recommendation rails (`Similar Products`, `Continue Browsing` via `devshree_recently_viewed`, and `Customer Favorites`) + direct PDP slide-over Cart Drawer + `#checkout` hash auto-open in `home.js`.
+  4. **Cart Drawer MRP & GST Breakdown ([assets/js/cart.js](file:///d:/e-commers%20website/assets/js/cart.js), [index.html](file:///d:/e-commers%20website/index.html), [category.html](file:///d:/e-commers%20website/category.html), [product.html](file:///d:/e-commers%20website/product.html)):**
+     - Extended `getCartTotals()` with `totalMrp`, `totalSavings`, `priceExclGst`, and `gstAmount`, and added `Clear All` + `Total MRP`, `Price (without GST)`, `GST (18% Included)`, `Estimated Shipping`, and `Estimated Total` across all 3 storefront Cart Drawers.
+  5. **Verification:**
+     - `node --check` passed on all JS modules; all 14 test suites (`npm.cmd test`, with [test/catalog-subcategories-navigation.test.js](file:///d:/e-commers%20website/test/catalog-subcategories-navigation.test.js) updated for the new Bento first-page order) passed 100%.
+     - Verified live via Chrome DevTools on `index.html`, `category.html?cat=cat-hardware`, `product.html?id=prod-1793886256682`, and `390x844` mobile viewport (0 horizontal overflow).
+     - **NOT pushed to GitHub** (awaiting explicit user approval).
+
+---
+
+### Session Turn 49: Befurbe Color Theme & Even Form Alignment on Admin Console
+- **User Request:** Match the Admin panel colors to the Befurbe-inspired storefront palette (`#ED2024` brand red, crisp white/light slate canvas, `#111111` ink) and fix the uneven vertical alignment in the Add/Edit Product form columns.
+- **Changes Made:**
+  1. **Befurbe Theme Tokens & Colors ([assets/css/admin.css](file:///d:/e-commers%20website/assets/css/admin.css), [admin.html](file:///d:/e-commers%20website/admin.html), [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js), [assets/js/admin-variations.js](file:///d:/e-commers%20website/assets/js/admin-variations.js)):**
+     - Updated `:root` variables and replaced all hardcoded warm brown/terracotta/cream colors (`#87553B`, `#74452E`, `#C2623B`, `#C2410C`, `#FBF9F5`, `#FAF7F2`, `#FAF8F5`, `#ECE7DF`, `#F5EFEB`, `#357653`, `#252720`, etc.) with Brand Red `#ED2024` (hover `#C8191D`, tint `#FEF2F2`), crisp white `#FFFFFF` / light slate `#F9FAFB` / `#F3F4F6`, borders `#E5E7EB` / `#D1D5DB`, ink `#111111`, secondary `#4A494A`, muted `#6B7280`, success `#16A34A`, danger `#DC2626`.
+     - Added `<meta name="theme-color" content="#ED2024" />` in `admin.html` and updated `"Shows brown NEW badge"` wording to `"Red NEW badge"`.
+  2. **Even Column & Input Baseline Alignment ([assets/css/admin.css](file:///d:/e-commers%20website/assets/css/admin.css), [admin.html](file:///d:/e-commers%20website/admin.html)):**
+     - Widened the left form column from `2fr 1fr` to `minmax(0, 1fr) 300px` with `gap: 1.5rem` so 4-column rows have generous room.
+     - Set `.form-row-4` to `repeat(4, minmax(0, 1fr))` with `align-items: start; gap: 0.9rem;`, single-line `.admin-numbered-label` (`min-height: 22px; white-space: nowrap;`), and uniform `height: 42px` on `.admin-input` and `.admin-select`.
+     - Shortened verbose wrapped labels across Rows 1–3 (`Subcategory`, `Brand`, `Size Unit`, `Stock Qty *`, `Low Stock Alert ≤`, `Original MRP (₹)`, `Discount (% OFF)`), fixed duplicate step badge numbering (`1`–`14` sequential), and top-aligned `LIVE BADGE PREVIEW` with uniform pill vertical height (`.admin-badge-preview-label` + `.admin-badge-preview-pills`).
+  3. **Verification:**
+     - `node --check` passed on `assets/js/admin.js` and `assets/js/admin-variations.js`.
+     - All 14 test suites (`npm.cmd test`, including `test/low-stock-alert.test.js` and `test/pricing-and-variations.test.js`) passed 100%.
+     - Zero legacy brown/cream hex matches remaining across `admin.css`, `admin.html`, `admin.js`, and `admin-variations.js`.
+     - Synced changes to `github_ready_folder` and `devshree_live_store` via `scratch/sync_folders.mjs`. **NOT pushed to GitHub.**
+
+---
+
 ## 4. Where the Last Conversation Stopped
-- **Last Completed Task:** Completed KYZO-inspired product size/option-groups feature + Easy Admin Quick Presets & `+ Add Size Row` table builder, verified in headless Edge (`scratch/verify_kyzo_e2e.mjs`) and all 14 test suites (`npm.cmd test`).
-- **Pending Action:** User to run `supabase/migrations/003_option_groups_and_listing_summary.sql` in Supabase Dashboard → SQL Editor for cloud persistence across devices (local fallback is already active).
+- **Last Completed Task:** Applied the Befurbe-inspired red & clean light palette (`#ED2024` / `#FFFFFF` / `#F9FAFB` / `#111111`) across the entire Admin console and fixed the uneven column/input vertical alignment in the Add/Edit Product form (`admin.html`, `assets/css/admin.css`, `assets/js/admin.js`, `assets/js/admin-variations.js`). All 14 test suites pass.
+- **Pending Action:**
+  1. User approval if they want changes pushed to GitHub.
+  2. Run `supabase/migrations/002_variations_and_paint_system.sql` and `supabase/migrations/003_option_groups_and_listing_summary.sql` in Supabase Dashboard → SQL Editor so cloud variant/image queries return 200 instead of 400/404.
 
 ---
 

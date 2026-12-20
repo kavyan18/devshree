@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Devshree Admin — Manage Products &amp; Store Operations</title>
   <link rel="icon" type="image/png" href="assets/images/logo.png" />
+  <meta name="theme-color" content="#ED2024" />
   <meta name="robots" content="noindex, nofollow" />
 
   <!-- Google Fonts: Manrope, Inter, Noto Sans Gujarati & JetBrains Mono -->
@@ -112,13 +113,6 @@
         </svg>
         <span>Offers &amp; Carousel</span>
         <span class="admin-nav-badge" id="nav-offers-count">4</span>
-      </button>
-
-      <button type="button" class="admin-nav-item" id="nav-paint-studio" data-target="paint-studio">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
-        </svg>
-        <span>Paint Studio</span>
       </button>
 
       <button type="button" class="admin-nav-item" id="nav-settings" data-target="settings">
@@ -374,7 +368,7 @@
             <input type="hidden" id="prod-sku" value="" />
 
             <div class="admin-product-grid-layout">
-              <!-- Left Form Inputs (Numbered 1-8) -->
+              <!-- Left Form Inputs (Numbered 1-14) -->
               <div class="admin-form-left-col">
                 <!-- Row 1: Product Name, Category, Subcategory, Brand -->
                 <div class="form-row-4">
@@ -401,29 +395,29 @@
                   </div>
 
                   <div class="form-group">
-                    <label class="admin-numbered-label" for="prod-subcategory">
+                    <label class="admin-numbered-label" for="prod-subcategory" title="Optional subcategory">
                       <span class="step-num">3</span>
-                      <span>Subcategory <span class="step-optional">(Optional)</span></span>
+                      <span>Subcategory</span>
                     </label>
-                    <input type="text" id="prod-subcategory" class="admin-input" placeholder="Type subcategory manually (e.g. Mortise Handles, Switches)" list="subcategories-suggestions" autocomplete="off" />
+                    <input type="text" id="prod-subcategory" class="admin-input" placeholder="Optional (e.g. Fasteners)" list="subcategories-suggestions" autocomplete="off" />
                     <datalist id="subcategories-suggestions"></datalist>
                   </div>
 
                   <div class="form-group">
-                    <label class="admin-numbered-label" for="prod-brand">
+                    <label class="admin-numbered-label" for="prod-brand" title="Optional brand name">
                       <span class="step-num">4</span>
-                      <span>Brand <span class="step-optional">(Optional)</span></span>
+                      <span>Brand</span>
                     </label>
-                    <input type="text" id="prod-brand" class="admin-input" placeholder="Devshree / Godrej" />
+                    <input type="text" id="prod-brand" class="admin-input" placeholder="Optional (e.g. Godrej)" />
                   </div>
                 </div>
 
-                <!-- Row 2: Product Size, Selling Price, GST Rate, Stock Quantity (matches admin sketch) -->
+                <!-- Row 2: Size Unit, Selling Price, GST Rate, Stock Qty -->
                 <div class="form-row-4">
                   <div class="form-group">
-                    <label class="admin-numbered-label" for="prod-size-input">
+                    <label class="admin-numbered-label" for="prod-size-input" title="Optional size unit">
                       <span class="step-num">5</span>
-                      <span>Size Unit <span class="step-optional">(Optional)</span></span>
+                      <span>Size Unit</span>
                     </label>
                     <select id="prod-size-input" class="admin-select">
                       <option value="">None / Standard</option>
@@ -461,246 +455,300 @@
                   <div class="form-group">
                     <label class="admin-numbered-label" for="prod-stock">
                       <span class="step-num">8</span>
-                      <span>Stock Quantity *</span>
+                      <span>Stock Qty *</span>
                     </label>
                     <input type="number" id="prod-stock" class="admin-input" placeholder="25" min="0" required />
                   </div>
                 </div>
 
                 <!-- Compact Inline Sizes & Different Prices per Size (shown when a Size Unit is selected) -->
-                <div id="prod-unit-sizes-box" style="display:none;background:#FAF7F2;border:1px solid #E5DFD5;border-radius:10px;padding:0.85rem 1rem;margin-bottom:1.15rem;">
+                <div id="prod-unit-sizes-box" style="display:none;background:#F9FAFB;border:1px solid #E5E7EB;border-radius:10px;padding:0.85rem 1rem;margin-bottom:1.1rem;">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.6rem;flex-wrap:wrap;">
-                    <span style="font-size:0.82rem;font-weight:800;color:#252720;">Sizes &amp; Prices (<span id="prod-unit-sizes-label">inch</span>)</span>
+                    <span style="font-size:0.82rem;font-weight:800;color:#111111;">Sizes &amp; Prices (<span id="prod-unit-sizes-label">inch</span>)</span>
                     <button type="button" id="btn-add-unit-size-row" class="btn-terracotta" style="padding:0.35rem 0.8rem;font-size:0.78rem;">+ Add Size</button>
                   </div>
                   <div id="prod-unit-sizes-list" style="display:flex;flex-direction:column;gap:0.45rem;"></div>
                 </div>
 
-                      <!-- Row 3: Low Stock (below Size), Original MRP (₹), Discount (% OFF) & Badge Preview -->
-                      <div class="form-row-4"
-                        style="background:#FAF7F2;padding:0.85rem 1rem;border-radius:10px;border:1px dashed #D6CFC4;margin-bottom:1.15rem;">
-                        <div class="form-group" style="margin-bottom:0;">
-                          <label class="admin-numbered-label" for="prod-low-stock-threshold">
-                            <span class="step-num" style="background:#D97706;">⚠️</span>
-                            <span>Low Stock Alert &le;</span>
-                          </label>
-                          <input type="number" id="prod-low-stock-threshold" class="admin-input" placeholder="10"
-                            min="1" max="999" value="10"
-                            title="Alert admin when stock reaches or drops below this number" />
-                          <small
-                            style="font-size:0.72rem;color:var(--admin-text-secondary);display:block;margin-top:3px;">
-                            Warn when stock &le; this number
-                          </small>
-                        </div>
+                <!-- Row 3: Low Stock Alert, Original MRP (₹), Discount (% OFF) & Badge Preview -->
+                <div class="form-row-4 admin-pricing-extras-row">
+                  <div class="form-group">
+                    <label class="admin-numbered-label" for="prod-low-stock-threshold" title="Low Stock Alert threshold">
+                      <span class="step-num" style="background:#D97706;">!</span>
+                      <span>Low Stock Alert &le;</span>
+                    </label>
+                    <input type="number" id="prod-low-stock-threshold" class="admin-input" placeholder="10"
+                      min="1" max="999" value="10"
+                      title="Alert admin when stock reaches or drops below this number" />
+                    <small class="admin-field-hint">Warn when stock &le; value</small>
+                  </div>
 
-                        <div class="form-group" style="margin-bottom:0;">
-                          <label class="admin-numbered-label" for="prod-compare-price">
-                            <span class="step-num" style="background:#C2410C;">9</span>
-                            <span>Original MRP (₹) <span class="step-optional">(Strikethrough)</span></span>
-                          </label>
-                          <input type="number" id="prod-compare-price" class="admin-input" placeholder="e.g. 180"
-                            min="0" step="any" />
-                          <small
-                            style="font-size:0.72rem;color:var(--admin-text-secondary);display:block;margin-top:3px;">
-                            Enter MRP or set % OFF below
-                          </small>
-                        </div>
+                  <div class="form-group">
+                    <label class="admin-numbered-label" for="prod-compare-price" title="Original MRP strikethrough price">
+                      <span class="step-num" style="background:#ED2024;">9</span>
+                      <span>Original MRP (₹)</span>
+                    </label>
+                    <input type="number" id="prod-compare-price" class="admin-input" placeholder="e.g. 180"
+                      min="0" step="any" />
+                    <small class="admin-field-hint">Strikethrough price</small>
+                  </div>
 
-                        <div class="form-group" style="margin-bottom:0;">
-                          <label class="admin-numbered-label" for="prod-discount-percent">
-                            <span class="step-num" style="background:#C2410C;">8</span>
-                            <span>Discount (% OFF) <span class="step-optional">(Card Badge)</span></span>
-                          </label>
-                          <div style="position:relative;">
-                            <input type="number" id="prod-discount-percent" class="admin-input" placeholder="e.g. 25"
-                              min="0" max="99" style="padding-right:2.85rem;" />
-                            <span
-                              style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-weight:700;color:#C2410C;font-size:0.8rem;pointer-events:none;">%
-                              OFF</span>
-                          </div>
-                          <small
-                            style="font-size:0.72rem;color:var(--admin-text-secondary);display:block;margin-top:3px;">
-                            Auto-computes MRP or set directly
-                          </small>
-                        </div>
+                  <div class="form-group">
+                    <label class="admin-numbered-label" for="prod-discount-percent" title="Card discount badge percentage">
+                      <span class="step-num" style="background:#ED2024;">10</span>
+                      <span>Discount (% OFF)</span>
+                    </label>
+                    <div style="position:relative;">
+                      <input type="number" id="prod-discount-percent" class="admin-input" placeholder="e.g. 25"
+                        min="0" max="99" style="padding-right:3.1rem;" />
+                      <span
+                        style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-weight:700;color:#ED2024;font-size:0.76rem;pointer-events:none;">%
+                        OFF</span>
+                    </div>
+                    <small class="admin-field-hint">Auto-computes MRP</small>
+                  </div>
 
-                        <div class="form-group"
-                          style="margin-bottom:0;display:flex;flex-direction:column;justify-content:center;">
-                          <span
-                            style="font-size:0.75rem;font-weight:700;color:var(--admin-text-secondary);text-transform:uppercase;letter-spacing:0.5px;">Live
-                            Badge Preview</span>
-                          <div id="admin-badge-preview-tag"
-                            style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                            <span class="badge badge-discount" id="preview-discount-pill"
-                              style="display:none;background:#C2410C;color:#fff;padding:3px 8px;border-radius:4px;font-size:0.75rem;font-weight:800;letter-spacing:0.5px;">0%
-                              OFF</span>
-                            <span class="badge badge-bestseller" id="preview-bestseller-pill"
-                              style="display:none;background:#1E293B;color:#fff;padding:3px 8px;border-radius:4px;font-size:0.75rem;font-weight:800;letter-spacing:0.5px;">BESTSELLER</span>
-                            <span class="badge badge-new" id="preview-new-pill"
-                              style="display:none;background:#87553B;color:#fff;padding:3px 8px;border-radius:4px;font-size:0.75rem;font-weight:800;letter-spacing:0.5px;">NEW</span>
-                          </div>
+                  <div class="form-group">
+                    <span class="admin-badge-preview-label">Live Badge Preview</span>
+                    <div id="admin-badge-preview-tag" class="admin-badge-preview-pills">
+                      <span class="badge badge-discount" id="preview-discount-pill"
+                        style="display:none;background:#ED2024;color:#fff;padding:4px 8px;border-radius:4px;font-size:0.72rem;font-weight:800;letter-spacing:0.4px;">0%
+                        OFF</span>
+                      <span class="badge badge-bestseller" id="preview-bestseller-pill"
+                        style="display:none;background:#111827;color:#fff;padding:4px 8px;border-radius:4px;font-size:0.72rem;font-weight:800;letter-spacing:0.4px;">BESTSELLER</span>
+                      <span class="badge badge-new" id="preview-new-pill"
+                        style="display:none;background:#ED2024;color:#fff;padding:4px 8px;border-radius:4px;font-size:0.72rem;font-weight:800;letter-spacing:0.4px;">NEW</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Row 4: Storefront Badges & Status (Bestseller, New Arrival, Featured) -->
+                <div class="form-group"
+                  style="background:#FFFFFF;border:1px solid #E5E7EB;border-radius:10px;padding:0.85rem 1rem;margin-bottom:1.1rem;">
+                  <label class="admin-numbered-label" style="margin-bottom:0.55rem;">
+                    <span class="step-num" style="background:#111827;">11</span>
+                    <span>Storefront Badges &amp; Highlights</span>
+                  </label>
+                  <div style="display:flex;gap:1.25rem;flex-wrap:wrap;align-items:center;">
+                    <label
+                      style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:0.84rem;font-weight:700;color:#111827;user-select:none;">
+                      <input type="checkbox" id="prod-is-bestseller"
+                        style="width:17px;height:17px;accent-color:#111827;cursor:pointer;" />
+                      <span>Bestseller (Black badge)</span>
+                    </label>
+
+                    <label
+                      style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:0.84rem;font-weight:700;color:#ED2024;user-select:none;">
+                      <input type="checkbox" id="prod-is-new"
+                        style="width:17px;height:17px;accent-color:#ED2024;cursor:pointer;" />
+                      <span>New Arrival (Red NEW badge)</span>
+                    </label>
+
+                    <label
+                      style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:0.84rem;font-weight:700;color:#16A34A;user-select:none;">
+                      <input type="checkbox" id="prod-is-featured"
+                        style="width:17px;height:17px;accent-color:#16A34A;cursor:pointer;" />
+                      <span>Featured Item</span>
+                    </label>
+
+                    <label
+                      style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:0.84rem;font-weight:700;color:#1F2937;user-select:none;">
+                      <input type="checkbox" id="prod-is-regular-deal"
+                        style="width:17px;height:17px;accent-color:#ED2024;cursor:pointer;" />
+                      <span>Regular Deal Flag</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Row 4B: Hidden Internal Variants & Option Groups Store (controlled via Row 2 Size Dropdown) -->
+                <div class="form-group" id="admin-option-groups-section" style="display:none;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.65rem;">
+                    <label class="admin-numbered-label" style="margin-bottom:0;">
+                      <span class="step-num" style="background:#ED2024;">12</span>
+                      <span>Product Sizes &amp; Prices <span id="admin-combos-count-badge" style="font-weight:700;color:#ED2024;">(0)</span> <span class="step-optional">(Optional)</span></span>
+                    </label>
+                    <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+                      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:0.78rem;font-weight:700;color:#111827;">
+                        <input type="checkbox" id="prod-is-customizable" style="width:16px;height:16px;accent-color:#ED2024;" />
+                        <span>Show on website</span>
+                      </label>
+                      <button type="button" id="btn-add-blank-size-row" class="btn-terracotta" style="padding:0.42rem 0.9rem;font-size:0.8rem;">+ Add Size</button>
+                    </div>
+                  </div>
+
+                  <div style="overflow-x:auto;background:#FFFFFF;border:1px solid #E5E7EB;border-radius:8px;margin-bottom:0.65rem;">
+                    <table class="admin-table" style="margin:0;">
+                      <thead>
+                        <tr>
+                          <th>Size / Option *</th>
+                          <th>Sale Price (₹) *</th>
+                          <th>Original MRP (₹)</th>
+                          <th>Stock *</th>
+                          <th>SKU</th>
+                          <th>Active</th>
+                          <th>Remove</th>
+                        </tr>
+                      </thead>
+                      <tbody id="admin-variants-tbody">
+                        <tr><td colspan="7" style="text-align:center;color:#64748B;font-size:0.82rem;padding:0.85rem;">No extra sizes added. Click <strong>+ Add Size</strong> above to add sizes for this product.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <!-- Collapsible Multi-Option Groups & Bulk Edit (Hidden by default so Add Product stays simple) -->
+                  <details id="admin-advanced-options-details" style="background:#F9FAFB;border:1px dashed #D1D5DB;border-radius:8px;padding:0.55rem 0.8rem;">
+                    <summary style="cursor:pointer;font-size:0.78rem;font-weight:700;color:#ED2024;user-select:none;">
+                      Multi-Option Combinations &amp; Bulk Edit (e.g. Thickness × Size)
+                    </summary>
+                    <div style="margin-top:0.75rem;display:flex;flex-direction:column;gap:0.75rem;">
+                      <div style="display:grid;grid-template-columns:1fr auto;gap:0.65rem;align-items:center;">
+                        <div>
+                          <label for="prod-pricing-method" style="font-size:0.75rem;font-weight:700;display:block;margin-bottom:3px;">Pricing Unit</label>
+                          <select id="prod-pricing-method" class="admin-select" style="height:36px;padding:0 2rem 0 0.6rem;font-size:0.8rem;">
+                            <option value="per_piece">Per Piece / Unit</option>
+                            <option value="per_pack">Per Pack / Box</option>
+                            <option value="per_metre">Per Metre (Wire / Pipe)</option>
+                            <option value="per_litre">Per Litre</option>
+                            <option value="per_kg">Per Kg (Nails / Fasteners)</option>
+                            <option value="custom_dimensions">Custom Sheet Size (Length × Width)</option>
+                            <option value="per_sqft">Per Sq.ft</option>
+                            <option value="paint">Wall Paint (Litre Packs &amp; Shades)</option>
+                          </select>
+                        </div>
+                        <div style="display:flex;gap:0.4rem;align-items:end;padding-top:1.1rem;">
+                          <select id="bulk-edit-mode" class="admin-select" style="width:auto;height:36px;padding:0 2rem 0 0.6rem;font-size:0.78rem;">
+                            <option value="fixed">Set All Prices (₹)</option>
+                            <option value="percent">Adjust Prices (%)</option>
+                            <option value="mrp">Set All Original MRP (₹)</option>
+                          </select>
+                          <input type="number" id="bulk-edit-value" class="admin-input" placeholder="Value" style="width:85px;height:36px;padding:0 0.6rem;font-size:0.8rem;" />
+                          <button type="button" id="btn-bulk-apply-prices" class="btn-outline-sm" style="padding:0.4rem 0.75rem;font-size:0.78rem;">Bulk Apply</button>
+                          <button type="button" id="btn-regenerate-combos" class="btn-outline-sm" style="padding:0.4rem 0.75rem;font-size:0.78rem;">↻ Regenerate</button>
                         </div>
                       </div>
 
-                      <!-- Row 4: Storefront Badges & Status (Bestseller, New Arrival, Featured) -->
-                      <div class="form-group"
-                        style="background:#FFFFFF;border:1px solid #ECE7DF;border-radius:10px;padding:0.85rem 1rem;margin-bottom:1.15rem;">
-                        <label class="admin-numbered-label" style="margin-bottom:0.5rem;">
-                          <span class="step-num" style="background:#1E293B;">9</span>
-                          <span>Storefront Badges &amp; Highlights</span>
-                        </label>
-                        <div style="display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center;">
-                          <label
-                            style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;font-weight:700;color:#1E293B;user-select:none;">
-                            <input type="checkbox" id="prod-is-bestseller"
-                              style="width:18px;height:18px;accent-color:#1E293B;cursor:pointer;" />
-                            <span>🔥 Mark as Bestseller (Shows black BESTSELLER badge)</span>
-                          </label>
+                      <input type="hidden" id="prod-config-type" value="standard" />
+                      <input type="hidden" id="prod-unit-label" value="piece" />
 
-                          <label
-                            style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;font-weight:700;color:#87553B;user-select:none;">
-                            <input type="checkbox" id="prod-is-new"
-                              style="width:18px;height:18px;accent-color:#87553B;cursor:pointer;" />
-                            <span>✨ Mark as New Arrival (Shows brown NEW badge)</span>
-                          </label>
-
-                          <label
-                            style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;font-weight:700;color:#357653;user-select:none;">
-                            <input type="checkbox" id="prod-is-featured"
-                              style="width:18px;height:18px;accent-color:#357653;cursor:pointer;" />
-                            <span>⭐ Featured Item</span>
-                          </label>
-
-                          <label
-                            style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:0.85rem;font-weight:700;color:#C2410C;user-select:none;">
-                            <input type="checkbox" id="prod-is-regular-deal"
-                              style="width:18px;height:18px;accent-color:#C2410C;cursor:pointer;" />
-                            <span>🏷️ Regular Hardware Deal (Shows in Home Regular Deals Shelf)</span>
-                          </label>
+                      <div id="admin-custom-dims-bounds" style="display:none;grid-template-columns:repeat(4,1fr);gap:0.65rem;padding:0.65rem;background:#FFFFFF;border-radius:8px;border:1px dashed #D1D5DB;">
+                        <div>
+                          <label for="prod-min-length" style="font-size:0.72rem;font-weight:600;display:block;margin-bottom:2px;">Min Length (in)</label>
+                          <input type="number" id="prod-min-length" class="admin-input" placeholder="12" min="1" />
+                        </div>
+                        <div>
+                          <label for="prod-max-length" style="font-size:0.72rem;font-weight:600;display:block;margin-bottom:2px;">Max Length (in)</label>
+                          <input type="number" id="prod-max-length" class="admin-input" placeholder="120" min="1" />
+                        </div>
+                        <div>
+                          <label for="prod-min-width" style="font-size:0.72rem;font-weight:600;display:block;margin-bottom:2px;">Min Width (in)</label>
+                          <input type="number" id="prod-min-width" class="admin-input" placeholder="12" min="1" />
+                        </div>
+                        <div>
+                          <label for="prod-max-width" style="font-size:0.72rem;font-weight:600;display:block;margin-bottom:2px;">Max Width (in)</label>
+                          <input type="number" id="prod-max-width" class="admin-input" placeholder="96" min="1" />
                         </div>
                       </div>
 
-                      <!-- Row 4B: Hidden Internal Variants & Option Groups Store (controlled via Row 2 Size Dropdown) -->
-                      <div class="form-group" id="admin-option-groups-section" style="display:none;">
-                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.65rem;">
-                          <label class="admin-numbered-label" style="margin-bottom:0;">
-                            <span class="step-num" style="background:#C2623B;">10</span>
-                            <span>Product Sizes &amp; Prices <span id="admin-combos-count-badge" style="font-weight:700;color:#C2623B;">(0)</span> <span class="step-optional">(Optional — add sizes for this product)</span></span>
+                      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;">
+                        <span style="font-size:0.74rem;font-weight:800;color:#ED2024;">1-Click Presets:</span>
+                        <button type="button" data-preset-group="Thickness" style="padding:3px 9px;font-size:0.73rem;font-weight:700;border-radius:999px;border:1px solid #D1D5DB;background:#FFFFFF;color:#111111;cursor:pointer;">+ Thickness</button>
+                        <button type="button" data-preset-group="Size" style="padding:3px 9px;font-size:0.73rem;font-weight:700;border-radius:999px;border:1px solid #D1D5DB;background:#FFFFFF;color:#111111;cursor:pointer;">+ Sheet Size</button>
+                        <button type="button" data-preset-group="Pipe Size" style="padding:3px 9px;font-size:0.73rem;font-weight:700;border-radius:999px;border:1px solid #D1D5DB;background:#FFFFFF;color:#111111;cursor:pointer;">+ Pipe Size</button>
+                        <button type="button" data-preset-group="Wire Gauge" style="padding:3px 9px;font-size:0.73rem;font-weight:700;border-radius:999px;border:1px solid #D1D5DB;background:#FFFFFF;color:#111111;cursor:pointer;">+ Wire Gauge</button>
+                        <button type="button" data-preset-group="Pack Size" style="padding:3px 9px;font-size:0.73rem;font-weight:700;border-radius:999px;border:1px solid #D1D5DB;background:#FFFFFF;color:#111111;cursor:pointer;">+ Paint Pack</button>
+                        <button type="button" data-preset-group="Hardware Size" style="padding:3px 9px;font-size:0.73rem;font-weight:700;border-radius:999px;border:1px solid #D1D5DB;background:#FFFFFF;color:#111111;cursor:pointer;">+ Hardware Size</button>
+                        <button type="button" data-preset-group="Calibrated" style="padding:3px 9px;font-size:0.73rem;font-weight:700;border-radius:999px;border:1px solid #D1D5DB;background:#FFFFFF;color:#111111;cursor:pointer;">+ Calibrated</button>
+                      </div>
+
+                      <div style="display:flex;gap:0.45rem;align-items:center;">
+                        <input type="text" id="new-option-group-name" class="admin-input" placeholder="Custom group name (e.g. Thickness)" style="width:220px;height:36px;padding:0 0.65rem;font-size:0.8rem;" />
+                        <button type="button" id="btn-add-option-group" class="btn-outline-sm" style="padding:0.4rem 0.8rem;font-size:0.78rem;">+ Add Group</button>
+                      </div>
+                      <div id="admin-option-groups-list" style="display:flex;flex-direction:column;gap:0.55rem;"></div>
+
+                      <div id="admin-single-size-adder" style="display:none;">
+                        <input type="hidden" id="var-edit-idx" value="" />
+                        <input type="text" id="var-input-label" />
+                        <input type="number" id="var-input-price" />
+                        <input type="number" id="var-input-stock" value="25" />
+                        <button type="button" id="btn-add-product-variant">+ Add Size</button>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+
+                      <!-- Row 4C: Inline PAINT CUSTOMIZATION STUDIO (Auto-opens ONLY when Paints category is selected) -->
+                      <div class="form-group" id="admin-inline-paint-studio" style="display:none;background:#FFF7F7;border:1.5px solid #FECACA;border-left:4px solid #ED2024;border-radius:10px;padding:1rem 1.1rem;margin-bottom:1.1rem;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.85rem;">
+                          <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+                            <span style="background:#ED2024;color:#FFFFFF;font-size:0.7rem;font-weight:800;letter-spacing:0.06em;padding:3px 9px;border-radius:999px;">PAINT CUSTOMIZATION STUDIO</span>
+                            <span style="font-size:0.78rem;color:#4B5563;font-weight:600;">Add Paint Type, Brand &amp; Pack Sizes (Customer enters Paint Code only)</span>
+                          </div>
+                          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:0.78rem;font-weight:700;color:#111111;">
+                            <input type="checkbox" id="ips-require-code" style="width:16px;height:16px;accent-color:#ED2024;" />
+                            <span>Require Paint Code to Buy</span>
                           </label>
-                          <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
-                            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:0.78rem;font-weight:700;color:#1E293B;">
-                              <input type="checkbox" id="prod-is-customizable" style="width:16px;height:16px;accent-color:#C2623B;" />
-                              <span>Show on website</span>
-                            </label>
-                            <button type="button" id="btn-add-blank-size-row" class="btn-terracotta" style="padding:0.42rem 0.9rem;font-size:0.8rem;">+ Add Size</button>
+                        </div>
+
+                        <!-- Paint Type & Paint Brand -->
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:0.9rem;">
+                          <div style="background:#FFFFFF;border:1px solid #E5E7EB;border-radius:8px;padding:0.7rem 0.8rem;">
+                            <label class="admin-numbered-label" for="ips-type-select" style="margin-bottom:0.35rem;">Paint Type</label>
+                            <div style="display:flex;gap:0.4rem;margin-bottom:0.45rem;">
+                              <select id="ips-type-select" class="admin-select" style="flex:1;"></select>
+                              <button type="button" id="btn-ips-del-type" class="btn-outline-sm" title="Delete selected paint type" style="color:#DC2626;border-color:#FECACA;padding:0.38rem 0.6rem;font-size:0.76rem;">Delete</button>
+                            </div>
+                            <div style="display:flex;gap:0.4rem;">
+                              <input type="text" id="ips-new-type" class="admin-input" placeholder="Add new type (e.g. Waterproofing)" style="flex:1;padding:0.42rem 0.6rem;font-size:0.8rem;" />
+                              <button type="button" id="btn-ips-add-type" class="btn-terracotta" style="padding:0.42rem 0.75rem;font-size:0.78rem;white-space:nowrap;">+ Add Type</button>
+                            </div>
+                          </div>
+
+                          <div style="background:#FFFFFF;border:1px solid #E5E7EB;border-radius:8px;padding:0.7rem 0.8rem;">
+                            <label class="admin-numbered-label" for="ips-brand-select" style="margin-bottom:0.35rem;">Paint Brand</label>
+                            <div style="display:flex;gap:0.4rem;margin-bottom:0.45rem;">
+                              <select id="ips-brand-select" class="admin-select" style="flex:1;"></select>
+                              <button type="button" id="btn-ips-del-brand" class="btn-outline-sm" title="Delete selected paint brand" style="color:#DC2626;border-color:#FECACA;padding:0.38rem 0.6rem;font-size:0.76rem;">Delete</button>
+                            </div>
+                            <div style="display:flex;gap:0.4rem;">
+                              <input type="text" id="ips-new-brand" class="admin-input" placeholder="Add new brand (e.g. Indigo Paints)" style="flex:1;padding:0.42rem 0.6rem;font-size:0.8rem;" />
+                              <button type="button" id="btn-ips-add-brand" class="btn-terracotta" style="padding:0.42rem 0.75rem;font-size:0.78rem;white-space:nowrap;">+ Add Brand</button>
+                            </div>
                           </div>
                         </div>
 
-                        <div style="overflow-x:auto;background:#FFFFFF;border:1px solid #E5DFD5;border-radius:8px;margin-bottom:0.65rem;">
-                          <table class="admin-table" style="margin:0;">
-                            <thead>
-                              <tr>
-                                <th>Size / Option *</th>
-                                <th>Sale Price (₹) *</th>
-                                <th>Original MRP (₹)</th>
-                                <th>Stock *</th>
-                                <th>SKU</th>
-                                <th>Active</th>
-                                <th>Remove</th>
-                              </tr>
-                            </thead>
-                            <tbody id="admin-variants-tbody">
-                              <tr><td colspan="7" style="text-align:center;color:#64748B;font-size:0.82rem;padding:0.85rem;">No extra sizes added. Click <strong>+ Add Size</strong> above to add sizes for this product.</td></tr>
-                            </tbody>
-                          </table>
-                        </div>
-
-                        <!-- Collapsible Multi-Option Groups & Bulk Edit (Hidden by default so Add Product stays simple) -->
-                        <details id="admin-advanced-options-details" style="background:#FAF8F5;border:1px dashed #D6CFC4;border-radius:8px;padding:0.55rem 0.8rem;">
-                          <summary style="cursor:pointer;font-size:0.78rem;font-weight:700;color:#87553B;user-select:none;">
-                            Multi-Option Combinations &amp; Bulk Edit (e.g. Thickness × Size)
-                          </summary>
-                          <div style="margin-top:0.75rem;display:flex;flex-direction:column;gap:0.75rem;">
-                            <div style="display:grid;grid-template-columns:1fr auto;gap:0.65rem;align-items:center;">
-                              <div>
-                                <label for="prod-pricing-method" style="font-size:0.75rem;font-weight:700;display:block;margin-bottom:3px;">Pricing Unit</label>
-                                <select id="prod-pricing-method" class="admin-select" style="padding:0.4rem 0.6rem;font-size:0.8rem;">
-                                  <option value="per_piece">Per Piece / Unit</option>
-                                  <option value="per_pack">Per Pack / Box</option>
-                                  <option value="per_metre">Per Metre (Wire / Pipe)</option>
-                                  <option value="per_litre">Per Litre</option>
-                                  <option value="per_kg">Per Kg (Nails / Fasteners)</option>
-                                  <option value="custom_dimensions">Custom Sheet Size (Length × Width)</option>
-                                  <option value="per_sqft">Per Sq.ft</option>
-                                  <option value="paint">Wall Paint (Litre Packs &amp; Shades)</option>
-                                </select>
-                              </div>
-                              <div style="display:flex;gap:0.4rem;align-items:end;padding-top:1.1rem;">
-                                <select id="bulk-edit-mode" class="admin-select" style="width:auto;padding:0.4rem 0.6rem;font-size:0.78rem;">
-                                  <option value="fixed">Set All Prices (₹)</option>
-                                  <option value="percent">Adjust Prices (%)</option>
-                                  <option value="mrp">Set All Original MRP (₹)</option>
-                                </select>
-                                <input type="number" id="bulk-edit-value" class="admin-input" placeholder="Value" style="width:85px;padding:0.4rem 0.6rem;font-size:0.8rem;" />
-                                <button type="button" id="btn-bulk-apply-prices" class="btn-outline-sm" style="padding:0.4rem 0.75rem;font-size:0.78rem;">Bulk Apply</button>
-                                <button type="button" id="btn-regenerate-combos" class="btn-outline-sm" style="padding:0.4rem 0.75rem;font-size:0.78rem;">↻ Regenerate</button>
-                              </div>
+                        <!-- Container Sizes & Prices -->
+                        <div style="background:#FFFFFF;border:1px solid #E5E7EB;border-radius:8px;padding:0.75rem 0.85rem;">
+                          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.55rem;">
+                            <label class="admin-numbered-label" style="margin:0;">Paint Pack Sizes &amp; Prices (₹)</label>
+                            <button type="button" id="btn-ips-add-custom-size" class="btn-outline-sm" style="padding:0.32rem 0.75rem;font-size:0.76rem;font-weight:700;border-color:#ED2024;color:#ED2024;">+ Add Custom Size</button>
+                          </div>
+                          <div class="form-row-4" style="margin-bottom:0.55rem;">
+                            <div>
+                              <label for="ips-size-1l" style="font-size:0.74rem;font-weight:700;display:block;margin-bottom:2px;">1L Price (₹)</label>
+                              <input type="number" id="ips-size-1l" class="admin-input" placeholder="e.g. 650" min="0" />
                             </div>
-
-                            <input type="hidden" id="prod-config-type" value="standard" />
-                            <input type="hidden" id="prod-unit-label" value="piece" />
-
-                            <div id="admin-custom-dims-bounds" style="display:none;grid-template-columns:repeat(4,1fr);gap:0.65rem;padding:0.65rem;background:#FFFFFF;border-radius:8px;border:1px dashed #D6CFC4;">
-                              <div>
-                                <label for="prod-min-length" style="font-size:0.72rem;font-weight:600;display:block;margin-bottom:2px;">Min Length (in)</label>
-                                <input type="number" id="prod-min-length" class="admin-input" placeholder="12" min="1" />
-                              </div>
-                              <div>
-                                <label for="prod-max-length" style="font-size:0.72rem;font-weight:600;display:block;margin-bottom:2px;">Max Length (in)</label>
-                                <input type="number" id="prod-max-length" class="admin-input" placeholder="120" min="1" />
-                              </div>
-                              <div>
-                                <label for="prod-min-width" style="font-size:0.72rem;font-weight:600;display:block;margin-bottom:2px;">Min Width (in)</label>
-                                <input type="number" id="prod-min-width" class="admin-input" placeholder="12" min="1" />
-                              </div>
-                              <div>
-                                <label for="prod-max-width" style="font-size:0.72rem;font-weight:600;display:block;margin-bottom:2px;">Max Width (in)</label>
-                                <input type="number" id="prod-max-width" class="admin-input" placeholder="96" min="1" />
-                              </div>
+                            <div>
+                              <label for="ips-size-4l" style="font-size:0.74rem;font-weight:700;display:block;margin-bottom:2px;">4L Price (₹)</label>
+                              <input type="number" id="ips-size-4l" class="admin-input" placeholder="e.g. 2450" min="0" />
                             </div>
-
-                            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;">
-                              <span style="font-size:0.74rem;font-weight:800;color:#87553B;">1-Click Presets:</span>
-                              <button type="button" data-preset-group="Thickness" style="padding:3px 9px;font-size:0.73rem;font-weight:700;border-radius:999px;border:1px solid #D6CFC4;background:#FFFFFF;color:#4A2E1B;cursor:pointer;">+ Thickness</button>
-                              <button type="button" data-preset-group="Size" style="padding:3px 9px;font-size:0.73rem;font-weight:700;border-radius:999px;border:1px solid #D6CFC4;background:#FFFFFF;color:#4A2E1B;cursor:pointer;">+ Sheet Size</button>
-                              <button type="button" data-preset-group="Pipe Size" style="padding:3px 9px;font-size:0.73rem;font-weight:700;border-radius:999px;border:1px solid #D6CFC4;background:#FFFFFF;color:#4A2E1B;cursor:pointer;">+ Pipe Size</button>
-                              <button type="button" data-preset-group="Wire Gauge" style="padding:3px 9px;font-size:0.73rem;font-weight:700;border-radius:999px;border:1px solid #D6CFC4;background:#FFFFFF;color:#4A2E1B;cursor:pointer;">+ Wire Gauge</button>
-                              <button type="button" data-preset-group="Pack Size" style="padding:3px 9px;font-size:0.73rem;font-weight:700;border-radius:999px;border:1px solid #D6CFC4;background:#FFFFFF;color:#4A2E1B;cursor:pointer;">+ Paint Pack</button>
-                              <button type="button" data-preset-group="Hardware Size" style="padding:3px 9px;font-size:0.73rem;font-weight:700;border-radius:999px;border:1px solid #D6CFC4;background:#FFFFFF;color:#4A2E1B;cursor:pointer;">+ Hardware Size</button>
-                              <button type="button" data-preset-group="Calibrated" style="padding:3px 9px;font-size:0.73rem;font-weight:700;border-radius:999px;border:1px solid #D6CFC4;background:#FFFFFF;color:#4A2E1B;cursor:pointer;">+ Calibrated</button>
+                            <div>
+                              <label for="ips-size-10l" style="font-size:0.74rem;font-weight:700;display:block;margin-bottom:2px;">10L Price (₹)</label>
+                              <input type="number" id="ips-size-10l" class="admin-input" placeholder="e.g. 5800" min="0" />
                             </div>
-
-                            <div style="display:flex;gap:0.45rem;align-items:center;">
-                              <input type="text" id="new-option-group-name" class="admin-input" placeholder="Custom group name (e.g. Thickness)" style="width:220px;padding:0.4rem 0.65rem;font-size:0.8rem;" />
-                              <button type="button" id="btn-add-option-group" class="btn-outline-sm" style="padding:0.4rem 0.8rem;font-size:0.78rem;">+ Add Group</button>
-                            </div>
-                            <div id="admin-option-groups-list" style="display:flex;flex-direction:column;gap:0.55rem;"></div>
-
-                            <div id="admin-single-size-adder" style="display:none;">
-                              <input type="hidden" id="var-edit-idx" value="" />
-                              <input type="text" id="var-input-label" />
-                              <input type="number" id="var-input-price" />
-                              <input type="number" id="var-input-stock" value="25" />
-                              <button type="button" id="btn-add-product-variant">+ Add Size</button>
+                            <div>
+                              <label for="ips-size-20l" style="font-size:0.74rem;font-weight:700;display:block;margin-bottom:2px;">20L Price (₹)</label>
+                              <input type="number" id="ips-size-20l" class="admin-input" placeholder="e.g. 11200" min="0" />
                             </div>
                           </div>
-                        </details>
+                          <div id="ips-custom-sizes-list" style="display:flex;flex-direction:column;gap:0.45rem;"></div>
+                        </div>
                       </div>
 
                       <!-- Row 5: Product Description -->
                       <div class="form-group">
                         <label class="admin-numbered-label" for="prod-desc">
-                          <span class="step-num">10</span>
+                          <span class="step-num">13</span>
                           <span>Product Description <span class="step-optional">(Optional)</span></span>
                         </label>
                         <textarea id="prod-desc" class="admin-textarea" rows="2"
@@ -710,7 +758,7 @@
                       <!-- Row 6: Product Image Upload & Preview -->
                       <div class="form-group" style="margin-bottom:0;">
                         <label class="admin-numbered-label">
-                          <span class="step-num">11</span>
+                          <span class="step-num">14</span>
                           <span>Product Image *</span>
                         </label>
 
@@ -778,13 +826,13 @@
                           <span class="val" id="summary-customer-price">₹ 141.60</span>
                         </div>
 
-                        <div class="admin-price-row" id="summary-mrp-row" style="display:none;color:#78716C;">
+                        <div class="admin-price-row" id="summary-mrp-row" style="display:none;color:#6B7280;">
                           <span class="label">Original MRP</span>
                           <span class="val" id="summary-mrp" style="text-decoration:line-through;">₹ 0.00</span>
                         </div>
 
                         <div class="admin-price-row" id="summary-discount-row"
-                          style="display:none;color:#C2410C;font-weight:700;">
+                          style="display:none;color:#ED2024;font-weight:700;">
                           <span class="label">Discount</span>
                           <span class="val" id="summary-discount-amount">0% OFF</span>
                         </div>
@@ -2033,125 +2081,6 @@
       </section>
 
       <!-- ===================================================================
-           VIEW: WALL PAINT STUDIO (7-STEP PAINT SYSTEM MANAGER)
-           =================================================================== -->
-      <section class="admin-view-panel" id="view-paint-studio">
-        <div class="admin-form-card" style="margin-bottom:1.5rem;">
-          <h2 class="admin-section-title">🎨 Paint Types &amp; Brands Management</h2>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
-            <div style="display:flex;gap:0.5rem;align-items:end;">
-              <div style="flex:1;">
-                <label class="admin-numbered-label" for="ps-new-type-name">Add Paint Type</label>
-                <input type="text" id="ps-new-type-name" class="admin-input" placeholder="e.g. Waterproofing / Wood Finish" />
-              </div>
-              <button type="button" id="btn-ps-add-type" class="btn-terracotta" style="padding:0.62rem 1rem;">+ Add Type</button>
-            </div>
-            <div style="display:flex;gap:0.5rem;align-items:end;">
-              <div style="flex:1;">
-                <label class="admin-numbered-label" for="ps-new-brand-name">Add Paint Brand</label>
-                <input type="text" id="ps-new-brand-name" class="admin-input" placeholder="e.g. Indigo Paints / JSW Paints" />
-              </div>
-              <button type="button" id="btn-ps-add-brand" class="btn-terracotta" style="padding:0.62rem 1rem;">+ Add Brand</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="admin-form-card" style="margin-bottom:1.5rem;">
-          <h2 class="admin-section-title">🪣 Add Paint Product &amp; Container Sizes (1L / 4L / 10L / 20L)</h2>
-          <div class="form-row-4" style="margin-bottom:0.85rem;">
-            <div>
-              <label class="admin-numbered-label" for="ps-prod-type">Paint Type *</label>
-              <select id="ps-prod-type" class="admin-select"></select>
-            </div>
-            <div>
-              <label class="admin-numbered-label" for="ps-prod-brand">Paint Brand *</label>
-              <select id="ps-prod-brand" class="admin-select"></select>
-            </div>
-            <div>
-              <label class="admin-numbered-label" for="ps-prod-name">Paint Product Name *</label>
-              <input type="text" id="ps-prod-name" class="admin-input" placeholder="e.g. Royale Luxury Emulsion" />
-            </div>
-            <div>
-              <label class="admin-numbered-label" for="ps-prod-finish">Finish</label>
-              <input type="text" id="ps-prod-finish" class="admin-input" placeholder="Soft Sheen / Matte / Gloss" value="Soft Sheen" />
-            </div>
-          </div>
-          <div class="form-row-4" style="margin-bottom:0.85rem;">
-            <div>
-              <label class="admin-numbered-label" for="ps-prod-coverage">Coverage</label>
-              <input type="text" id="ps-prod-coverage" class="admin-input" placeholder="130-150 sq.ft / L" />
-            </div>
-            <div>
-              <label class="admin-numbered-label" for="ps-prod-image">Product Image URL</label>
-              <input type="text" id="ps-prod-image" class="admin-input" placeholder="assets/images/cat_paints.jpg" value="assets/images/cat_paints.jpg" />
-            </div>
-            <div>
-              <label class="admin-numbered-label" for="ps-size-1l">1L Price (₹)</label>
-              <input type="number" id="ps-size-1l" class="admin-input" placeholder="650" min="0" />
-            </div>
-            <div>
-              <label class="admin-numbered-label" for="ps-size-4l">4L Price (₹)</label>
-              <input type="number" id="ps-size-4l" class="admin-input" placeholder="2450" min="0" />
-            </div>
-          </div>
-          <div class="form-row-4" style="margin-bottom:1rem;align-items:end;">
-            <div>
-              <label class="admin-numbered-label" for="ps-size-10l">10L Price (₹)</label>
-              <input type="number" id="ps-size-10l" class="admin-input" placeholder="5800" min="0" />
-            </div>
-            <div>
-              <label class="admin-numbered-label" for="ps-size-20l">20L Price (₹)</label>
-              <input type="number" id="ps-size-20l" class="admin-input" placeholder="11200" min="0" />
-            </div>
-            <div style="grid-column:span 2;">
-              <button type="button" id="btn-ps-save-product" class="btn-terracotta" style="padding:0.7rem 1.4rem;">Save Paint Product &amp; Sizes</button>
-            </div>
-          </div>
-
-          <div style="overflow-x:auto;">
-            <table class="admin-table">
-              <thead><tr><th>Paint Product</th><th>Finish</th><th>Container Prices</th><th>Status</th></tr></thead>
-              <tbody id="ps-products-list-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="admin-form-card">
-          <h2 class="admin-section-title">🌈 Official Paint Colour Codes &amp; Swatches</h2>
-          <div style="display:grid;grid-template-columns:1.2fr 1.5fr 1.2fr 0.8fr 1fr auto;gap:0.65rem;align-items:end;margin-bottom:1rem;">
-            <div>
-              <label class="admin-numbered-label" for="ps-color-brand">Brand *</label>
-              <select id="ps-color-brand" class="admin-select"></select>
-            </div>
-            <div>
-              <label class="admin-numbered-label" for="ps-color-name">Colour Name *</label>
-              <input type="text" id="ps-color-name" class="admin-input" placeholder="e.g. Morning Glory" />
-            </div>
-            <div>
-              <label class="admin-numbered-label" for="ps-color-code">Official Code *</label>
-              <input type="text" id="ps-color-code" class="admin-input" placeholder="e.g. L104 / 7821" />
-            </div>
-            <div>
-              <label class="admin-numbered-label" for="ps-color-hex">Swatch</label>
-              <input type="color" id="ps-color-hex" class="admin-input" value="#F4ECE1" style="height:40px;padding:3px;" />
-            </div>
-            <div>
-              <label class="admin-numbered-label" for="ps-color-tinting">Tinting Fee (₹)</label>
-              <input type="number" id="ps-color-tinting" class="admin-input" value="0" min="0" />
-            </div>
-            <button type="button" id="btn-ps-save-color" class="btn-terracotta" style="padding:0.65rem 1rem;">+ Save Colour</button>
-          </div>
-
-          <div style="overflow-x:auto;">
-            <table class="admin-table">
-              <thead><tr><th>Swatch</th><th>Colour Name</th><th>Official Code</th><th>Tinting Fee</th></tr></thead>
-              <tbody id="ps-colors-list-tbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ===================================================================
            VIEW 7: PDF CATALOGS
            =================================================================== -->
       <section class="admin-view-panel" id="view-catalogs">
@@ -2283,14 +2212,14 @@
             <div class="form-row-2" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
               <!-- Cover Image -->
               <div class="form-group"
-                style="background:#FAF8F5;padding:0.85rem;border-radius:8px;border:1px solid #ECE7DF;">
+                style="background:#F9FAFB;padding:0.85rem;border-radius:8px;border:1px solid #E5E7EB;">
                 <label class="admin-numbered-label" for="catalog-cover-file">
                   <span class="step-num">6</span>
                   <span>Cover Image *</span>
                 </label>
                 <div style="display:flex;gap:0.75rem;align-items:center;">
                   <img id="catalog-cover-preview" src="assets/images/catalogs/catalog_acrysoft_genoa.jpg" alt="Preview"
-                    style="width:50px;height:50px;object-fit:cover;border-radius:6px;border:1px solid #D6CFC4;cursor:pointer;"
+                    style="width:50px;height:50px;object-fit:cover;border-radius:6px;border:1px solid #D1D5DB;cursor:pointer;"
                     title="Click to choose cover photo" />
                   <div style="flex:1;">
                     <div style="position:relative;display:inline-block;overflow:hidden;margin-bottom:4px;">
@@ -2311,7 +2240,7 @@
 
               <!-- PDF File -->
               <div class="form-group"
-                style="background:#FAF8F5;padding:0.85rem;border-radius:8px;border:1px solid #ECE7DF;">
+                style="background:#F9FAFB;padding:0.85rem;border-radius:8px;border:1px solid #E5E7EB;">
                 <label class="admin-numbered-label" for="catalog-pdf-file">
                   <span class="step-num">7</span>
                   <span>PDF Document *</span>
@@ -2555,14 +2484,14 @@
 
             <!-- Slide Image -->
             <div class="form-group"
-              style="background:#FAF8F5;padding:0.85rem;border-radius:8px;border:1px solid #ECE7DF;margin-bottom:1rem;">
+              style="background:#F9FAFB;padding:0.85rem;border-radius:8px;border:1px solid #E5E7EB;margin-bottom:1rem;">
               <label class="admin-numbered-label">
                 <span class="step-num">6</span>
                 <span>Slide Background Image *</span>
               </label>
               <div style="display:flex;gap:0.75rem;align-items:center;">
                 <img id="offer-image-preview" src="assets/images/cat_hardware.jpg" alt="Preview"
-                  style="width:80px;height:50px;object-fit:cover;border-radius:6px;border:1px solid #D6CFC4;cursor:pointer;"
+                  style="width:80px;height:50px;object-fit:cover;border-radius:6px;border:1px solid #D1D5DB;cursor:pointer;"
                   title="Click to choose slide image" />
                 <div style="flex:1;">
                   <div style="position:relative;display:inline-block;overflow:hidden;margin-bottom:4px;">
@@ -2987,7 +2916,7 @@
        ========================================================================= -->
   <div class="modal-backdrop" id="admin-category-modal" role="dialog" aria-modal="true" style="display:none;">
     <div class="admin-cancel-modal-box" style="max-width:540px;width:95%;">
-      <div class="admin-cancel-modal-header" style="background:#FAF8F5;border-bottom:1px solid #EFE8DE;">
+      <div class="admin-cancel-modal-header" style="background:#F9FAFB;border-bottom:1px solid #E5E7EB;">
         <div class="admin-cancel-icon-circle" style="background:#F4EFEA;color:var(--admin-terracotta);font-size:1.3rem;">
           <span id="cat-modal-header-icon">🏷️</span>
         </div>
@@ -3054,7 +2983,7 @@
           </div>
         </div>
 
-        <div class="admin-cancel-modal-footer" style="padding:1rem 1.25rem;background:#FAF8F5;border-top:1px solid #EFE8DE;display:flex;justify-content:flex-end;gap:8px;">
+        <div class="admin-cancel-modal-footer" style="padding:1rem 1.25rem;background:#F9FAFB;border-top:1px solid #E5E7EB;display:flex;justify-content:flex-end;gap:8px;">
           <button type="button" class="btn-admin-outline" id="admin-category-modal-cancel">Cancel</button>
           <button type="submit" class="btn-terracotta" id="btn-save-category-modal" style="padding:0.5rem 1.25rem;font-size:0.85rem;">Save Category</button>
         </div>
@@ -3067,7 +2996,7 @@
        ========================================================================= -->
   <div class="modal-backdrop" id="admin-subcategory-modal" role="dialog" aria-modal="true" style="display:none;">
     <div class="admin-cancel-modal-box" style="max-width:480px;width:95%;">
-      <div class="admin-cancel-modal-header" style="background:#FAF8F5;border-bottom:1px solid #EFE8DE;">
+      <div class="admin-cancel-modal-header" style="background:#F9FAFB;border-bottom:1px solid #E5E7EB;">
         <div class="admin-cancel-icon-circle" style="background:#F4EFEA;color:var(--admin-terracotta);font-size:1.2rem;">
           <span>📑</span>
         </div>
@@ -3114,7 +3043,7 @@
           </div>
         </div>
 
-        <div class="admin-cancel-modal-footer" style="padding:1rem 1.25rem;background:#FAF8F5;border-top:1px solid #EFE8DE;display:flex;justify-content:flex-end;gap:8px;">
+        <div class="admin-cancel-modal-footer" style="padding:1rem 1.25rem;background:#F9FAFB;border-top:1px solid #E5E7EB;display:flex;justify-content:flex-end;gap:8px;">
           <button type="button" class="btn-admin-outline" id="admin-subcategory-modal-cancel">Cancel</button>
           <button type="submit" class="btn-terracotta" id="btn-save-subcategory-modal" style="padding:0.5rem 1.25rem;font-size:0.85rem;">Save Subcategory</button>
         </div>
@@ -3203,7 +3132,7 @@
         </button>
 
         <button type="button" class="btn-admin-outline" id="admin-gate-quick-unlock-btn"
-          style="width:100%;margin-top:0.75rem;justify-content:center;padding:10px;font-size:0.85rem;font-weight:700;background:#FAF8F5;border-color:var(--admin-terracotta);color:var(--admin-terracotta);cursor:pointer;">
+          style="width:100%;margin-top:0.75rem;justify-content:center;padding:10px;font-size:0.85rem;font-weight:700;background:#F9FAFB;border-color:var(--admin-terracotta);color:var(--admin-terracotta);cursor:pointer;">
           ⚡ One-Click Store Manager Access
         </button>
       </form>
@@ -3257,7 +3186,7 @@
 
       <input type="hidden" id="modal-sizes-prod-id" value="" />
       <input type="hidden" id="modal-var-edit-idx" value="" />
-      <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:0.6rem;align-items:end;margin-bottom:1rem;background:#FAF8F5;padding:0.85rem;border-radius:10px;border:1px solid #E5DFD5;">
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:0.6rem;align-items:end;margin-bottom:1rem;background:#F9FAFB;padding:0.85rem;border-radius:10px;border:1px solid #E5E7EB;">
         <div>
           <label style="font-size:0.76rem;font-weight:700;display:block;margin-bottom:4px;">Size / Option</label>
           <input type="text" id="modal-var-label" class="admin-input" placeholder="e.g. 1.5 sq.mm - 90m" />
@@ -3273,7 +3202,7 @@
         <button type="button" id="btn-modal-add-size" class="btn-terracotta" style="padding:0.62rem 1rem;font-size:0.82rem;">+ Add</button>
       </div>
 
-      <div style="overflow-x:auto;border:1px solid #E5DFD5;border-radius:8px;margin-bottom:1rem;">
+      <div style="overflow-x:auto;border:1px solid #E5E7EB;border-radius:8px;margin-bottom:1rem;">
         <table class="admin-table" style="margin:0;">
           <thead>
             <tr>

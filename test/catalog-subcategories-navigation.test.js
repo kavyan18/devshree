@@ -88,11 +88,14 @@ assert.ok(stylesCss.includes('.header-cat-dropdown'), 'Missing dropdown CSS');
 assert.ok(stylesCss.includes('.header-cat-item:hover .header-cat-dropdown'), 'Missing hover trigger CSS');
 pass('CSS provides smooth architectural slide-down hover animation and terracotta border');
 
-const dealsPos = indexHtml.indexOf('id="deals-product-rail-section"');
+const offersPos = indexHtml.indexOf('id="offers-carousel-section"');
+const bestsellersPos = indexHtml.indexOf('id="bestsellers-section"');
 const topCatPos = indexHtml.indexOf('id="top-categories-bar-section"');
-assert.ok(dealsPos !== -1 && topCatPos !== -1, 'Both sections must exist in index.html');
-assert.ok(topCatPos > dealsPos, 'Photo categories bar must be positioned under the Best Value Deals section');
-pass('Photo categories bar is positioned directly under Best Value Picks & Regular Hardware Deals bar');
+assert.ok(offersPos !== -1 && bestsellersPos !== -1 && topCatPos !== -1, 'Hero, Bestsellers, and Top Categories sections must exist in index.html');
+assert.ok(topCatPos > offersPos && topCatPos < bestsellersPos, 'Main Categories Bento Showcase must be positioned right after Hero Banner and before Full Catalog');
+assert.ok(!indexHtml.includes('id="deals-product-rail-section"'), 'Removed deals-product-rail-section bar must not appear in index.html');
+assert.ok(indexHtml.includes('class="bento-categories-grid"'), 'Main Categories must render in Befurbe-inspired Bento Grid');
+pass('Main Categories Bento Showcase is positioned directly under Hero Banner on the first page (without deals rail bar)');
 
 // Verify Left-Alignment of Both Category Sections
 assert.ok(stylesCss.includes('.header-category-container') && stylesCss.includes('.header-cat-list'), 'Header categories CSS must exist');

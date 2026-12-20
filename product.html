@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title id="page-title">Product Details — DEVSHREE Hardware &amp; Trade Supplies</title>
-  <meta name="description" id="page-meta-desc" content="Detailed technical specifications, trade pricing, and verified contractor reviews for Devshree hardware products." />
-  <meta name="theme-color" content="#C2623B" />
+  <meta name="description" id="page-meta-desc"
+    content="Detailed technical specifications, trade pricing, and verified contractor reviews for Devshree hardware products." />
+  <meta name="theme-color" content="#ED2024" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="assets/images/logo.png" />
 
@@ -14,7 +16,9 @@
   <link rel="preconnect" href="https://esm.sh" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800;900&family=Noto+Sans+Gujarati:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800;900&family=Noto+Sans+Gujarati:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet" />
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="assets/css/styles.css" />
@@ -26,12 +30,14 @@
       margin: 0 auto;
       padding: 2.5rem 1.25rem 5rem;
     }
+
     .pdp-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 3.5rem;
       align-items: start;
     }
+
     .pdp-gallery-card {
       position: sticky;
       top: 90px;
@@ -42,6 +48,7 @@
       padding: 2rem;
       text-align: center;
     }
+
     .pdp-main-image-wrap {
       width: 100%;
       height: 440px;
@@ -54,15 +61,18 @@
       margin-bottom: 1.25rem;
       position: relative;
     }
+
     .pdp-main-image {
       max-width: 90%;
       max-height: 90%;
       object-fit: contain;
       transition: transform 0.3s ease;
     }
+
     .pdp-main-image:hover {
       transform: scale(1.05);
     }
+
     .pdp-badge-stack {
       position: absolute;
       top: 16px;
@@ -72,6 +82,7 @@
       gap: 6px;
       z-index: 2;
     }
+
     .pdp-share-bar {
       display: flex;
       align-items: center;
@@ -83,12 +94,14 @@
       font-size: 0.85rem;
       color: var(--color-text-secondary);
     }
+
     .pdp-details-col {
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
+      gap: 0.85rem;
       min-width: 0;
     }
+
     .pdp-meta-row {
       display: flex;
       align-items: center;
@@ -97,8 +110,9 @@
       color: var(--color-text-secondary);
       flex-wrap: wrap;
     }
+
     .pdp-brand-tag {
-      background: var(--color-deep-navy);
+      background: #1E1B18;
       color: #FFF;
       font-weight: 700;
       font-size: 0.75rem;
@@ -106,41 +120,49 @@
       border-radius: 4px;
       letter-spacing: 0.04em;
     }
+
     .pdp-title {
-      font-size: 2rem;
+      font-size: 1.65rem;
       font-weight: 800;
       color: var(--color-text-primary);
       line-height: 1.25;
       letter-spacing: -0.02em;
     }
+
     .pdp-pricing-card {
       background: var(--color-card);
       border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
       padding: 1.5rem;
     }
+
     .pdp-bulk-tier-card {
       background: #F8F5EE;
       border: 1px solid #E5DFD3;
       border-radius: var(--radius-md);
       padding: 1.25rem;
     }
+
     .pdp-tier-table {
       width: 100%;
       border-collapse: collapse;
       margin-top: 0.75rem;
       font-size: 0.85rem;
     }
-    .pdp-tier-table th, .pdp-tier-table td {
+
+    .pdp-tier-table th,
+    .pdp-tier-table td {
       padding: 8px 12px;
       border-bottom: 1px solid #DFD8CB;
       text-align: left;
     }
+
     .pdp-tier-active {
       background: rgba(194, 98, 59, 0.1);
       font-weight: 700;
       color: var(--color-terracotta);
     }
+
     .pdp-specs-table {
       width: 100%;
       border-collapse: collapse;
@@ -150,27 +172,33 @@
       border-radius: var(--radius-md);
       overflow: hidden;
     }
+
     .pdp-specs-table tr:nth-child(even) {
       background: #FDFCF9;
     }
+
     .pdp-specs-table td {
       padding: 10px 16px;
       border-bottom: 1px solid var(--color-border);
     }
+
     .pdp-specs-table td:first-child {
       font-weight: 600;
       color: var(--color-text-primary);
       width: 35%;
       border-right: 1px solid var(--color-border);
     }
+
     @media (max-width: 900px) {
       .pdp-grid {
         grid-template-columns: 1fr;
         gap: 2rem;
       }
+
       .pdp-gallery-card {
         position: static;
       }
+
       .pdp-main-image-wrap {
         height: 320px;
       }
@@ -183,6 +211,7 @@
     initMaintenanceGuard();
   </script>
 </head>
+
 <body>
 
   <!-- Announcement Bar -->
@@ -235,12 +264,14 @@
 
   <!-- Main Product Detail Page Body -->
   <main class="pdp-container">
-    
+
     <!-- Dynamic Breadcrumb -->
     <nav aria-label="Breadcrumb" style="font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: 2rem;">
-      <a href="index.html" style="color: var(--color-terracotta); text-decoration: none;">Home</a> &gt; 
-      <a href="index.html#bestsellers-section" id="pdp-breadcrumb-cat" style="color: var(--color-terracotta); text-decoration: none;">Catalog</a> &gt; 
-      <span id="pdp-breadcrumb-title" style="color: var(--color-text-primary); font-weight: 600;">Loading product...</span>
+      <a href="index.html" style="color: var(--color-terracotta); text-decoration: none;">Home</a> &gt;
+      <a href="index.html#bestsellers-section" id="pdp-breadcrumb-cat"
+        style="color: var(--color-terracotta); text-decoration: none;">Catalog</a> &gt;
+      <span id="pdp-breadcrumb-title" style="color: var(--color-text-primary); font-weight: 600;">Loading
+        product...</span>
     </nav>
 
     <!-- Loading State -->
@@ -251,9 +282,11 @@
     </div>
 
     <!-- Product Not Found State -->
-    <div id="pdp-not-found" style="display:none; text-align:center; padding: 4rem 1rem; background: var(--color-card); border-radius: var(--radius-lg); border: 1px solid var(--color-border);">
+    <div id="pdp-not-found"
+      style="display:none; text-align:center; padding: 4rem 1rem; background: var(--color-card); border-radius: var(--radius-lg); border: 1px solid var(--color-border);">
       <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
-      <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--color-text-primary); margin-bottom: 0.5rem;">Product Not Found</h2>
+      <h2 style="font-size: 1.75rem; font-weight: 800; color: var(--color-text-primary); margin-bottom: 0.5rem;">Product
+        Not Found</h2>
       <p style="color: var(--color-text-secondary); max-width: 480px; margin: 0 auto 1.5rem;">
         The requested supply item may have been moved or updated. Browse our verified hardware catalog below.
       </p>
@@ -262,14 +295,16 @@
 
     <!-- PDP Main Content View -->
     <div id="pdp-content" class="pdp-grid" style="display:none;">
-      
+
       <!-- Left Visual Card -->
       <div class="pdp-gallery-card">
-        <div class="pdp-main-image-wrap">
+        <div class="pdp-main-image-wrap" id="pdp-main-image-wrap">
           <div class="pdp-badge-stack" id="pdp-badges">
             <!-- Dynamic badges (e.g. BESTSELLER, 18% GST) -->
           </div>
+          <span class="pdp-gallery-brand-pill" id="pdp-gallery-brand-pill">DEVSHREE</span>
           <img src="assets/images/logo.png" alt="Product photo" class="pdp-main-image" id="pdp-image" />
+          <div class="pdp-zoom-pane" id="pdp-zoom-pane" aria-hidden="true"></div>
         </div>
         <div class="pdp-gallery-thumbs" id="pdp-gallery-thumbs" style="display:none;"></div>
 
@@ -288,64 +323,139 @@
 
       <!-- Right Details Column -->
       <div class="pdp-details-col">
-        
+
         <div class="pdp-meta-row">
           <span class="pdp-brand-tag" id="pdp-brand">DEvSHREE</span>
           <span id="pdp-cat-label">Department</span>
           <span>&bull;</span>
           <span id="pdp-sku">SKU: ---</span>
-          <span>&bull;</span>
-          <span id="pdp-hsn" style="font-family:'JetBrains Mono', monospace; font-size:0.8rem; background:#EEE; padding:2px 6px; border-radius:3px;">HSN: 8301</span>
         </div>
 
         <h1 class="pdp-title" id="pdp-name">Product Name</h1>
 
         <!-- Rating Strip -->
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; border-bottom:1px solid var(--color-border); padding-bottom:1rem;">
+        <div
+          style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; border-bottom:1px solid var(--color-border); padding-bottom:1rem;">
           <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.9rem;" id="pdp-rating-strip">
             <span id="pdp-stars-display" style="color:#F59E0B; font-size:1.1rem;">☆☆☆☆☆</span>
             <strong id="pdp-rating" style="display:none;">0.0</strong>
-            <span style="color:var(--color-text-secondary); font-size:0.85rem;" id="pdp-review-count">No customer reviews yet</span>
-            <button type="button" class="btn btn-outline btn-xs" id="pdp-top-write-review-btn" style="margin-left:6px; padding:3px 10px; font-size:0.78rem; border-radius:12px; cursor:pointer;">
+            <span style="color:var(--color-text-secondary); font-size:0.85rem;" id="pdp-review-count">No customer
+              reviews yet</span>
+            <button type="button" class="btn btn-outline btn-xs" id="pdp-top-write-review-btn"
+              style="margin-left:6px; padding:3px 10px; font-size:0.78rem; border-radius:12px; cursor:pointer;">
               ✍️ Write Review
             </button>
           </div>
         </div>
 
-        <!-- Pricing Card with GST Breakdown -->
-        <div class="pdp-pricing-card">
-          <div style="display:flex; align-items:baseline; gap:0.75rem; margin-bottom:0.35rem; flex-wrap:wrap;">
-            <span style="font-size:2.2rem; font-weight:800; color:var(--color-text-primary);" id="pdp-price">₹0</span>
-            <span style="font-size:1.15rem; color:var(--color-text-secondary); text-decoration:line-through;" id="pdp-mrp"></span>
+        <!-- Clean Befurbe-Inspired Pricing & Savings Block -->
+        <div class="pdp-pricing-card" style="padding:1.1rem 1.25rem;">
+          <div style="display:flex; align-items:baseline; gap:0.75rem; margin-bottom:0.3rem; flex-wrap:wrap;">
+            <span style="font-size:2.1rem; font-weight:800; color:var(--color-terracotta, #C2623B);"
+              id="pdp-price">₹0</span>
+            <span style="font-size:1.05rem; color:var(--color-text-secondary); text-decoration:line-through;"
+              id="pdp-mrp"></span>
             <span class="badge badge-discount" id="pdp-discount-badge" style="display:none;"></span>
             <span class="pdp-stock-pill in" id="pdp-stock-status" style="display:none;">In Stock</span>
           </div>
-          <div id="pdp-savings-line" style="display:none; font-size:0.84rem; font-weight:700; color:#16A34A; margin-bottom:0.65rem;"></div>
+          <div id="pdp-savings-line"
+            style="display:none; font-size:0.86rem; font-weight:700; color:#16A34A; margin-bottom:0.35rem;"></div>
+          <div style="font-size:0.8rem; color:var(--color-text-secondary);">Price inclusive of GST • Official Tax
+            Invoice included</div>
 
-          <div style="font-size:0.82rem; color:var(--color-text-secondary); line-height:1.5; border-top:1px dashed var(--color-border); padding-top:0.75rem;">
-            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-              <span>Base Price (Excl. Tax):</span>
-              <strong id="pdp-base-price">₹0</strong>
+          <details style="margin-top:0.65rem; border-top:1px dashed var(--color-border); padding-top:0.55rem;">
+            <summary
+              style="cursor:pointer; font-size:0.78rem; font-weight:700; color:var(--color-text-secondary); user-select:none;">
+              View GST Tax Breakdown</summary>
+            <div style="font-size:0.8rem; color:var(--color-text-secondary); line-height:1.5; margin-top:0.45rem;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+                <span>Base Price (Excl. Tax):</span>
+                <strong id="pdp-base-price">₹0</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+                <span>GST (18% - CGST 9% + SGST 9%):</span>
+                <strong id="pdp-gst-amount">₹0</strong>
+              </div>
+              <div
+                style="display:flex; justify-content:space-between; color:var(--color-text-primary); font-weight:700;">
+                <span>Total Inclusive Tax:</span>
+                <span id="pdp-final-price">₹0</span>
+              </div>
             </div>
-            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-              <span>GST (18% - CGST 9% + SGST 9%):</span>
-              <strong id="pdp-gst-amount">₹0</strong>
-            </div>
-            <div style="display:flex; justify-content:space-between; color:var(--color-text-primary); font-weight:700;">
-              <span>Total Inclusive Tax:</span>
-              <span id="pdp-final-price">₹0</span>
-            </div>
+          </details>
+        </div>
+
+        <!-- Express Dispatch Strip -->
+        <div
+          style="display:flex;align-items:center;gap:10px;background:#FAF7F2;border:1px solid #E8E1D7;border-radius:10px;padding:0.7rem 0.95rem;font-size:0.82rem;color:#1E1B18;">
+          <span style="font-size:1.1rem;">🚚</span>
+          <div>
+            <strong>Fast Dispatch Across India</strong>
+            <div style="font-size:0.76rem;color:var(--color-text-secondary);">Ships within 24 hours • Genuine
+              factory-direct supply</div>
           </div>
         </div>
 
-        <!-- Dynamic Product Configuration & Option Buttons (right below price) -->
+        <!-- Dynamic Size & Option Pills (Right above Quantity & Add to Cart) -->
         <div id="pdp-configurator-mount"></div>
+
+        <!-- Single-Row Quantity & Purchase Actions (Matches Befurbe above-the-fold layout) -->
+        <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap; padding-top:0.25rem;">
+          <div class="qty-counter" style="display:inline-flex; height:48px;">
+            <button type="button" class="qty-btn" id="pdp-qty-minus">-</button>
+            <input type="number" id="pdp-qty-input" class="qty-input" value="1" min="1" max="99" readonly />
+            <button type="button" class="qty-btn" id="pdp-qty-plus">+</button>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="pdp-btn-add-cart"
+            style="flex:1; min-width:150px; height:48px; font-weight:700; font-size:0.95rem;">
+            🛒 Add to Cart
+          </button>
+          <button type="button" class="btn btn-secondary modal-btn-buy" id="pdp-btn-buy-now"
+            style="flex:1; min-width:150px; height:48px; font-weight:700; font-size:0.95rem; background:#1E1B18; color:#FFFFFF; border-color:#1E1B18;">
+            ⚡ Buy it now
+          </button>
+        </div>
+
+        <!-- 4 Trust Icons Row -->
+        <div
+          style="display:grid; grid-template-columns:repeat(4,1fr); gap:0.5rem; padding:0.9rem 0; border-top:1px solid var(--color-border); border-bottom:1px solid var(--color-border); text-align:center; font-size:0.74rem; font-weight:600; color:var(--color-text-secondary);">
+          <div>
+            <div style="font-size:1.15rem;margin-bottom:2px;">🚚</div>Fast Delivery
+          </div>
+          <div>
+            <div style="font-size:1.15rem;margin-bottom:2px;">🏅</div>Top Brand
+          </div>
+          <div>
+            <div style="font-size:1.15rem;margin-bottom:2px;">🛡️</div>100% Genuine
+          </div>
+          <div>
+            <div style="font-size:1.15rem;margin-bottom:2px;">🧾</div>GST Invoice
+          </div>
+        </div>
+
+        <!-- Expandable Returns & Exchange Policy Accordion (Befurbe-Inspired) -->
+        <details class="pdp-policy-accordion">
+          <summary>
+            <span>Returns, Exchange &amp; Warranty Policy</span>
+            <span class="pdp-policy-chevron">▾</span>
+          </summary>
+          <ol class="pdp-policy-list">
+            <li>7-day replacement guarantee for transit damage or manufacturing defects (unboxing video recommended).</li>
+            <li>Unused items in original factory packaging are eligible for size/variant exchange within 7 days.</li>
+            <li>Custom-cut sheets, tinted paints, and made-to-order hardware are non-returnable unless damaged on arrival.</li>
+            <li>100% genuine factory warranty &amp; official 18% GST input tax credit invoice included with every order.</li>
+          </ol>
+        </details>
 
         <!-- Contractor B2B Bulk Discount Table -->
         <div class="pdp-bulk-tier-card">
           <div style="display:flex; align-items:center; justify-content:space-between;">
-            <strong style="color:var(--color-text-primary); font-size:0.9rem;">👷 Contractor &amp; Builder Bulk Pricing</strong>
-            <span style="font-size:0.75rem; background:var(--color-terracotta); color:white; padding:2px 8px; border-radius:12px; font-weight:700;">GST ITC Eligible</span>
+            <strong style="color:var(--color-text-primary); font-size:0.9rem;">👷 Contractor &amp; Builder Bulk
+              Pricing</strong>
+            <span
+              style="font-size:0.75rem; background:var(--color-terracotta); color:white; padding:2px 8px; border-radius:12px; font-weight:700;">GST
+              ITC Eligible</span>
           </div>
           <table class="pdp-tier-table">
             <thead>
@@ -375,41 +485,27 @@
           </table>
         </div>
 
-        <!-- Quantity & Purchasing Actions -->
-        <div style="display:flex; flex-direction:column; gap:1rem; border-top:1px solid var(--color-border); padding-top:1.5rem;">
-          <div style="display:flex; align-items:center; gap:1.25rem;">
-            <div>
-              <label for="pdp-qty-input" style="display:block; font-size:0.8rem; font-weight:700; color:var(--color-text-secondary); margin-bottom:4px;">ORDER QUANTITY</label>
-              <div class="qty-counter" style="display:inline-flex;">
-                <button type="button" class="qty-btn" id="pdp-qty-minus">-</button>
-                <input type="number" id="pdp-qty-input" class="qty-input" value="1" min="1" max="99" readonly />
-                <button type="button" class="qty-btn" id="pdp-qty-plus">+</button>
-              </div>
-            </div>
-
-            <div style="flex:1; display:flex; gap:0.75rem;">
-              <button type="button" class="btn btn-primary" id="pdp-btn-add-cart" style="flex:1; padding:0.9rem; font-weight:700;">
-                Add to Cart
-              </button>
-              <button type="button" class="btn btn-secondary modal-btn-buy" id="pdp-btn-buy-now" style="flex:1; padding:0.9rem; font-weight:700;">
-                ⚡ Instant Buy Now
-              </button>
-            </div>
-          </div>
-        </div>
-
         <!-- Pincode Delivery & Service Estimator -->
-        <div class="pdp-delivery-check-card" style="background:#FAF8F5;border:1px solid #ECE7DF;border-radius:var(--radius-md);padding:1.1rem;margin-top:1rem;">
+        <div class="pdp-delivery-check-card"
+          style="background:#FAF8F5;border:1px solid #ECE7DF;border-radius:var(--radius-md);padding:1.1rem;margin-top:1rem;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.55rem;">
-            <span style="font-size:0.8rem;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.04em;display:flex;align-items:center;gap:6px;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+            <span
+              style="font-size:0.8rem;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.04em;display:flex;align-items:center;gap:6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="1" y="3" width="15" height="13"></rect>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+              </svg>
               Delivery &amp; Service Check
             </span>
             <span style="font-size:0.75rem;color:#16A34A;font-weight:700;">● Express Dispatch</span>
           </div>
           <div style="display:flex;gap:0.5rem;">
-            <input type="text" id="pdp-pincode-input" placeholder="Enter 6-digit PIN code (e.g. 380015)" maxlength="6" style="flex:1;padding:0.55rem 0.85rem;border:1px solid #D6CFC4;border-radius:6px;font-size:0.85rem;font-family:var(--font-mono);" />
-            <button type="button" class="btn btn-outline btn-sm" id="pdp-btn-check-pin" style="font-weight:700;padding:0.55rem 1rem;">
+            <input type="text" id="pdp-pincode-input" placeholder="Enter 6-digit PIN code (e.g. 380015)" maxlength="6"
+              style="flex:1;padding:0.55rem 0.85rem;border:1px solid #D6CFC4;border-radius:6px;font-size:0.85rem;font-family:var(--font-mono);" />
+            <button type="button" class="btn btn-outline btn-sm" id="pdp-btn-check-pin"
+              style="font-weight:700;padding:0.55rem 1rem;">
               Check
             </button>
           </div>
@@ -438,7 +534,8 @@
 
         <!-- Verified Customer Feedback & Reviews Section -->
         <div style="border-top:1px solid var(--color-border); padding-top:1.75rem; margin-top:1rem;">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; flex-wrap:wrap; gap:0.75rem;">
+          <div
+            style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; flex-wrap:wrap; gap:0.75rem;">
             <div>
               <h3 style="font-size:1.15rem; font-weight:700; color:var(--color-text-primary); margin:0;">
                 Customer Feedback &amp; Reviews
@@ -447,7 +544,8 @@
                 100% genuine experiences from verified contractors and trade buyers.
               </p>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" id="pdp-write-review-btn" style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.82rem;">
+            <button type="button" class="btn btn-outline btn-sm" id="pdp-write-review-btn"
+              style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.82rem;">
               <span>⭐</span> Give Your Feedback
             </button>
           </div>
@@ -459,21 +557,75 @@
 
       </div>
     </div>
+
+    <!-- =========================================================================
+         Befurbe-Inspired PDP Recommendation Rails (Similar, Recently Viewed, Popular)
+         ========================================================================= -->
+    <section class="pdp-reco-section" id="pdp-similar-products-section" style="display:none;" aria-label="Similar Products">
+      <div class="pdp-reco-header">
+        <div>
+          <span class="bento-eyebrow">YOU MAY ALSO LIKE</span>
+          <h2 class="pdp-reco-title">Similar Products</h2>
+        </div>
+        <a href="category.html?cat=all" id="pdp-similar-see-all" class="pdp-reco-link">View All &rarr;</a>
+      </div>
+      <div class="pdp-reco-rail" id="pdp-similar-rail"></div>
+    </section>
+
+    <section class="pdp-reco-section" id="pdp-recently-viewed-section" style="display:none;" aria-label="Recently Viewed Products">
+      <div class="pdp-reco-header">
+        <div>
+          <span class="bento-eyebrow">RECENTLY VIEWED</span>
+          <h2 class="pdp-reco-title">Continue Browsing</h2>
+        </div>
+      </div>
+      <div class="pdp-reco-rail" id="pdp-recent-rail"></div>
+    </section>
+
+    <section class="pdp-reco-section" id="pdp-popular-products-section" style="display:none;" aria-label="Most Popular Products">
+      <div class="pdp-reco-header">
+        <div>
+          <span class="bento-eyebrow">MOST POPULAR</span>
+          <h2 class="pdp-reco-title">Customer Favorites</h2>
+        </div>
+        <a href="category.html?cat=all" class="pdp-reco-link">Explore Catalog &rarr;</a>
+      </div>
+      <div class="pdp-reco-rail" id="pdp-popular-rail"></div>
+    </section>
   </main>
 
   <!-- Slide-Over Mini-Cart Drawer & Modal Backdrop -->
   <div class="cart-drawer-backdrop" id="cart-drawer-backdrop" role="dialog" aria-modal="true">
     <aside class="cart-drawer" id="cart-drawer">
       <div class="cart-drawer-header">
-        <h3 class="cart-drawer-title">Your Cart (<span id="cart-drawer-count">0</span>)</h3>
+        <div style="display:flex;align-items:center;gap:0.65rem;">
+          <h3 class="cart-drawer-title">Your Cart (<span id="cart-drawer-count">0</span>)</h3>
+          <button type="button" class="btn-link" id="cart-drawer-clear-all" style="font-size:0.76rem;font-weight:700;color:#ED2024;background:none;border:none;cursor:pointer;padding:2px 6px;display:none;">Clear All</button>
+        </div>
         <button type="button" class="cart-drawer-close" id="cart-drawer-close">&times;</button>
       </div>
-      <div class="cart-drawer-body" id="cart-drawer-body">
-        <!-- Rendered by cart.js -->
+      <div class="cart-drawer-items" id="cart-drawer-body" style="flex:1;overflow-y:auto;padding:1rem 1.25rem;">
+        <!-- Rendered by product.html cart drawer controller -->
       </div>
       <div class="cart-drawer-footer" id="cart-drawer-footer">
-        <div class="cart-drawer-subtotal">
-          <span>Subtotal</span>
+        <div class="cart-subtotal-row" id="cart-drawer-mrp-row" style="display:none;">
+          <span style="color:var(--color-text-secondary);">Total MRP:</span>
+          <span id="cart-drawer-mrp" style="color:var(--color-text-secondary);text-decoration:line-through;">₹0</span>
+        </div>
+        <div class="cart-subtotal-row">
+          <span style="color:var(--color-text-secondary);">Price (without GST):</span>
+          <strong id="cart-drawer-excl-gst">₹0</strong>
+        </div>
+        <div class="cart-subtotal-row">
+          <span style="color:var(--color-text-secondary);">GST (18% Included):</span>
+          <strong id="cart-drawer-gst">₹0</strong>
+        </div>
+        <div class="cart-subtotal-row">
+          <span style="color:var(--color-text-secondary);">Estimated Shipping:</span>
+          <strong id="cart-drawer-shipping" style="color:var(--color-success);">FREE</strong>
+        </div>
+        <div class="cart-total-row">
+          <span>Estimated Total</span>
           <span id="cart-drawer-subtotal">₹0</span>
         </div>
         <button type="button" class="btn btn-primary btn-block" id="cart-drawer-checkout-btn">
@@ -492,14 +644,17 @@
       <div class="footer-grid">
         <div>
           <a href="index.html" style="display:inline-block;margin-bottom:0.75rem;text-decoration:none;">
-            <img src="assets/images/logo.png" alt="Devshree - The Hardware Gallery" style="height:52px;width:auto;max-width:160px;object-fit:contain;display:block;" />
+            <img src="assets/images/logo.png" alt="Devshree - The Hardware Gallery"
+              style="height:52px;width:auto;max-width:160px;object-fit:contain;display:block;" />
           </a>
           <p class="footer-brand-desc">
-            Thoughtfully selected supplies for a more beautiful, sustainable tomorrow. Serving contractors and homeowners with verified materials.
+            Thoughtfully selected supplies for a more beautiful, sustainable tomorrow. Serving contractors and
+            homeowners with verified materials.
           </p>
           <div style="font-size:0.8rem;color:var(--color-text-secondary);line-height:1.5;">
-            📍 B-13, Jainam Apartment, Jamnagar Road, Rajkot - 360006<br/>
-            📞 Helpline: <a href="tel:+918866130409" style="color:var(--color-terracotta);text-decoration:none;font-weight:600;">+91 88661 30409</a>
+            📍 B-13, Jainam Apartment, Jamnagar Road, Rajkot - 360006<br />
+            📞 Helpline: <a href="tel:+918866130409"
+              style="color:var(--color-terracotta);text-decoration:none;font-weight:600;">+91 88661 30409</a>
           </div>
         </div>
 
@@ -534,12 +689,15 @@
   <!-- Product Detail Script -->
   <script type="module">
     import { MOCK_PRODUCTS } from './assets/js/mock-data.js';
-    import { formatINR, showToast, escapeHTML } from './assets/js/utils.js';
-    import { addToCart, getCartCount, getCartTotals, getStoreShippingConfig, initStoreShippingSync } from './assets/js/cart.js';
+    import { formatINR, showToast, escapeHTML, getStorage, setStorage } from './assets/js/utils.js';
+    import { addToCart, getCart, updateQuantity, removeFromCart, clearCart, getCartCount, getCartTotals, formatCartItemSummary, getStoreShippingConfig, initStoreShippingSync } from './assets/js/cart.js';
     import { fetchProducts, fetchProductFullDetails, getAllAvailableProducts } from './assets/js/products.js';
     import { initProductConfigurator, renderProductGallery } from './assets/js/product-configurator.js';
     import { renderCustomerFeedback, openFeedbackModal, initFeedbackSystem } from './assets/js/feedback.js';
     import { initMaintenanceGuard } from './assets/js/maintenance.js?v=2.7.0';
+    import { createProductCardHtml } from './assets/js/home.js';
+    import { openQuickOptionsModal } from './assets/js/quick-options-modal.js';
+    import { toggleWishlist } from './assets/js/wishlist.js';
 
     let currentProduct = null;
     let selectedQuantity = 1;
@@ -547,7 +705,7 @@
 
     async function loadPDP() {
       // Non-blocking maintenance check so PDP paints in 0ms
-      initMaintenanceGuard().then(isMaint => { if (isMaint) return; }).catch(() => {});
+      initMaintenanceGuard().then(isMaint => { if (isMaint) return; }).catch(() => { });
 
       const params = new URLSearchParams(window.location.search);
       const prodId = params.get('id');
@@ -607,14 +765,24 @@
       // Meta and titles
       document.getElementById('page-title').textContent = `${p.name} — DEVSHREE Hardware`;
       document.getElementById('pdp-breadcrumb-title').textContent = p.name;
-      document.getElementById('pdp-breadcrumb-cat').textContent = formatCatName(p.categoryId);
+      const breadCatEl = document.getElementById('pdp-breadcrumb-cat');
+      if (breadCatEl) {
+        breadCatEl.textContent = formatCatName(p.categoryId);
+        breadCatEl.href = p.categoryId ? `category.html?cat=${encodeURIComponent(p.categoryId)}` : 'category.html?cat=all';
+      }
       document.getElementById('pdp-name').textContent = p.name;
-      document.getElementById('pdp-brand').textContent = (p.brand || 'Devshree').toUpperCase();
+      const brandLabel = (p.brand || 'Devshree').toUpperCase();
+      document.getElementById('pdp-brand').textContent = brandLabel;
+      const galleryBrandPill = document.getElementById('pdp-gallery-brand-pill');
+      if (galleryBrandPill) galleryBrandPill.textContent = brandLabel;
       document.getElementById('pdp-cat-label').textContent = formatCatName(p.categoryId);
       document.getElementById('pdp-sku').textContent = `SKU: ${p.sku || p.id.toUpperCase()}`;
       document.getElementById('pdp-image').src = p.image || 'assets/images/logo.png';
       document.getElementById('pdp-image').alt = p.name;
       document.getElementById('pdp-description').textContent = p.description || 'Architectural grade trade supplies crafted for durability and high safety.';
+
+      recordRecentlyViewed(p.id);
+      renderPdpRecommendations(p);
 
       // Pricing
       const basePrice = p.basePrice || (p.price / 1.18);
@@ -672,7 +840,9 @@
         'Warranty': '1 Year Manufacturer Warranty'
       };
 
-      specsTable.innerHTML = Object.entries(specs).map(([k, v]) => `
+      specsTable.innerHTML = Object.entries(specs)
+        .filter(([k]) => !/hsn/i.test(String(k)))
+        .map(([k, v]) => `
         <tr>
           <td>${escapeHTML(k)}</td>
           <td>${escapeHTML(String(v))}</td>
@@ -747,13 +917,133 @@
     });
 
     function formatCatName(catId) {
-      switch(catId) {
-        case 'cat-electrical': return 'Electrical Supplies';
+      switch (catId) {
+        case 'cat-electric':
+        case 'cat-electrical': return 'Electric Supplies';
         case 'cat-hardware': return 'Hardware Products';
         case 'cat-plumbing': return 'Plumbing & Fittings';
         case 'cat-paints': return 'Wall Paints & Coatings';
+        case 'cat-lamination': return 'Laminates & Panels';
         default: return 'Trade Supplies';
       }
+    }
+
+    function recordRecentlyViewed(productId) {
+      if (!productId) return;
+      try {
+        const list = getStorage('devshree_recently_viewed', []);
+        const filtered = (Array.isArray(list) ? list : []).filter(id => String(id) !== String(productId));
+        filtered.unshift(String(productId));
+        setStorage('devshree_recently_viewed', filtered.slice(0, 12));
+      } catch (_) {}
+    }
+
+    function bindPdpRailCards(container) {
+      if (!container || container.dataset.bound) return;
+      container.dataset.bound = '1';
+      container.addEventListener('click', (e) => {
+        const addBtn = e.target.closest('[data-add-cart-btn]');
+        if (addBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          const pid = addBtn.dataset.productId;
+          const prod = getAllAvailableProducts().find(item => String(item.id) === String(pid));
+          if (prod) {
+            addToCart(pid, 1, prod);
+            updateCartBadge();
+            openPdpCartDrawer();
+          }
+          return;
+        }
+        const optBtn = e.target.closest('[data-open-options-id]');
+        if (optBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          openQuickOptionsModal(optBtn.dataset.openOptionsId);
+          return;
+        }
+        const wishBtn = e.target.closest('[data-wishlist-btn]');
+        if (wishBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          const nowActive = toggleWishlist(wishBtn.dataset.productId);
+          wishBtn.classList.toggle('active', nowActive);
+        }
+      });
+    }
+
+    function renderPdpRecommendations(currentProd) {
+      const pool = getAllAvailableProducts();
+      const catalog = (pool && pool.length > 0 ? pool : MOCK_PRODUCTS).filter(item => String(item.id) !== String(currentProd.id));
+
+      // 1. Similar Products
+      const simSection = document.getElementById('pdp-similar-products-section');
+      const simRail = document.getElementById('pdp-similar-rail');
+      const simSeeAll = document.getElementById('pdp-similar-see-all');
+      if (simSection && simRail) {
+        const similar = catalog.filter(item => item.categoryId === currentProd.categoryId).slice(0, 10);
+        const list = similar.length > 0 ? similar : catalog.slice(0, 8);
+        if (list.length > 0) {
+          simSection.style.display = 'block';
+          if (simSeeAll && currentProd.categoryId) simSeeAll.href = `category.html?cat=${encodeURIComponent(currentProd.categoryId)}`;
+          simRail.innerHTML = list.map(createProductCardHtml).join('');
+          bindPdpRailCards(simRail);
+        }
+      }
+
+      // 2. Recently Viewed
+      const recSection = document.getElementById('pdp-recently-viewed-section');
+      const recRail = document.getElementById('pdp-recent-rail');
+      if (recSection && recRail) {
+        const recentIds = getStorage('devshree_recently_viewed', []);
+        const recentItems = (Array.isArray(recentIds) ? recentIds : [])
+          .filter(id => String(id) !== String(currentProd.id))
+          .map(id => catalog.find(item => String(item.id) === String(id)))
+          .filter(Boolean)
+          .slice(0, 8);
+        if (recentItems.length > 0) {
+          recSection.style.display = 'block';
+          recRail.innerHTML = recentItems.map(createProductCardHtml).join('');
+          bindPdpRailCards(recRail);
+        }
+      }
+
+      // 3. Most Popular / Customer Favorites
+      const popSection = document.getElementById('pdp-popular-products-section');
+      const popRail = document.getElementById('pdp-popular-rail');
+      if (popSection && popRail) {
+        const popular = catalog.filter(item => item.isBestseller || item.isFeatured).slice(0, 10);
+        const popList = popular.length > 0 ? popular : catalog.slice(0, 8);
+        if (popList.length > 0) {
+          popSection.style.display = 'block';
+          popRail.innerHTML = popList.map(createProductCardHtml).join('');
+          bindPdpRailCards(popRail);
+        }
+      }
+    }
+
+    function initPdpGalleryZoom() {
+      const wrap = document.getElementById('pdp-main-image-wrap');
+      const img = document.getElementById('pdp-image');
+      const pane = document.getElementById('pdp-zoom-pane');
+      if (!wrap || !img || !pane || wrap.dataset.zoomBound) return;
+      wrap.dataset.zoomBound = '1';
+
+      wrap.addEventListener('mouseenter', () => {
+        if (window.innerWidth < 900 || !img.src) return;
+        pane.style.backgroundImage = `url("${img.src}")`;
+        pane.classList.add('active');
+      });
+      wrap.addEventListener('mousemove', (e) => {
+        if (!pane.classList.contains('active')) return;
+        const rect = wrap.getBoundingClientRect();
+        const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+        const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+        pane.style.backgroundPosition = `${xPct}% ${yPct}%`;
+      });
+      wrap.addEventListener('mouseleave', () => {
+        pane.classList.remove('active');
+      });
     }
 
     // Quantity Counter & Bulk Tier Highlighting
@@ -793,6 +1083,7 @@
         : currentProduct;
       addToCart(currentProduct.id, selectedQuantity, snapshot, selection?.configuration || null);
       updateCartBadge();
+      openPdpCartDrawer();
     };
 
     // Buy Now
@@ -807,7 +1098,7 @@
         ? { ...currentProduct, price: selection.unitPrice, sku: selection.sku || currentProduct.sku }
         : currentProduct;
       addToCart(currentProduct.id, selectedQuantity, snapshot, selection?.configuration || null);
-      window.location.href = 'index.html';
+      window.location.href = 'index.html#checkout';
     };
 
     function updateCartBadge() {
@@ -815,9 +1106,134 @@
       if (badge) badge.textContent = getCartCount();
     }
 
-    document.getElementById('header-cart-btn')?.addEventListener('click', () => {
-      window.location.href = 'index.html';
-    });
+    function renderPdpCartDrawer() {
+      const body = document.getElementById('cart-drawer-body');
+      const countEl = document.getElementById('cart-drawer-count');
+      const clearBtn = document.getElementById('cart-drawer-clear-all');
+      const mrpRow = document.getElementById('cart-drawer-mrp-row');
+      const mrpEl = document.getElementById('cart-drawer-mrp');
+      const exclGstEl = document.getElementById('cart-drawer-excl-gst');
+      const gstEl = document.getElementById('cart-drawer-gst');
+      const shipEl = document.getElementById('cart-drawer-shipping');
+      const subEl = document.getElementById('cart-drawer-subtotal');
+
+      const cart = getCart();
+      const count = getCartCount();
+      const totals = getCartTotals();
+
+      if (countEl) countEl.textContent = count;
+      if (clearBtn) clearBtn.style.display = cart.length > 0 ? 'inline-block' : 'none';
+      if (mrpRow && mrpEl) {
+        if (totals.totalMrp > totals.subtotal) {
+          mrpRow.style.display = 'flex';
+          mrpEl.textContent = formatINR(totals.totalMrp);
+        } else {
+          mrpRow.style.display = 'none';
+        }
+      }
+      if (exclGstEl) exclGstEl.textContent = formatINR(totals.priceExclGst);
+      if (gstEl) gstEl.textContent = formatINR(totals.gstAmount);
+      if (shipEl) shipEl.textContent = totals.shipping === 0 ? (totals.subtotal > 0 ? 'FREE' : '₹0') : formatINR(totals.shipping);
+      if (subEl) subEl.textContent = formatINR(totals.total);
+
+      if (!body) return;
+      if (cart.length === 0) {
+        body.innerHTML = `<div style="text-align:center;padding:3rem 1rem;color:var(--color-text-secondary);"><p style="font-weight:700;font-size:1rem;margin-bottom:0.35rem;">Your Cart is Empty</p><p style="font-size:0.85rem;">Add this item or browse our trade catalog.</p></div>`;
+        return;
+      }
+
+      body.innerHTML = cart.map(item => {
+        const itemKey = item.configKey || item.productId;
+        const specSummary = formatCartItemSummary(item);
+        return `
+          <div class="cart-item" style="display:flex;gap:0.75rem;padding:0.75rem 0;border-bottom:1px solid #E5E0D8;align-items:center;">
+            <div style="width:48px;height:48px;background:#FAF7F2;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
+              <img src="${escapeHTML(item.productSnapshot?.image || 'assets/images/logo.png')}" alt="${escapeHTML(item.productSnapshot?.name || '')}" style="max-width:100%;max-height:100%;object-fit:contain;" />
+            </div>
+            <div style="flex:1;min-width:0;">
+              <h4 style="font-size:0.85rem;font-weight:600;margin:0 0 0.2rem;">${escapeHTML(item.productSnapshot?.name || '')}</h4>
+              ${specSummary ? `<div style="font-size:0.73rem;color:var(--color-text-secondary);margin-bottom:0.2rem;">${escapeHTML(specSummary)}</div>` : ''}
+              <div style="font-size:0.85rem;font-weight:700;color:var(--color-accent);">${formatINR(item.productSnapshot?.price || 0)}</div>
+              <div style="display:flex;align-items:center;gap:0.5rem;margin-top:0.25rem;">
+                <button type="button" class="qty-btn" data-pdp-cart-minus="${escapeHTML(itemKey)}" style="width:22px;height:22px;border:1px solid #CBD5E1;border-radius:4px;background:#FFF;cursor:pointer;">-</button>
+                <span style="font-size:0.8rem;font-weight:700;">${item.quantity}</span>
+                <button type="button" class="qty-btn" data-pdp-cart-plus="${escapeHTML(itemKey)}" style="width:22px;height:22px;border:1px solid #CBD5E1;border-radius:4px;background:#FFF;cursor:pointer;">+</button>
+                <button type="button" class="btn-link" data-pdp-cart-remove="${escapeHTML(itemKey)}" style="margin-left:auto;font-size:0.75rem;color:#EF4444;background:none;border:none;cursor:pointer;">Remove</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      body.querySelectorAll('[data-pdp-cart-minus]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.pdpCartMinus;
+          const cur = cart.find(i => (i.configKey || String(i.productId)) === key)?.quantity || 1;
+          updateQuantity(key, cur - 1);
+          updateCartBadge();
+          renderPdpCartDrawer();
+        });
+      });
+      body.querySelectorAll('[data-pdp-cart-plus]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.pdpCartPlus;
+          const cur = cart.find(i => (i.configKey || String(i.productId)) === key)?.quantity || 1;
+          updateQuantity(key, cur + 1);
+          updateCartBadge();
+          renderPdpCartDrawer();
+        });
+      });
+      body.querySelectorAll('[data-pdp-cart-remove]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          removeFromCart(btn.dataset.pdpCartRemove);
+          updateCartBadge();
+          renderPdpCartDrawer();
+        });
+      });
+    }
+
+    function openPdpCartDrawer() {
+      renderPdpCartDrawer();
+      const backdrop = document.getElementById('cart-drawer-backdrop');
+      const drawer = document.getElementById('cart-drawer');
+      backdrop?.classList.add('active');
+      drawer?.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function initPdpCartDrawer() {
+      const backdrop = document.getElementById('cart-drawer-backdrop');
+      const drawer = document.getElementById('cart-drawer');
+      const closeBtn = document.getElementById('cart-drawer-close');
+      const clearBtn = document.getElementById('cart-drawer-clear-all');
+      const checkoutBtn = document.getElementById('cart-drawer-checkout-btn');
+
+      const close = () => {
+        backdrop?.classList.remove('active');
+        drawer?.classList.remove('active');
+        document.body.style.overflow = '';
+      };
+
+      document.getElementById('header-cart-btn')?.addEventListener('click', openPdpCartDrawer);
+      closeBtn?.addEventListener('click', close);
+      backdrop?.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+      clearBtn?.addEventListener('click', () => {
+        clearCart();
+        updateCartBadge();
+        renderPdpCartDrawer();
+      });
+      checkoutBtn?.addEventListener('click', () => {
+        if (getCartCount() === 0) {
+          showToast('Your cart is empty. Add items before checkout.', 'info');
+          return;
+        }
+        window.location.href = 'index.html#checkout';
+      });
+      window.addEventListener('devshree:cart-updated', () => {
+        updateCartBadge();
+        if (backdrop?.classList.contains('active')) renderPdpCartDrawer();
+      });
+    }
 
     function initPdpPincodeChecker() {
       const pinInput = document.getElementById('pdp-pincode-input');
@@ -861,6 +1277,8 @@
 
     function initPDPPage() {
       loadPDP();
+      initPdpGalleryZoom();
+      initPdpCartDrawer();
       initFeedbackSystem();
       initPdpPincodeChecker();
       initStoreShippingSync();
@@ -874,11 +1292,15 @@
   </script>
 
   <!-- Floating WhatsApp Quick Support Launcher -->
-  <a href="https://wa.me/918866130409?text=Hello%20Devshree,%20I%20have%20an%20inquiry%20regarding%20hardware%20supplies" target="_blank" rel="noopener noreferrer" class="devshree-floating-wa" id="devshree-floating-wa" title="Chat with Devshree on WhatsApp (+91 88661 30409)" aria-label="Chat with Devshree on WhatsApp">
+  <a href="https://wa.me/918866130409?text=Hello%20Devshree,%20I%20have%20an%20inquiry%20regarding%20hardware%20supplies"
+    target="_blank" rel="noopener noreferrer" class="devshree-floating-wa" id="devshree-floating-wa"
+    title="Chat with Devshree on WhatsApp (+91 88661 30409)" aria-label="Chat with Devshree on WhatsApp">
     <svg viewBox="0 0 24 24" width="34" height="34" fill="#FFFFFF">
-      <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.53c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.41-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.45 1.03 2.62.13.17 1.77 2.71 4.29 3.8.6.26 1.07.41 1.44.53.61.19 1.16.17 1.6.1 1.02-.15 1.47-.83 1.68-1.16.21-.34.21-.63.15-.76-.07-.13-.25-.2-.5-.33z"/>
+      <path
+        d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24zm4.52 11.53c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.41-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.45 1.03 2.62.13.17 1.77 2.71 4.29 3.8.6.26 1.07.41 1.44.53.61.19 1.16.17 1.6.1 1.02-.15 1.47-.83 1.68-1.16.21-.34.21-.63.15-.76-.07-.13-.25-.2-.5-.33z" />
     </svg>
     <span class="floating-wa-tooltip">Chat on WhatsApp</span>
   </a>
 </body>
+
 </html>

@@ -1834,4 +1834,78 @@
     height: 140px !important;
     max-height: 140px !important;
   }
+
+  /* Befurbe-Inspired Bento Categories & 5-Col -> 2-Col Mobile Grid */
+  .bento-categories-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.65rem !important;
+  }
+
+  .bento-cat-card--featured {
+    grid-column: span 2 !important;
+    grid-row: span 1 !important;
+  }
+
+  .bento-cat-media,
+  .bento-cat-card--featured .bento-cat-media {
+    min-height: 130px !important;
+    padding: 0.75rem !important;
+  }
+
+  .bento-cat-img,
+  .bento-cat-card--featured .bento-cat-img {
+    max-height: 110px !important;
+  }
+
+  .bento-cat-footer {
+    padding: 0.6rem 0.7rem !important;
+    min-height: 46px !important;
+  }
+
+  .bento-cat-name {
+    font-size: 0.8rem !important;
+  }
+
+  .bento-cat-sub {
+    display: none !important;
+  }
+
+  .bento-cat-cta {
+    font-size: 0.72rem !important;
+  }
+
+  #bestsellers-grid,
+  .befurbe-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.65rem !important;
+  }
+
+  .befurbe-card .product-wishlist-btn {
+    opacity: 1 !important;
+  }
+
+  .pdp-reco-rail {
+    grid-auto-columns: minmax(168px, 180px) !important;
+  }
+}
+
+@media (max-width: 1200px) {
+  #bestsellers-grid,
+  .befurbe-product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 992px) {
+  #bestsellers-grid,
+  .befurbe-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bento-categories-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bento-cat-card--featured {
+    grid-column: span 2;
+    grid-row: span 1;
+  }
 }

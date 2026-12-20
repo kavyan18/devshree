@@ -157,7 +157,10 @@ export function formatCartItemSummary(item) {
   if (!cfg) return '';
   if (cfg.paint) {
     const p = cfg.paint;
-    const parts = [p.paintType, p.brand, p.colorName ? `${p.colorName} (${p.officialCode})` : '', p.containerSize].filter(Boolean);
+    const codePart = p.officialCode
+      ? (p.colorName && p.colorName !== p.officialCode && !p.isCodeOnly ? `${p.colorName} (${p.officialCode})` : `Paint Code: ${p.officialCode}`)
+      : (p.colorName || '');
+    const parts = [p.paintType, p.brand, codePart, p.containerSize].filter(Boolean);
     return parts.join(' • ');
   }
   const parts = [];
@@ -471,15 +474,30 @@ export function calculateShippingFee(subtotal) {
 }
 
 /**
- * Calculate totals for cart
- * @returns {{subtotal: number, shipping: number, freeShippingThreshold: number, shippingFee: number, shippingMode: string, total: number}}
+ * Calculate totals for cart (including MRP, savings, Excl. GST & GST breakdown)
+ * @returns {{subtotal: number, totalMrp: number, totalSavings: number, priceExclGst: number, gstAmount: number, shipping: number, freeShippingThreshold: number, shippingFee: number, shippingMode: string, total: number}}
  */
 export function getCartTotals() {
   const cart = getCart();
-  const subtotal = cart.reduce((sum, item) => {
-    const price = item.productSnapshot?.price || 0;
-    return sum + (price * item.quantity);
-  }, 0);
+  let subtotal = 0;
+  let totalMrp = 0;
+  let priceExclGst = 0;
+
+  cart.forEach(item => {
+    const qty = Number(item.quantity) || 1;
+    const price = Number(item.productSnapshot?.price) || 0;
+    const mrpRaw = Number(item.productSnapshot?.compareAtPrice) || 0;
+    const effectiveMrp = mrpRaw > price ? mrpRaw : price;
+    const gstRate = typeof item.productSnapshot?.gstRate === 'number' ? item.productSnapshot.gstRate : 18;
+
+    const lineTotal = price * qty;
+    subtotal += lineTotal;
+    totalMrp += effectiveMrp * qty;
+    priceExclGst += lineTotal / (1 + gstRate / 100);
+  });
+
+  const gstAmount = Math.max(0, subtotal - priceExclGst);
+  const totalSavings = Math.max(0, totalMrp - subtotal);
 
   const shippingConfig = getStoreShippingConfig();
   const shipping = calculateShippingFee(subtotal);
@@ -487,6 +505,10 @@ export function getCartTotals() {
 
   return {
     subtotal,
+    totalMrp,
+    totalSavings,
+    priceExclGst,
+    gstAmount,
     shipping,
     freeShippingThreshold: shippingConfig.threshold,
     shippingFee: shippingConfig.fee,

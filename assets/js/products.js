@@ -956,6 +956,105 @@ export async function fetchProductFullDetails(productId) {
   return enriched;
 }
 
+export const DEFAULT_PAINT_STUDIO_CONFIG = {
+  enabled: true,
+  badgeTitle: 'PAINT CUSTOMIZATION STUDIO',
+  hintText: 'Enter your paint code & select your paint pack',
+  codeLabel: 'Paint Code',
+  codePlaceholder: 'Enter paint code (e.g. L104, 7948)',
+  helperText: 'Enter your exact paint code. It will be saved with your cart, order, WhatsApp alert, and GST invoice.',
+  requireCode: false
+};
+
+const PAINT_STUDIO_CONFIG_KEY = 'devshree_paint_studio_config';
+const PAINT_STUDIO_CONFIG_UPDATED_KEY = 'devshree_paint_studio_config_updated_at';
+
+export function getPaintStudioConfig() {
+  const saved = getStorage(PAINT_STUDIO_CONFIG_KEY, null);
+  if (saved && typeof saved === 'object') {
+    return {
+      enabled: saved.enabled !== false,
+      badgeTitle: String(saved.badgeTitle || DEFAULT_PAINT_STUDIO_CONFIG.badgeTitle).trim() || DEFAULT_PAINT_STUDIO_CONFIG.badgeTitle,
+      hintText: String(saved.hintText ?? DEFAULT_PAINT_STUDIO_CONFIG.hintText).trim(),
+      codeLabel: String(saved.codeLabel || DEFAULT_PAINT_STUDIO_CONFIG.codeLabel).trim() || DEFAULT_PAINT_STUDIO_CONFIG.codeLabel,
+      codePlaceholder: String(saved.codePlaceholder || DEFAULT_PAINT_STUDIO_CONFIG.codePlaceholder).trim() || DEFAULT_PAINT_STUDIO_CONFIG.codePlaceholder,
+      helperText: String(saved.helperText ?? DEFAULT_PAINT_STUDIO_CONFIG.helperText).trim(),
+      requireCode: Boolean(saved.requireCode)
+    };
+  }
+  return { ...DEFAULT_PAINT_STUDIO_CONFIG };
+}
+
+export async function fetchRemotePaintStudioConfig() {
+  if (isSupabaseConfigured) {
+    try {
+      const client = await getSupabaseClient();
+      if (client) {
+        const { data, error } = await raceTimeout(
+          client.from('offers').select('*').eq('id', 'config-paint-studio').single(),
+          1500
+        );
+        if (!error && data && data.discount_text) {
+          const localTs = Number(getStorage(PAINT_STUDIO_CONFIG_UPDATED_KEY, 0)) || 0;
+          const remoteTs = data.created_at ? new Date(data.created_at).getTime() : 0;
+          if (!localTs || !remoteTs || remoteTs >= localTs - 2000) {
+            const parsed = JSON.parse(data.discount_text);
+            if (parsed && typeof parsed === 'object') {
+              const merged = { ...DEFAULT_PAINT_STUDIO_CONFIG, ...parsed };
+              setStorage(PAINT_STUDIO_CONFIG_KEY, merged);
+              return merged;
+            }
+          }
+        }
+      }
+    } catch (_) {}
+  }
+  return getPaintStudioConfig();
+}
+
+export async function savePaintStudioConfig(cfg) {
+  const safe = {
+    enabled: cfg?.enabled !== false,
+    badgeTitle: String(cfg?.badgeTitle || DEFAULT_PAINT_STUDIO_CONFIG.badgeTitle).trim() || DEFAULT_PAINT_STUDIO_CONFIG.badgeTitle,
+    hintText: String(cfg?.hintText ?? DEFAULT_PAINT_STUDIO_CONFIG.hintText).trim(),
+    codeLabel: String(cfg?.codeLabel || DEFAULT_PAINT_STUDIO_CONFIG.codeLabel).trim() || DEFAULT_PAINT_STUDIO_CONFIG.codeLabel,
+    codePlaceholder: String(cfg?.codePlaceholder || DEFAULT_PAINT_STUDIO_CONFIG.codePlaceholder).trim() || DEFAULT_PAINT_STUDIO_CONFIG.codePlaceholder,
+    helperText: String(cfg?.helperText ?? DEFAULT_PAINT_STUDIO_CONFIG.helperText).trim(),
+    requireCode: Boolean(cfg?.requireCode)
+  };
+
+  setStorage(PAINT_STUDIO_CONFIG_KEY, safe);
+  setStorage(PAINT_STUDIO_CONFIG_UPDATED_KEY, Date.now());
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('devshree:paint-studio-updated', { detail: safe }));
+    if ('BroadcastChannel' in window) {
+      try {
+        const bc = new BroadcastChannel('devshree_sync');
+        bc.postMessage({ type: 'PAINT_STUDIO_UPDATED', config: safe });
+      } catch (_) {}
+    }
+  }
+
+  if (isSupabaseConfigured) {
+    try {
+      const client = await getSupabaseClient();
+      if (client) {
+        await client.from('offers').upsert({
+          id: 'config-paint-studio',
+          title: safe.badgeTitle,
+          tagline: safe.codeLabel,
+          discount_text: JSON.stringify(safe),
+          code: 'PAINT_STUDIO_CONFIG',
+          is_active: false
+        });
+      }
+    } catch (_) {}
+  }
+
+  return safe;
+}
+
 /**
  * Fetch Paint Types (Step 1) with local cache & free-tier timeout protection
  */

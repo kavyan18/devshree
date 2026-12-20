@@ -10,7 +10,7 @@
 
 import { getSupabaseClient, isSupabaseConfigured } from './supabase-config.js';
 import { getStorage, setStorage, showToast, escapeHTML } from './utils.js';
-import { fetchPaintTypes, fetchPaintBrands } from './products.js';
+import { fetchPaintTypes, fetchPaintBrands, getPaintStudioConfig, savePaintStudioConfig, fetchRemotePaintStudioConfig } from './products.js';
 
 const LOCAL_VARIANTS_MAP_KEY = 'devshree_product_variants_map';
 const LOCAL_OPTION_GROUPS_MAP_KEY = 'devshree_product_option_groups_map';
@@ -70,9 +70,9 @@ export function renderUnitSizesBox() {
   listEl.innerHTML = workingVariants.map((v, idx) => {
     const numVal = stripUnitFromLabel(v.label, unit);
     return `
-      <div style="display:grid;grid-template-columns:1.2fr auto 1fr 0.8fr auto;gap:0.45rem;align-items:center;background:#FFFFFF;border:1px solid #ECE7DF;border-radius:8px;padding:0.45rem 0.6rem;">
+      <div style="display:grid;grid-template-columns:1.2fr auto 1fr 0.8fr auto;gap:0.45rem;align-items:center;background:#FFFFFF;border:1px solid #E5E7EB;border-radius:8px;padding:0.45rem 0.6rem;">
         <input type="text" class="admin-input" data-usize-val="${idx}" value="${escapeHTML(numVal)}" placeholder="Size (e.g. 4, 6, 8)" style="padding:0.38rem 0.55rem;font-size:0.82rem;font-weight:700;" />
-        <span style="font-size:0.78rem;font-weight:700;color:#87553B;background:#F5EFEB;padding:0.35rem 0.55rem;border-radius:6px;">${escapeHTML(unit)}</span>
+        <span style="font-size:0.78rem;font-weight:700;color:#ED2024;background:#FEF2F2;padding:0.35rem 0.55rem;border-radius:6px;">${escapeHTML(unit)}</span>
         <input type="number" class="admin-input" data-usize-price="${idx}" value="${v.price ?? ''}" min="0" step="any" placeholder="Price (₹) *" style="padding:0.38rem 0.55rem;font-size:0.82rem;" />
         <input type="number" class="admin-input" data-usize-stock="${idx}" value="${v.stock ?? 25}" min="0" placeholder="Stock" style="padding:0.38rem 0.55rem;font-size:0.82rem;" />
         <button type="button" data-usize-del="${idx}" title="Remove size" style="border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;border-radius:6px;width:28px;height:28px;font-weight:800;cursor:pointer;">&times;</button>
@@ -341,10 +341,10 @@ function renderOptionGroupsUI() {
   }
 
   container.innerHTML = workingOptionGroups.map((grp, gIdx) => `
-    <div style="background:#FFFFFF;border:1px solid #E5DFD5;border-radius:8px;padding:0.75rem;">
+    <div style="background:#FFFFFF;border:1px solid #E5E7EB;border-radius:8px;padding:0.75rem;">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.55rem;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:0.45rem;flex:1;min-width:180px;">
-          <span style="font-size:0.75rem;font-weight:800;color:#C2623B;">Group ${gIdx + 1}:</span>
+          <span style="font-size:0.75rem;font-weight:800;color:#ED2024;">Group ${gIdx + 1}:</span>
           <input type="text" class="admin-input" data-rename-group-idx="${gIdx}" value="${escapeHTML(grp.name)}" style="padding:0.35rem 0.6rem;font-size:0.84rem;font-weight:700;max-width:210px;" />
         </div>
         <div style="display:flex;gap:0.3rem;">
@@ -373,11 +373,11 @@ function renderOptionGroupsUI() {
         const presetList = OPTION_GROUP_PRESETS[grp.name] || Object.entries(OPTION_GROUP_PRESETS).find(([k]) => k.toLowerCase() === grp.name.toLowerCase())?.[1];
         if (!presetList) return '';
         return `
-          <div style="display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;margin-top:0.5rem;padding-top:0.45rem;border-top:1px dashed #ECE7DF;">
+          <div style="display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;margin-top:0.5rem;padding-top:0.45rem;border-top:1px dashed #E5E7EB;">
             <span style="font-size:0.72rem;font-weight:700;color:#64748B;">Quick Pick:</span>
             ${presetList.map(pv => {
               const active = grp.values.some(v => v.toLowerCase() === pv.toLowerCase());
-              return `<button type="button" data-quick-toggle-val="${gIdx}:${escapeHTML(pv)}" style="padding:2px 9px;border-radius:999px;font-size:0.73rem;font-weight:700;cursor:pointer;border:1px solid ${active ? '#C2623B' : '#CBD5E1'};background:${active ? '#C2623B' : '#FFFFFF'};color:${active ? '#FFFFFF' : '#334155'};">${active ? '✓ ' : '+ '}${escapeHTML(pv)}</button>`;
+              return `<button type="button" data-quick-toggle-val="${gIdx}:${escapeHTML(pv)}" style="padding:2px 9px;border-radius:999px;font-size:0.73rem;font-weight:700;cursor:pointer;border:1px solid ${active ? '#ED2024' : '#CBD5E1'};background:${active ? '#ED2024' : '#FFFFFF'};color:${active ? '#FFFFFF' : '#334155'};">${active ? '✓ ' : '+ '}${escapeHTML(pv)}</button>`;
             }).join('')}
           </div>
         `;
@@ -566,7 +566,7 @@ export function renderWorkingVariantsTable() {
       <td><input type="number" class="admin-input" data-combo-mrp="${idx}" value="${v.compareAtPrice ?? ''}" min="0" step="any" placeholder="MRP" style="width:95px;padding:0.35rem 0.5rem;font-size:0.82rem;" /></td>
       <td><input type="number" class="admin-input" data-combo-stock="${idx}" value="${v.stock ?? 0}" min="0" style="width:75px;padding:0.35rem 0.5rem;font-size:0.82rem;" /></td>
       <td><input type="text" class="admin-input" data-combo-sku="${idx}" value="${escapeHTML(v.sku || '')}" placeholder="SKU" style="width:105px;padding:0.35rem 0.5rem;font-size:0.8rem;" /></td>
-      <td style="text-align:center;"><input type="checkbox" data-combo-active="${idx}" ${v.isAvailable !== false ? 'checked' : ''} style="width:17px;height:17px;accent-color:#C2623B;cursor:pointer;" /></td>
+      <td style="text-align:center;"><input type="checkbox" data-combo-active="${idx}" ${v.isAvailable !== false ? 'checked' : ''} style="width:17px;height:17px;accent-color:#ED2024;cursor:pointer;" /></td>
       <td><button type="button" class="btn-outline-sm" data-combo-remove="${idx}" style="color:#DC2626;border-color:#FECACA;padding:2px 8px;font-size:0.75rem;">Remove</button></td>
     </tr>
   `).join('');
@@ -819,13 +819,536 @@ export function initAdminVariationsAndPaintStudio() {
   });
 
   renderOptionGroupsUI();
-  initPaintStudioAdmin();
+  initInlinePaintStudio();
+}
+
+const LOCAL_PRODUCT_PAINT_MAP_KEY = 'devshree_product_paint_map';
+let inlineCustomSizes = [];
+
+function isPaintCategorySelected(catId) {
+  const raw = String(catId || document.getElementById('prod-category')?.value || '').toLowerCase();
+  if (raw === 'cat-paints' || raw === 'cat-paint' || raw.includes('paint')) return true;
+  const sel = document.getElementById('prod-category');
+  const txt = sel?.options?.[sel.selectedIndex]?.textContent?.toLowerCase() || '';
+  return txt.includes('paint');
+}
+
+export function toggleInlinePaintStudio(catId) {
+  const panel = document.getElementById('admin-inline-paint-studio');
+  if (!panel) return false;
+  const show = isPaintCategorySelected(catId);
+  panel.style.display = show ? 'block' : 'none';
+  if (show) {
+    const ctSel = document.getElementById('prod-config-type');
+    if (ctSel) ctSel.value = 'paint';
+    refreshInlinePaintLookups();
+  }
+  return show;
+}
+
+function getLocalPaintTypesList() {
+  const fallback = [
+    { id: 'pt-interior', name: 'Interior Emulsion' },
+    { id: 'pt-exterior', name: 'Exterior Emulsion' },
+    { id: 'pt-enamel', name: 'Enamel' },
+    { id: 'pt-primer', name: 'Primer' },
+    { id: 'pt-putty', name: 'Wall Putty' },
+    { id: 'pt-texture', name: 'Texture Paint' }
+  ];
+  const cached = getStorage('devshree_paint_types_cache', null);
+  return (Array.isArray(cached) && cached.length > 0) ? cached : fallback;
+}
+
+function getLocalPaintBrandsList() {
+  const fallback = [
+    { id: 'pb-asian', name: 'Asian Paints' },
+    { id: 'pb-berger', name: 'Berger Paints' },
+    { id: 'pb-nerolac', name: 'Nerolac' },
+    { id: 'pb-dulux', name: 'Dulux' }
+  ];
+  const cached = getStorage('devshree_paint_brands_cache', null);
+  return (Array.isArray(cached) && cached.length > 0) ? cached : fallback;
+}
+
+async function refreshInlinePaintLookups(preferredTypeId = null, preferredBrandId = null) {
+  const typeSel = document.getElementById('ips-type-select');
+  const brandSel = document.getElementById('ips-brand-select');
+  if (!typeSel && !brandSel) return;
+
+  const paintTypes = getLocalPaintTypesList();
+  const paintBrands = getLocalPaintBrandsList();
+
+  if (typeSel) {
+    const keepType = preferredTypeId || typeSel.value;
+    typeSel.innerHTML = paintTypes.map(t => `<option value="${escapeHTML(t.id)}">${escapeHTML(t.name)}</option>`).join('');
+    if (keepType && paintTypes.some(t => String(t.id) === String(keepType))) typeSel.value = keepType;
+  }
+  if (brandSel) {
+    const keepBrand = preferredBrandId || brandSel.value;
+    brandSel.innerHTML = paintBrands.map(b => `<option value="${escapeHTML(b.id)}">${escapeHTML(b.name)}</option>`).join('');
+    if (keepBrand && paintBrands.some(b => String(b.id) === String(keepBrand))) brandSel.value = keepBrand;
+  }
+}
+
+function renderInlineCustomSizes() {
+  const listEl = document.getElementById('ips-custom-sizes-list');
+  if (!listEl) return;
+  if (inlineCustomSizes.length === 0) {
+    listEl.innerHTML = '';
+    return;
+  }
+  listEl.innerHTML = inlineCustomSizes.map((s, idx) => `
+    <div style="display:grid;grid-template-columns:1.2fr 1fr auto;gap:0.5rem;align-items:center;">
+      <input type="text" class="admin-input" data-ips-csize-label="${idx}" value="${escapeHTML(s.size_label || '')}" placeholder="Size (e.g. 500ml, 2L, 15L)" style="padding:0.42rem 0.65rem;font-size:0.82rem;" />
+      <input type="number" class="admin-input" data-ips-csize-price="${idx}" value="${escapeHTML(s.price ?? '')}" placeholder="Price (₹)" min="0" style="padding:0.42rem 0.65rem;font-size:0.82rem;" />
+      <button type="button" class="btn-outline-sm" data-ips-csize-del="${idx}" style="color:#DC2626;border-color:#FECACA;padding:0.4rem 0.65rem;">&times;</button>
+    </div>
+  `).join('');
+  listEl.querySelectorAll('[data-ips-csize-label]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const idx = parseInt(inp.dataset.ipsCsizeLabel, 10);
+      if (inlineCustomSizes[idx]) inlineCustomSizes[idx].size_label = inp.value;
+    });
+  });
+  listEl.querySelectorAll('[data-ips-csize-price]').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const idx = parseInt(inp.dataset.ipsCsizePrice, 10);
+      if (inlineCustomSizes[idx]) inlineCustomSizes[idx].price = inp.value;
+    });
+  });
+  listEl.querySelectorAll('[data-ips-csize-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.ipsCsizeDel, 10);
+      inlineCustomSizes.splice(idx, 1);
+      renderInlineCustomSizes();
+    });
+  });
+}
+
+export function initInlinePaintStudio() {
+  const catSel = document.getElementById('prod-category');
+  if (catSel && !catSel.dataset.inlinePaintBound) {
+    catSel.dataset.inlinePaintBound = '1';
+    catSel.addEventListener('change', () => {
+      toggleInlinePaintStudio(catSel.value);
+    });
+  }
+
+  const addTypeBtn = document.getElementById('btn-ips-add-type');
+  if (addTypeBtn && !addTypeBtn.dataset.bound) {
+    addTypeBtn.dataset.bound = '1';
+    addTypeBtn.addEventListener('click', async () => {
+      const input = document.getElementById('ips-new-type');
+      const name = input?.value.trim();
+      if (!name) return showToast('Enter a paint type name.', 'error');
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const types = getLocalPaintTypesList().slice();
+      const newId = 'pt-' + slug + '-' + Date.now().toString().slice(-4);
+      types.push({ id: newId, name, slug, is_active: true });
+      setStorage('devshree_paint_types_cache', types);
+      if (isSupabaseConfigured) {
+        try { const client = await getSupabaseClient(); await client?.from('paint_types').upsert({ name, slug, is_active: true }, { onConflict: 'slug' }); } catch (_) {}
+      }
+      if (input) input.value = '';
+      await refreshInlinePaintLookups(newId, null);
+      showToast(`Paint Type "${name}" added!`, 'success');
+    });
+  }
+
+  const delTypeBtn = document.getElementById('btn-ips-del-type');
+  if (delTypeBtn && !delTypeBtn.dataset.bound) {
+    delTypeBtn.dataset.bound = '1';
+    delTypeBtn.addEventListener('click', async () => {
+      const typeSel = document.getElementById('ips-type-select');
+      const targetId = typeSel?.value;
+      if (!targetId) return;
+      const types = getLocalPaintTypesList().slice();
+      const removed = types.find(t => String(t.id) === String(targetId));
+      const remaining = types.filter(t => String(t.id) !== String(targetId));
+      setStorage('devshree_paint_types_cache', remaining);
+      if (isSupabaseConfigured && removed?.id) {
+        try { const client = await getSupabaseClient(); await client?.from('paint_types').delete().eq('id', removed.id); } catch (_) {}
+      }
+      await refreshInlinePaintLookups();
+      showToast(`Removed paint type "${removed?.name || ''}".`, 'info');
+    });
+  }
+
+  const addBrandBtn = document.getElementById('btn-ips-add-brand');
+  if (addBrandBtn && !addBrandBtn.dataset.bound) {
+    addBrandBtn.dataset.bound = '1';
+    addBrandBtn.addEventListener('click', async () => {
+      const input = document.getElementById('ips-new-brand');
+      const name = input?.value.trim();
+      if (!name) return showToast('Enter a paint brand name.', 'error');
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const brands = getLocalPaintBrandsList().slice();
+      const newId = 'pb-' + slug + '-' + Date.now().toString().slice(-4);
+      brands.push({ id: newId, name, slug, is_active: true });
+      setStorage('devshree_paint_brands_cache', brands);
+      if (isSupabaseConfigured) {
+        try { const client = await getSupabaseClient(); await client?.from('paint_brands').upsert({ name, slug, is_active: true }, { onConflict: 'slug' }); } catch (_) {}
+      }
+      if (input) input.value = '';
+      await refreshInlinePaintLookups(null, newId);
+      showToast(`Paint Brand "${name}" added!`, 'success');
+    });
+  }
+
+  const delBrandBtn = document.getElementById('btn-ips-del-brand');
+  if (delBrandBtn && !delBrandBtn.dataset.bound) {
+    delBrandBtn.dataset.bound = '1';
+    delBrandBtn.addEventListener('click', async () => {
+      const brandSel = document.getElementById('ips-brand-select');
+      const targetId = brandSel?.value;
+      if (!targetId) return;
+      const brands = getLocalPaintBrandsList().slice();
+      const removed = brands.find(b => String(b.id) === String(targetId));
+      const remaining = brands.filter(b => String(b.id) !== String(targetId));
+      setStorage('devshree_paint_brands_cache', remaining);
+      if (isSupabaseConfigured && removed?.id) {
+        try { const client = await getSupabaseClient(); await client?.from('paint_brands').delete().eq('id', removed.id); } catch (_) {}
+      }
+      await refreshInlinePaintLookups();
+      showToast(`Removed paint brand "${removed?.name || ''}".`, 'info');
+    });
+  }
+
+  const addSizeBtn = document.getElementById('btn-ips-add-custom-size');
+  if (addSizeBtn && !addSizeBtn.dataset.bound) {
+    addSizeBtn.dataset.bound = '1';
+    addSizeBtn.addEventListener('click', () => {
+      inlineCustomSizes.push({ id: `psize-c-${Date.now()}`, size_label: '', price: '' });
+      renderInlineCustomSizes();
+    });
+  }
+
+  toggleInlinePaintStudio(catSel?.value);
+}
+
+export function getInlinePaintStudioPayload() {
+  if (!isPaintCategorySelected()) return null;
+  const typeSel = document.getElementById('ips-type-select');
+  const brandSel = document.getElementById('ips-brand-select');
+  const paintTypeId = typeSel?.value || '';
+  const paintTypeName = typeSel?.options?.[typeSel.selectedIndex]?.textContent || '';
+  const paintBrandId = brandSel?.value || '';
+  const paintBrandName = brandSel?.options?.[brandSel.selectedIndex]?.textContent || '';
+  const requireCode = Boolean(document.getElementById('ips-require-code')?.checked);
+
+  const sizes = [];
+  [
+    { label: '1L', litres: 1, id: 'ips-size-1l' },
+    { label: '4L', litres: 4, id: 'ips-size-4l' },
+    { label: '10L', litres: 10, id: 'ips-size-10l' },
+    { label: '20L', litres: 20, id: 'ips-size-20l' }
+  ].forEach((s, idx) => {
+    const val = parseFloat(document.getElementById(s.id)?.value);
+    if (!isNaN(val) && val > 0) {
+      sizes.push({ id: `psize-${s.label.toLowerCase()}`, size_label: s.label, litres: s.litres, price: val, stock: 50, is_available: true, display_order: idx });
+    }
+  });
+
+  inlineCustomSizes.forEach((cs, idx) => {
+    const lbl = String(cs.size_label || '').trim();
+    const pr = parseFloat(cs.price);
+    if (lbl && !isNaN(pr) && pr > 0) {
+      const parsedL = parseFloat(lbl) || 1;
+      sizes.push({ id: cs.id || `psize-c-${idx}`, size_label: lbl, litres: parsedL, price: pr, stock: 50, is_available: true, display_order: 10 + idx });
+    }
+  });
+
+  return { paintTypeId, paintTypeName, paintBrandId, paintBrandName, sizes, requireCode };
+}
+
+export async function saveInlinePaintStudioForProduct(productId, meta = {}) {
+  const payload = getInlinePaintStudioPayload();
+  if (!payload || !productId) return null;
+
+  const paintMap = getStorage(LOCAL_PRODUCT_PAINT_MAP_KEY, {});
+  paintMap[productId] = {
+    productId,
+    productName: meta.name || '',
+    ...payload,
+    updatedAt: new Date().toISOString()
+  };
+  setStorage(LOCAL_PRODUCT_PAINT_MAP_KEY, paintMap);
+
+  if (payload.sizes.length > 0 && payload.paintTypeId && payload.paintBrandId) {
+    const localProds = getStorage(LOCAL_PAINT_PRODUCTS_KEY, []);
+    const existingIdx = localProds.findIndex(p => String(p.product_id) === String(productId));
+    const entry = {
+      id: existingIdx >= 0 ? localProds[existingIdx].id : `pprod-${productId}`,
+      product_id: productId,
+      paint_type_id: payload.paintTypeId,
+      paint_brand_id: payload.paintBrandId,
+      name: meta.name || 'Paint Product',
+      finish: 'Standard',
+      image_url: meta.image || 'assets/images/cat_paints.jpg',
+      gst_rate: 18,
+      paint_sizes: payload.sizes
+    };
+    if (existingIdx >= 0) localProds[existingIdx] = entry;
+    else localProds.unshift(entry);
+    setStorage(LOCAL_PAINT_PRODUCTS_KEY, localProds);
+
+    if (isSupabaseConfigured) {
+      try {
+        const client = await getSupabaseClient();
+        if (client) {
+          const { data: prodRow } = await client.from('paint_products').upsert({
+            product_id: productId,
+            paint_type_id: payload.paintTypeId,
+            paint_brand_id: payload.paintBrandId,
+            name: entry.name,
+            finish: entry.finish,
+            image_url: entry.image_url,
+            gst_rate: 18,
+            is_active: true
+          }).select('id').single();
+          if (prodRow?.id) {
+            await client.from('paint_sizes').delete().eq('paint_product_id', prodRow.id);
+            await client.from('paint_sizes').insert(payload.sizes.map(s => ({
+              paint_product_id: prodRow.id,
+              size_label: s.size_label,
+              litres: s.litres,
+              price: s.price,
+              stock: s.stock,
+              is_available: true,
+              display_order: s.display_order
+            })));
+          }
+        }
+      } catch (_) {}
+    }
+  }
+
+  return paintMap[productId];
+}
+
+export function loadInlinePaintStudioForProduct(productId) {
+  const paintMap = getStorage(LOCAL_PRODUCT_PAINT_MAP_KEY, {});
+  const data = paintMap[productId];
+  toggleInlinePaintStudio();
+  if (!data) {
+    resetInlinePaintStudio(false);
+    return;
+  }
+  refreshInlinePaintLookups(data.paintTypeId, data.paintBrandId);
+  const reqEl = document.getElementById('ips-require-code');
+  if (reqEl) reqEl.checked = Boolean(data.requireCode);
+
+  const stdMap = { '1L': 'ips-size-1l', '4L': 'ips-size-4l', '10L': 'ips-size-10l', '20L': 'ips-size-20l' };
+  Object.values(stdMap).forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  inlineCustomSizes = [];
+
+  (data.sizes || []).forEach(s => {
+    const key = String(s.size_label || '').toUpperCase();
+    if (stdMap[key]) {
+      const el = document.getElementById(stdMap[key]);
+      if (el) el.value = s.price;
+    } else {
+      inlineCustomSizes.push({ id: s.id, size_label: s.size_label, price: s.price });
+    }
+  });
+  renderInlineCustomSizes();
+}
+
+export function resetInlinePaintStudio(hidePanel = true) {
+  ['ips-size-1l', 'ips-size-4l', 'ips-size-10l', 'ips-size-20l', 'ips-new-type', 'ips-new-brand'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const reqEl = document.getElementById('ips-require-code');
+  if (reqEl) reqEl.checked = false;
+  inlineCustomSizes = [];
+  renderInlineCustomSizes();
+  if (hidePanel) {
+    const panel = document.getElementById('admin-inline-paint-studio');
+    if (panel) panel.style.display = 'none';
+  }
 }
 
 async function initPaintStudioAdmin() {
   const typeSelect = document.getElementById('ps-prod-type');
   const brandSelect = document.getElementById('ps-prod-brand');
   const colorBrandSelect = document.getElementById('ps-color-brand');
+
+  let editingTypeId = null;
+  let editingBrandId = null;
+  let editingProdIdx = null;
+  let editingColorIdx = null;
+  let cachedBrandsList = [];
+
+  const hydrateConfigForm = (cfg) => {
+    const enabledEl = document.getElementById('ps-cfg-enabled');
+    const reqEl = document.getElementById('ps-cfg-require-code');
+    const badgeEl = document.getElementById('ps-cfg-badge');
+    const hintEl = document.getElementById('ps-cfg-hint');
+    const labelEl = document.getElementById('ps-cfg-label');
+    const placeholderEl = document.getElementById('ps-cfg-placeholder');
+    const helperEl = document.getElementById('ps-cfg-helper');
+    if (enabledEl) enabledEl.checked = cfg.enabled !== false;
+    if (reqEl) reqEl.checked = Boolean(cfg.requireCode);
+    if (badgeEl) badgeEl.value = cfg.badgeTitle || '';
+    if (hintEl) hintEl.value = cfg.hintText || '';
+    if (labelEl) labelEl.value = cfg.codeLabel || '';
+    if (placeholderEl) placeholderEl.value = cfg.codePlaceholder || '';
+    if (helperEl) helperEl.value = cfg.helperText || '';
+  };
+
+  hydrateConfigForm(getPaintStudioConfig());
+  fetchRemotePaintStudioConfig().then(hydrateConfigForm).catch(() => {});
+
+  document.getElementById('btn-ps-save-config')?.addEventListener('click', async () => {
+    const saved = await savePaintStudioConfig({
+      enabled: document.getElementById('ps-cfg-enabled')?.checked !== false,
+      requireCode: Boolean(document.getElementById('ps-cfg-require-code')?.checked),
+      badgeTitle: document.getElementById('ps-cfg-badge')?.value,
+      hintText: document.getElementById('ps-cfg-hint')?.value,
+      codeLabel: document.getElementById('ps-cfg-label')?.value,
+      codePlaceholder: document.getElementById('ps-cfg-placeholder')?.value,
+      helperText: document.getElementById('ps-cfg-helper')?.value
+    });
+    hydrateConfigForm(saved);
+    showToast('Paint Studio settings saved & synced live!', 'success');
+  });
+
+  function renderTypesList(typesList) {
+    const tbody = document.getElementById('ps-types-list-tbody');
+    if (!tbody) return;
+    if (!typesList.length) {
+      tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;color:#6B7280;padding:0.65rem;">No paint types yet.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = typesList.map((t, idx) => `
+      <tr>
+        <td><strong>${escapeHTML(t.name)}</strong></td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn-outline-sm" data-edit-ps-type="${idx}" style="padding:2px 8px;font-size:0.74rem;margin-right:4px;">Edit</button>
+          <button type="button" class="btn-outline-sm" data-del-ps-type="${idx}" style="color:#DC2626;border-color:#FECACA;padding:2px 8px;font-size:0.74rem;">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+    tbody.querySelectorAll('[data-edit-ps-type]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = typesList[parseInt(btn.dataset.editPsType, 10)];
+        if (!t) return;
+        editingTypeId = t.id;
+        const nameEl = document.getElementById('ps-new-type-name');
+        const saveBtn = document.getElementById('btn-ps-add-type');
+        const cancelBtn = document.getElementById('btn-ps-cancel-type');
+        if (nameEl) { nameEl.value = t.name; nameEl.focus(); }
+        if (saveBtn) saveBtn.textContent = 'Update Type';
+        if (cancelBtn) cancelBtn.style.display = 'inline-block';
+      });
+    });
+    tbody.querySelectorAll('[data-del-ps-type]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const idx = parseInt(btn.dataset.delPsType, 10);
+        const removed = typesList.splice(idx, 1)[0];
+        setStorage('devshree_paint_types_cache', typesList);
+        if (isSupabaseConfigured && removed?.id) {
+          try { const client = await getSupabaseClient(); await client?.from('paint_types').delete().eq('id', removed.id); } catch (_) {}
+        }
+        showToast(`Deleted paint type "${removed?.name || ''}".`, 'info');
+        await refreshLookups();
+      });
+    });
+  }
+
+  function renderBrandsList(brandsList) {
+    cachedBrandsList = brandsList;
+    const tbody = document.getElementById('ps-brands-list-tbody');
+    if (!tbody) return;
+    if (!brandsList.length) {
+      tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;color:#6B7280;padding:0.65rem;">No paint brands yet.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = brandsList.map((b, idx) => `
+      <tr>
+        <td><strong>${escapeHTML(b.name)}</strong></td>
+        <td style="white-space:nowrap;">
+          <button type="button" class="btn-outline-sm" data-edit-ps-brand="${idx}" style="padding:2px 8px;font-size:0.74rem;margin-right:4px;">Edit</button>
+          <button type="button" class="btn-outline-sm" data-del-ps-brand="${idx}" style="color:#DC2626;border-color:#FECACA;padding:2px 8px;font-size:0.74rem;">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+    tbody.querySelectorAll('[data-edit-ps-brand]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const b = brandsList[parseInt(btn.dataset.editPsBrand, 10)];
+        if (!b) return;
+        editingBrandId = b.id;
+        const nameEl = document.getElementById('ps-new-brand-name');
+        const saveBtn = document.getElementById('btn-ps-add-brand');
+        const cancelBtn = document.getElementById('btn-ps-cancel-brand');
+        if (nameEl) { nameEl.value = b.name; nameEl.focus(); }
+        if (saveBtn) saveBtn.textContent = 'Update Brand';
+        if (cancelBtn) cancelBtn.style.display = 'inline-block';
+      });
+    });
+    tbody.querySelectorAll('[data-del-ps-brand]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const idx = parseInt(btn.dataset.delPsBrand, 10);
+        const removed = brandsList.splice(idx, 1)[0];
+        setStorage('devshree_paint_brands_cache', brandsList);
+        if (isSupabaseConfigured && removed?.id) {
+          try { const client = await getSupabaseClient(); await client?.from('paint_brands').delete().eq('id', removed.id); } catch (_) {}
+        }
+        showToast(`Deleted paint brand "${removed?.name || ''}".`, 'info');
+        await refreshLookups();
+      });
+    });
+  }
+
+  const resetTypeForm = () => {
+    editingTypeId = null;
+    const nameEl = document.getElementById('ps-new-type-name');
+    const saveBtn = document.getElementById('btn-ps-add-type');
+    const cancelBtn = document.getElementById('btn-ps-cancel-type');
+    if (nameEl) nameEl.value = '';
+    if (saveBtn) saveBtn.textContent = '+ Add Type';
+    if (cancelBtn) cancelBtn.style.display = 'none';
+  };
+
+  const resetBrandForm = () => {
+    editingBrandId = null;
+    const nameEl = document.getElementById('ps-new-brand-name');
+    const saveBtn = document.getElementById('btn-ps-add-brand');
+    const cancelBtn = document.getElementById('btn-ps-cancel-brand');
+    if (nameEl) nameEl.value = '';
+    if (saveBtn) saveBtn.textContent = '+ Add Brand';
+    if (cancelBtn) cancelBtn.style.display = 'none';
+  };
+
+  const resetProductForm = () => {
+    editingProdIdx = null;
+    document.getElementById('ps-prod-name').value = '';
+    document.getElementById('ps-prod-coverage').value = '';
+    document.getElementById('ps-size-1l').value = '';
+    document.getElementById('ps-size-4l').value = '';
+    document.getElementById('ps-size-10l').value = '';
+    document.getElementById('ps-size-20l').value = '';
+    const saveBtn = document.getElementById('btn-ps-save-product');
+    const cancelBtn = document.getElementById('btn-ps-cancel-product');
+    if (saveBtn) saveBtn.textContent = 'Save Paint Product & Sizes';
+    if (cancelBtn) cancelBtn.style.display = 'none';
+  };
+
+  const resetColorForm = () => {
+    editingColorIdx = null;
+    document.getElementById('ps-color-code').value = '';
+    document.getElementById('ps-color-tinting').value = '0';
+    const saveBtn = document.getElementById('btn-ps-save-color');
+    const cancelBtn = document.getElementById('btn-ps-cancel-color');
+    if (saveBtn) saveBtn.textContent = '+ Save Paint Code';
+    if (cancelBtn) cancelBtn.style.display = 'none';
+  };
+
+  document.getElementById('btn-ps-cancel-type')?.addEventListener('click', resetTypeForm);
+  document.getElementById('btn-ps-cancel-brand')?.addEventListener('click', resetBrandForm);
+  document.getElementById('btn-ps-cancel-product')?.addEventListener('click', resetProductForm);
+  document.getElementById('btn-ps-cancel-color')?.addEventListener('click', resetColorForm);
 
   async function refreshLookups() {
     const defaultTypes = [
@@ -852,19 +1375,56 @@ async function initPaintStudioAdmin() {
     if (brandSelect) brandSelect.innerHTML = initBrandOpts;
     if (colorBrandSelect) colorBrandSelect.innerHTML = initBrandOpts;
 
-    renderPaintProductsAdminList();
-    renderPaintColorsAdminList();
+    renderTypesList(initTypes);
+    renderBrandsList(initBrands);
+    renderPaintProductsAdminList(handleEditProduct);
+    renderPaintColorsAdminList(handleEditColor, initBrands);
 
     const types = await fetchPaintTypes();
     const brands = await fetchPaintBrands();
     if (typeSelect && Array.isArray(types) && types.length > 0) {
       typeSelect.innerHTML = types.map(t => `<option value="${escapeHTML(t.id)}">${escapeHTML(t.name)}</option>`).join('');
+      renderTypesList(types);
     }
     if (Array.isArray(brands) && brands.length > 0) {
       const brandOpts = brands.map(b => `<option value="${escapeHTML(b.id)}">${escapeHTML(b.name)}</option>`).join('');
       if (brandSelect) brandSelect.innerHTML = brandOpts;
       if (colorBrandSelect) colorBrandSelect.innerHTML = brandOpts;
+      renderBrandsList(brands);
+      renderPaintColorsAdminList(handleEditColor, brands);
     }
+  }
+
+  function handleEditProduct(p, idx) {
+    editingProdIdx = idx;
+    if (typeSelect && p.paint_type_id) typeSelect.value = p.paint_type_id;
+    if (brandSelect && p.paint_brand_id) brandSelect.value = p.paint_brand_id;
+    document.getElementById('ps-prod-name').value = p.name || '';
+    document.getElementById('ps-prod-finish').value = p.finish || 'Soft Sheen';
+    document.getElementById('ps-prod-coverage').value = p.coverage_sqft || '';
+    document.getElementById('ps-prod-image').value = p.image_url || 'assets/images/cat_paints.jpg';
+    const findSize = (label) => (p.paint_sizes || []).find(s => String(s.size_label).toUpperCase() === label)?.price || '';
+    document.getElementById('ps-size-1l').value = findSize('1L');
+    document.getElementById('ps-size-4l').value = findSize('4L');
+    document.getElementById('ps-size-10l').value = findSize('10L');
+    document.getElementById('ps-size-20l').value = findSize('20L');
+    const saveBtn = document.getElementById('btn-ps-save-product');
+    const cancelBtn = document.getElementById('btn-ps-cancel-product');
+    if (saveBtn) saveBtn.textContent = 'Update Paint Product';
+    if (cancelBtn) cancelBtn.style.display = 'inline-block';
+    document.getElementById('ps-prod-name')?.focus();
+  }
+
+  function handleEditColor(c, idx) {
+    editingColorIdx = idx;
+    if (colorBrandSelect && c.paint_brand_id) colorBrandSelect.value = c.paint_brand_id;
+    document.getElementById('ps-color-code').value = c.official_code || '';
+    document.getElementById('ps-color-tinting').value = Number(c.tinting_charge || 0);
+    const saveBtn = document.getElementById('btn-ps-save-color');
+    const cancelBtn = document.getElementById('btn-ps-cancel-color');
+    if (saveBtn) saveBtn.textContent = 'Update Paint Code';
+    if (cancelBtn) cancelBtn.style.display = 'inline-block';
+    document.getElementById('ps-color-code')?.focus();
   }
 
   document.getElementById('btn-ps-add-type')?.addEventListener('click', async () => {
@@ -872,12 +1432,31 @@ async function initPaintStudioAdmin() {
     const name = nameEl?.value.trim();
     if (!name) return showToast('Enter paint type name.', 'error');
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    if (isSupabaseConfigured) {
-      const client = await getSupabaseClient();
-      await client?.from('paint_types').upsert({ name, slug, is_active: true }, { onConflict: 'slug' });
+    const list = getStorage('devshree_paint_types_cache', [
+      { id: 'pt-interior', name: 'Interior Emulsion' },
+      { id: 'pt-exterior', name: 'Exterior Emulsion' },
+      { id: 'pt-enamel', name: 'Enamel' },
+      { id: 'pt-primer', name: 'Primer' },
+      { id: 'pt-putty', name: 'Wall Putty' },
+      { id: 'pt-texture', name: 'Texture Paint' }
+    ]);
+    if (editingTypeId) {
+      const target = list.find(t => String(t.id) === String(editingTypeId));
+      if (target) { target.name = name; target.slug = slug; }
+      if (isSupabaseConfigured) {
+        try { const client = await getSupabaseClient(); await client?.from('paint_types').update({ name, slug }).eq('id', editingTypeId); } catch (_) {}
+      }
+      showToast(`Paint Type updated to "${name}"!`, 'success');
+    } else {
+      const newId = 'pt-' + slug + '-' + Date.now().toString().slice(-4);
+      list.push({ id: newId, name, slug, is_active: true });
+      if (isSupabaseConfigured) {
+        try { const client = await getSupabaseClient(); await client?.from('paint_types').upsert({ name, slug, is_active: true }, { onConflict: 'slug' }); } catch (_) {}
+      }
+      showToast(`Paint Type "${name}" added!`, 'success');
     }
-    if (nameEl) nameEl.value = '';
-    showToast(`Paint Type "${name}" saved!`, 'success');
+    setStorage('devshree_paint_types_cache', list);
+    resetTypeForm();
     await refreshLookups();
   });
 
@@ -886,12 +1465,29 @@ async function initPaintStudioAdmin() {
     const name = nameEl?.value.trim();
     if (!name) return showToast('Enter paint brand name.', 'error');
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    if (isSupabaseConfigured) {
-      const client = await getSupabaseClient();
-      await client?.from('paint_brands').upsert({ name, slug, is_active: true }, { onConflict: 'slug' });
+    const list = getStorage('devshree_paint_brands_cache', [
+      { id: 'pb-asian', name: 'Asian Paints' },
+      { id: 'pb-berger', name: 'Berger Paints' },
+      { id: 'pb-nerolac', name: 'Nerolac' },
+      { id: 'pb-dulux', name: 'Dulux' }
+    ]);
+    if (editingBrandId) {
+      const target = list.find(b => String(b.id) === String(editingBrandId));
+      if (target) { target.name = name; target.slug = slug; }
+      if (isSupabaseConfigured) {
+        try { const client = await getSupabaseClient(); await client?.from('paint_brands').update({ name, slug }).eq('id', editingBrandId); } catch (_) {}
+      }
+      showToast(`Paint Brand updated to "${name}"!`, 'success');
+    } else {
+      const newId = 'pb-' + slug + '-' + Date.now().toString().slice(-4);
+      list.push({ id: newId, name, slug, is_active: true });
+      if (isSupabaseConfigured) {
+        try { const client = await getSupabaseClient(); await client?.from('paint_brands').upsert({ name, slug, is_active: true }, { onConflict: 'slug' }); } catch (_) {}
+      }
+      showToast(`Paint Brand "${name}" added!`, 'success');
     }
-    if (nameEl) nameEl.value = '';
-    showToast(`Paint Brand "${name}" saved!`, 'success');
+    setStorage('devshree_paint_brands_cache', list);
+    resetBrandForm();
     await refreshLookups();
   });
 
@@ -919,57 +1515,88 @@ async function initPaintStudioAdmin() {
     if (sizes.length === 0) return showToast('Enter price for at least one pack size.', 'error');
 
     const localProds = getStorage(LOCAL_PAINT_PRODUCTS_KEY, []);
-    let createdId = 'pprod-' + Date.now();
-    if (isSupabaseConfigured) {
-      try {
-        const client = await getSupabaseClient();
-        if (client) {
-          const { data: prodRow } = await client.from('paint_products').insert({ paint_type_id: typeId, paint_brand_id: brandId, name, finish, coverage_sqft: coverage, image_url: imageUrl, gst_rate: 18, is_active: true }).select('id').single();
-          if (prodRow?.id) {
-            createdId = prodRow.id;
-            await client.from('paint_sizes').insert(sizes.map(s => ({ paint_product_id: createdId, size_label: s.size_label, litres: s.litres, price: s.price, stock: s.stock, is_available: true, display_order: s.display_order })));
+    if (editingProdIdx !== null && localProds[editingProdIdx]) {
+      const existing = localProds[editingProdIdx];
+      const updated = { ...existing, paint_type_id: typeId, paint_brand_id: brandId, name, finish, coverage_sqft: coverage, image_url: imageUrl, gst_rate: 18, paint_sizes: sizes };
+      localProds[editingProdIdx] = updated;
+      if (isSupabaseConfigured && existing.id) {
+        try {
+          const client = await getSupabaseClient();
+          await client?.from('paint_products').update({ paint_type_id: typeId, paint_brand_id: brandId, name, finish, coverage_sqft: coverage, image_url: imageUrl }).eq('id', existing.id);
+          await client?.from('paint_sizes').delete().eq('paint_product_id', existing.id);
+          await client?.from('paint_sizes').insert(sizes.map(s => ({ paint_product_id: existing.id, size_label: s.size_label, litres: s.litres, price: s.price, stock: s.stock, is_available: true, display_order: s.display_order })));
+        } catch (_) {}
+      }
+      showToast(`Paint Product "${name}" updated!`, 'success');
+    } else {
+      let createdId = 'pprod-' + Date.now();
+      if (isSupabaseConfigured) {
+        try {
+          const client = await getSupabaseClient();
+          if (client) {
+            const { data: prodRow } = await client.from('paint_products').insert({ paint_type_id: typeId, paint_brand_id: brandId, name, finish, coverage_sqft: coverage, image_url: imageUrl, gst_rate: 18, is_active: true }).select('id').single();
+            if (prodRow?.id) {
+              createdId = prodRow.id;
+              await client.from('paint_sizes').insert(sizes.map(s => ({ paint_product_id: createdId, size_label: s.size_label, litres: s.litres, price: s.price, stock: s.stock, is_available: true, display_order: s.display_order })));
+            }
           }
-        }
-      } catch (_) {}
+        } catch (_) {}
+      }
+      localProds.unshift({ id: createdId, paint_type_id: typeId, paint_brand_id: brandId, name, finish, coverage_sqft: coverage, image_url: imageUrl, gst_rate: 18, paint_sizes: sizes });
+      showToast(`Paint Product "${name}" saved!`, 'success');
     }
-    localProds.unshift({ id: createdId, paint_type_id: typeId, paint_brand_id: brandId, name, finish, coverage_sqft: coverage, image_url: imageUrl, gst_rate: 18, paint_sizes: sizes });
     setStorage(LOCAL_PAINT_PRODUCTS_KEY, localProds);
-    document.getElementById('ps-prod-name').value = '';
-    showToast(`Paint Product "${name}" saved!`, 'success');
-    renderPaintProductsAdminList();
+    resetProductForm();
+    renderPaintProductsAdminList(handleEditProduct);
   });
 
   document.getElementById('btn-ps-save-color')?.addEventListener('click', async () => {
     const brandId = colorBrandSelect?.value;
-    const colorName = document.getElementById('ps-color-name')?.value.trim();
     const officialCode = document.getElementById('ps-color-code')?.value.trim().toUpperCase();
-    const hexCode = document.getElementById('ps-color-hex')?.value || '#EAE3D5';
     const tintingCharge = parseFloat(document.getElementById('ps-color-tinting')?.value) || 0;
-    if (!brandId || !colorName || !officialCode) return showToast('Brand, Colour Name, and Shade Code are required.', 'error');
+    if (!brandId || !officialCode) return showToast('Brand and Paint Code are required.', 'error');
 
     const localColors = getStorage(LOCAL_PAINT_COLORS_KEY, []);
-    let createdColorId = 'pcol-' + Date.now();
-    if (isSupabaseConfigured) {
-      try {
-        const client = await getSupabaseClient();
-        if (client) {
-          const { data } = await client.from('paint_colors').upsert({ paint_brand_id: brandId, color_name: colorName, official_code: officialCode, hex_code: hexCode, tinting_charge: tintingCharge, is_active: true }, { onConflict: 'paint_brand_id,official_code' }).select('id').single();
-          if (data?.id) createdColorId = data.id;
-        }
-      } catch (_) {}
+    if (editingColorIdx !== null && localColors[editingColorIdx]) {
+      const existing = localColors[editingColorIdx];
+      localColors[editingColorIdx] = {
+        ...existing,
+        paint_brand_id: brandId,
+        color_name: officialCode,
+        official_code: officialCode,
+        hex_code: '',
+        tinting_charge: tintingCharge
+      };
+      if (isSupabaseConfigured && existing.id) {
+        try {
+          const client = await getSupabaseClient();
+          await client?.from('paint_colors').update({ paint_brand_id: brandId, color_name: officialCode, official_code: officialCode, hex_code: '#FFFFFF', tinting_charge: tintingCharge }).eq('id', existing.id);
+        } catch (_) {}
+      }
+      showToast(`Paint Code "${officialCode}" updated!`, 'success');
+    } else {
+      let createdColorId = 'pcol-' + Date.now();
+      if (isSupabaseConfigured) {
+        try {
+          const client = await getSupabaseClient();
+          if (client) {
+            const { data } = await client.from('paint_colors').upsert({ paint_brand_id: brandId, color_name: officialCode, official_code: officialCode, hex_code: '#FFFFFF', tinting_charge: tintingCharge, is_active: true }, { onConflict: 'paint_brand_id,official_code' }).select('id').single();
+            if (data?.id) createdColorId = data.id;
+          }
+        } catch (_) {}
+      }
+      localColors.unshift({ id: createdColorId, paint_brand_id: brandId, color_name: officialCode, official_code: officialCode, hex_code: '', tinting_charge: tintingCharge });
+      showToast(`Paint Code "${officialCode}" saved!`, 'success');
     }
-    localColors.unshift({ id: createdColorId, paint_brand_id: brandId, color_name: colorName, official_code: officialCode, hex_code: hexCode, tinting_charge: tintingCharge });
     setStorage(LOCAL_PAINT_COLORS_KEY, localColors);
-    document.getElementById('ps-color-name').value = '';
-    document.getElementById('ps-color-code').value = '';
-    showToast(`Shade "${colorName} (${officialCode})" saved!`, 'success');
-    renderPaintColorsAdminList();
+    resetColorForm();
+    renderPaintColorsAdminList(handleEditColor, cachedBrandsList);
   });
 
   await refreshLookups();
 }
 
-function renderPaintProductsAdminList() {
+function renderPaintProductsAdminList(onEdit) {
   const el = document.getElementById('ps-products-list-tbody');
   if (!el) return;
   const list = getStorage(LOCAL_PAINT_PRODUCTS_KEY, []);
@@ -982,9 +1609,18 @@ function renderPaintProductsAdminList() {
       <td><strong>${escapeHTML(p.name)}</strong></td>
       <td>${escapeHTML(p.finish || 'Matte')}</td>
       <td>${(p.paint_sizes || []).map(s => `${escapeHTML(s.size_label)}: ₹${s.price}`).join(' • ')}</td>
-      <td><button type="button" class="btn-outline-sm" data-del-paint-prod="${idx}" style="color:#DC2626;border-color:#FECACA;padding:2px 8px;font-size:0.75rem;">Delete</button></td>
+      <td style="white-space:nowrap;">
+        <button type="button" class="btn-outline-sm" data-edit-paint-prod="${idx}" style="padding:2px 8px;font-size:0.75rem;margin-right:4px;">Edit</button>
+        <button type="button" class="btn-outline-sm" data-del-paint-prod="${idx}" style="color:#DC2626;border-color:#FECACA;padding:2px 8px;font-size:0.75rem;">Delete</button>
+      </td>
     </tr>
   `).join('');
+  el.querySelectorAll('[data-edit-paint-prod]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.editPaintProd, 10);
+      if (onEdit && list[idx]) onEdit(list[idx], idx);
+    });
+  });
   el.querySelectorAll('[data-del-paint-prod]').forEach(btn => {
     btn.addEventListener('click', async () => {
       const idx = parseInt(btn.dataset.delPaintProd, 10);
@@ -993,27 +1629,37 @@ function renderPaintProductsAdminList() {
       if (isSupabaseConfigured && removed?.id) {
         try { const client = await getSupabaseClient(); await client?.from('paint_products').delete().eq('id', removed.id); } catch (_) {}
       }
-      renderPaintProductsAdminList();
+      renderPaintProductsAdminList(onEdit);
     });
   });
 }
 
-function renderPaintColorsAdminList() {
+function renderPaintColorsAdminList(onEdit, brandsList = []) {
   const el = document.getElementById('ps-colors-list-tbody');
   if (!el) return;
   const list = getStorage(LOCAL_PAINT_COLORS_KEY, []);
   if (list.length === 0) {
-    el.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#64748B;padding:0.75rem;">No paint shades added yet.</td></tr>`;
+    el.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#64748B;padding:0.75rem;">No paint codes added yet.</td></tr>`;
     return;
   }
-  el.innerHTML = list.slice(0, 30).map((c, idx) => `
+  const brandMap = new Map((brandsList || []).map(b => [String(b.id), b.name]));
+  el.innerHTML = list.slice(0, 50).map((c, idx) => `
     <tr>
-      <td><span style="display:inline-block;width:22px;height:22px;border-radius:6px;background:${escapeHTML(c.hex_code)};border:1px solid rgba(0,0,0,0.2);vertical-align:middle;"></span></td>
-      <td><strong>${escapeHTML(c.color_name)}</strong></td>
-      <td><code>${escapeHTML(c.official_code)}</code></td>
-      <td>₹${Number(c.tinting_charge || 0)} <button type="button" class="btn-outline-sm" data-del-paint-color="${idx}" style="color:#DC2626;border-color:#FECACA;padding:1px 7px;font-size:0.72rem;margin-left:8px;">Delete</button></td>
+      <td>${escapeHTML(brandMap.get(String(c.paint_brand_id)) || c.paint_brand_id || '—')}</td>
+      <td><strong style="font-family:monospace;">${escapeHTML(c.official_code)}</strong></td>
+      <td>₹${Number(c.tinting_charge || 0)}</td>
+      <td style="white-space:nowrap;">
+        <button type="button" class="btn-outline-sm" data-edit-paint-color="${idx}" style="padding:1px 7px;font-size:0.72rem;margin-right:4px;">Edit</button>
+        <button type="button" class="btn-outline-sm" data-del-paint-color="${idx}" style="color:#DC2626;border-color:#FECACA;padding:1px 7px;font-size:0.72rem;">Delete</button>
+      </td>
     </tr>
   `).join('');
+  el.querySelectorAll('[data-edit-paint-color]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.editPaintColor, 10);
+      if (onEdit && list[idx]) onEdit(list[idx], idx);
+    });
+  });
   el.querySelectorAll('[data-del-paint-color]').forEach(btn => {
     btn.addEventListener('click', async () => {
       const idx = parseInt(btn.dataset.delPaintColor, 10);
@@ -1022,7 +1668,7 @@ function renderPaintColorsAdminList() {
       if (isSupabaseConfigured && removed?.id) {
         try { const client = await getSupabaseClient(); await client?.from('paint_colors').delete().eq('id', removed.id); } catch (_) {}
       }
-      renderPaintColorsAdminList();
+      renderPaintColorsAdminList(onEdit, brandsList);
     });
   });
 }
