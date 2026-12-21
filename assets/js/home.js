@@ -1095,9 +1095,9 @@ function renderAllCategoriesMegaMenu() {
     const previewProds = catProducts.slice(0, 4);
 
     rightEl.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;border-bottom:1px solid #ECE7DF;padding-bottom:0.65rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;border-bottom:1px solid #E5E7EB;padding-bottom:0.65rem;">
         <div>
-          <div style="font-size:1rem;font-weight:800;color:#1E1B18;">${escapeHTML(cat.icon || '📦')} ${escapeHTML(cat.name)}</div>
+          <div style="font-size:1rem;font-weight:800;color:#111111;">${escapeHTML(cat.icon || '📦')} ${escapeHTML(cat.name)}</div>
           <div style="font-size:0.78rem;color:#6E685F;">${escapeHTML(cat.description || 'Verified Devshree supplies')}</div>
         </div>
         <a href="category.html?cat=${encodeURIComponent(cat.id)}" class="btn btn-primary btn-sm" style="white-space:nowrap;font-size:0.78rem;">
@@ -1108,7 +1108,7 @@ function renderAllCategoriesMegaMenu() {
         ${subcats.length > 0 ? subcats.map(sub => `
           <a href="category.html?cat=${encodeURIComponent(cat.id)}&subcat=${encodeURIComponent(sub.id)}" class="all-cats-mega-sublink">
             <span>${escapeHTML(sub.name)}</span>
-            <span style="color:#C2623B;">&rsaquo;</span>
+            <span style="color:#ED2024;">&rsaquo;</span>
           </a>
         `).join('') : `<div style="grid-column:1/-1;font-size:0.82rem;color:#6E685F;">Browse all ${escapeHTML(cat.name)} products</div>`}
       </div>

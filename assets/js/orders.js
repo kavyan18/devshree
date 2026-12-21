@@ -538,7 +538,7 @@ export async function createOrderAndInvoice(orderData) {
           <div class="product-code"><span class="code-label">WID:</span> ${escapeHTML(hsn)}</div>
         </td>
         <td class="flipkart-td-title">
-          <div class="item-title-text">${escapeHTML(name)}${item.specSummary || item.configuration?.variantLabel ? ` — <span style="color:#C2623B;font-weight:700;">${escapeHTML(item.specSummary || item.configuration?.variantLabel)}</span>` : ''}</div>
+          <div class="item-title-text">${escapeHTML(name)}${item.specSummary || item.configuration?.variantLabel ? ` — <span style="color:#ED2024;font-weight:700;">${escapeHTML(item.specSummary || item.configuration?.variantLabel)}</span>` : ''}</div>
           <div class="item-tax-spec">${gstRate.toFixed(2)}% Gujarat intra-state GST</div>
         </td>
         <td class="flipkart-td-qty">${qty}</td>

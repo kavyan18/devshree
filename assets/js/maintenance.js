@@ -612,7 +612,7 @@ export function injectMaintenanceStyles() {
       color: #FFFFFF;
     }
     .maintenance-admin-action-btn.preview-btn:hover {
-      background: #C2410C;
+      background: #ED2024;
     }
 
     .maintenance-admin-action-btn.disable-btn {
@@ -895,7 +895,7 @@ export function injectMaintenanceStyles() {
       color: #FFFFFF;
     }
     .admin-banner-btn.primary:hover {
-      background: #C2410C;
+      background: #ED2024;
     }
 
     .admin-banner-btn.secondary {

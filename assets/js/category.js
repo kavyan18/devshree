@@ -671,7 +671,7 @@ function renderCartDrawerItems() {
     const specSummary = formatCartItemSummary(item);
     return `
       <div class="cart-item" data-cart-item-id="${escapeHTML(itemKey)}" style="display:flex; gap:0.75rem; padding:0.75rem 0; border-bottom:1px solid #E5E0D8; align-items:center;">
-        <div style="width:48px; height:48px; background:#FAF7F2; border-radius:8px; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
+        <div style="width:48px; height:48px; background:#F9FAFB; border-radius:8px; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
           <img src="${escapeHTML(item.productSnapshot?.image || 'assets/images/placeholder.webp')}" alt="${escapeHTML(item.productSnapshot?.name || '')}" style="max-width:100%; max-height:100%; object-fit:contain;" />
         </div>
         <div style="flex:1; min-width:0;">
