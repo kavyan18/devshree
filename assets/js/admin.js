@@ -4160,6 +4160,10 @@ function initCategoriesView() {
   const subcatCatSelect = document.getElementById('subcat-modal-cat-select');
   const subcatNameInput = document.getElementById('subcat-modal-name');
   const subcatSlugInput = document.getElementById('subcat-modal-slug');
+  const subcatImgUrlInput = document.getElementById('subcat-modal-image-url');
+  const subcatImgFileInput = document.getElementById('subcat-modal-image-file');
+  const subcatImgPreview = document.getElementById('subcat-modal-image-preview');
+  const subcatImgClearBtn = document.getElementById('subcat-modal-image-clear');
   const subcatModalTitle = document.getElementById('subcat-modal-title');
 
   // Modal open/close helpers
@@ -4184,36 +4188,53 @@ function initCategoriesView() {
       if (catImgUrlInput) catImgUrlInput.value = '';
       if (catImgPreview) catImgPreview.src = 'assets/images/placeholder.webp';
     }
+    catModal.classList.add('active');
     catModal.style.display = 'flex';
     catNameInput?.focus();
   };
 
   const closeCatModal = () => {
-    if (catModal) catModal.style.display = 'none';
+    if (catModal) {
+      catModal.classList.remove('active');
+      catModal.style.display = 'none';
+    }
   };
 
   const openSubcatModal = (parentCatId = null, subcat = null) => {
     if (!subcatModal) return;
     updateCategorySelectElements();
+    if (subcatImgFileInput) subcatImgFileInput.value = '';
     if (subcat) {
-      if (subcatModalTitle) subcatModalTitle.textContent = 'Edit Subcategory';
+      if (subcatModalTitle) subcatModalTitle.textContent = `Edit Subcategory: ${subcat.name}`;
       if (subcatEditId) subcatEditId.value = subcat.id;
       if (subcatCatSelect) subcatCatSelect.value = subcat.categoryId || subcat.category_id || parentCatId || 'cat-hardware';
       if (subcatNameInput) subcatNameInput.value = subcat.name || '';
       if (subcatSlugInput) subcatSlugInput.value = subcat.slug || '';
+      const existingImg = subcat.imageUrl || subcat.image || '';
+      if (subcatImgUrlInput) subcatImgUrlInput.value = existingImg;
+      if (subcatImgPreview) subcatImgPreview.src = existingImg || 'assets/images/placeholder.webp';
     } else {
       if (subcatModalTitle) subcatModalTitle.textContent = 'Add Subcategory';
       if (subcatEditId) subcatEditId.value = '';
       if (subcatCatSelect && parentCatId) subcatCatSelect.value = parentCatId;
       if (subcatNameInput) subcatNameInput.value = '';
       if (subcatSlugInput) subcatSlugInput.value = '';
+      if (subcatImgUrlInput) subcatImgUrlInput.value = '';
+      if (subcatImgPreview) subcatImgPreview.src = 'assets/images/placeholder.webp';
     }
+    subcatModal.classList.add('active');
     subcatModal.style.display = 'flex';
     subcatNameInput?.focus();
   };
 
+  // Expose helper so renderCategoriesView can open Edit Subcategory modal with image picker
+  window.__devshreeOpenSubcatModal = openSubcatModal;
+
   const closeSubcatModal = () => {
-    if (subcatModal) subcatModal.style.display = 'none';
+    if (subcatModal) {
+      subcatModal.classList.remove('active');
+      subcatModal.style.display = 'none';
+    }
   };
 
   addCatBtn?.addEventListener('click', () => openCatModal());
@@ -4223,6 +4244,12 @@ function initCategoriesView() {
   addSubcatBtn?.addEventListener('click', () => openSubcatModal());
   subcatModalClose?.addEventListener('click', closeSubcatModal);
   subcatModalCancel?.addEventListener('click', closeSubcatModal);
+  subcatModal?.addEventListener('click', (e) => {
+    if (e.target === subcatModal) closeSubcatModal();
+  });
+  catModal?.addEventListener('click', (e) => {
+    if (e.target === catModal) closeCatModal();
+  });
 
   // 0ms Instant Image Preview for Category Cover
   catImgFileInput?.addEventListener('change', (e) => {
@@ -4235,6 +4262,39 @@ function initCategoriesView() {
       };
       reader.readAsDataURL(file);
     }
+  });
+
+  // 0ms Instant Image Preview + Compression for Subcategory Image
+  subcatImgFileInput?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const rawDataUrl = ev.target.result;
+      if (subcatImgPreview) subcatImgPreview.src = rawDataUrl;
+      if (subcatImgUrlInput) subcatImgUrlInput.value = rawDataUrl;
+      // Compress in background so localStorage stays fast and light
+      compressImageFileToDataUrl(file, 600, 0.82)
+        .then((compressed) => {
+          if (compressed && subcatImgUrlInput && subcatImgUrlInput.value === rawDataUrl) {
+            subcatImgUrlInput.value = compressed;
+            if (subcatImgPreview) subcatImgPreview.src = compressed;
+          }
+        })
+        .catch(() => {});
+    };
+    reader.readAsDataURL(file);
+  });
+
+  subcatImgUrlInput?.addEventListener('input', () => {
+    const val = subcatImgUrlInput.value.trim();
+    if (subcatImgPreview) subcatImgPreview.src = val || 'assets/images/placeholder.webp';
+  });
+
+  subcatImgClearBtn?.addEventListener('click', () => {
+    if (subcatImgFileInput) subcatImgFileInput.value = '';
+    if (subcatImgUrlInput) subcatImgUrlInput.value = '';
+    if (subcatImgPreview) subcatImgPreview.src = 'assets/images/placeholder.webp';
   });
 
   // Slug auto-fill
@@ -4291,17 +4351,20 @@ function initCategoriesView() {
     const name = subcatNameInput?.value.trim();
     const slug = subcatSlugInput?.value.trim() || name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const id = editId || `subcat-${categoryId.replace('cat-', '')}-${slug}`;
+    const imageUrl = subcatImgUrlInput?.value.trim() || '';
 
     try {
       await saveSubcategory({
         id,
         categoryId,
         name,
-        slug
+        slug,
+        image: imageUrl,
+        imageUrl
       });
 
       closeSubcatModal();
-      showToast(`Subcategory "${name}" added to ${formatCategoryName(categoryId)}!`, 'success');
+      showToast(editId ? `Subcategory "${name}" updated!` : `Subcategory "${name}" added to ${formatCategoryName(categoryId)}!`, 'success');
       renderCategoriesView();
       updateCategorySelectElements(categoryId, id);
     } catch (err) {
@@ -4342,12 +4405,17 @@ function renderCategoriesView() {
     const subcats = allSubcats.filter(s => s.categoryId === cat.id || s.category_id === cat.id || ((cat.id === 'cat-electric' || cat.id === 'cat-electrical') && (s.categoryId === 'cat-electrical' || s.category_id === 'cat-electrical')));
     const isCore = ['cat-hardware', 'cat-electric', 'cat-electrical', 'cat-plumbing', 'cat-paints', 'cat-lamination'].includes(cat.id);
 
-    const subcatChipsHtml = subcats.map(sub => `
-      <span class="admin-subcat-chip">
-        <span>${escapeHTML(sub.name)}</span>
-        <button type="button" class="admin-subcat-chip-remove" data-subcat-delete-id="${sub.id}" title="Delete subcategory">&times;</button>
+    const subcatChipsHtml = subcats.map(sub => {
+      const subThumb = sub.imageUrl || sub.image || cat.imageUrl || cat.image || 'assets/images/placeholder.webp';
+      return `
+      <span class="admin-subcat-chip" data-subcat-chip="${escapeHTML(sub.id)}">
+        <img src="${escapeHTML(subThumb)}" alt="${escapeHTML(sub.name)}" class="admin-subcat-chip-thumb" data-subcat-edit-id="${escapeHTML(sub.id)}" title="Click to change subcategory image" />
+        <span class="admin-subcat-chip-name" data-subcat-edit-id="${escapeHTML(sub.id)}" title="Click to edit subcategory &amp; image">${escapeHTML(sub.name)}</span>
+        <button type="button" class="admin-subcat-chip-edit" data-subcat-edit-id="${escapeHTML(sub.id)}" title="Edit subcategory &amp; image" aria-label="Edit ${escapeHTML(sub.name)}">✎</button>
+        <button type="button" class="admin-subcat-chip-remove" data-subcat-delete-id="${escapeHTML(sub.id)}" title="Delete subcategory">&times;</button>
       </span>
-    `).join('');
+    `;
+    }).join('');
 
     return `
       <div class="admin-category-card" data-cat-id="${cat.id}">
@@ -4424,7 +4492,10 @@ function renderCategoriesView() {
         if (catImgUrlInput) catImgUrlInput.value = target.image || target.imageUrl || '';
         if (catImgPreview) catImgPreview.src = target.image || target.imageUrl || 'assets/images/placeholder.webp';
 
-        if (catModal) catModal.style.display = 'flex';
+        if (catModal) {
+          catModal.classList.add('active');
+          catModal.style.display = 'flex';
+        }
         catNameInput?.focus();
       }
     });
@@ -4472,6 +4543,17 @@ function renderCategoriesView() {
       await reorderCategory(btn.dataset.catMoveDown, 'down');
       renderCategoriesView();
       updateCategorySelectElements();
+    });
+  });
+
+  container.querySelectorAll('[data-subcat-edit-id]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const subId = el.dataset.subcatEditId;
+      const target = getActiveSubcategories().find(s => s.id === subId);
+      if (target && typeof window.__devshreeOpenSubcatModal === 'function') {
+        window.__devshreeOpenSubcatModal(target.categoryId || target.category_id, target);
+      }
     });
   });
 

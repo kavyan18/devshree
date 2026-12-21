@@ -136,6 +136,41 @@ describe('--- 2. COMPOSITE CART CONFIGURATION KEYS ---', () => {
     assert.match(cart.formatCartItemSummary(items[0]), /Morning Glory \(L104\).*4L/);
     assert.match(cart.formatCartItemSummary(items[1]), /Ivory Coast \(7821\).*1L/);
   });
+
+  it('bills selected size price accurately and falls back to Original Size & price when no size is chosen', () => {
+    mockStorage.clear();
+    const sizedProd = {
+      id: 'prod-hinge-1',
+      name: 'SS Concealed Hinge',
+      price: 250, // Original base price
+      sizeUnit: 'inch',
+      gstRate: 18,
+      brand: 'Devshree',
+      variants: [
+        { id: 'v-6', label: '6 inch', price: 400, stock: 20, isAvailable: true },
+        { id: 'v-8', label: '8 inch', price: 650, stock: 15, isAvailable: true }
+      ]
+    };
+
+    // 1. Customer does NOT choose any size -> uses Original Size (inch) & ₹250
+    cart.addToCart('prod-hinge-1', 1, sizedProd);
+    // 2. Customer chooses 8 inch -> uses 8 inch & ₹650 (even if nested config shape passed)
+    cart.addToCart('prod-hinge-1', 2, sizedProd, {
+      unitPrice: 650,
+      configuration: { variantId: 'v-8', variantLabel: '8 inch', size: '8 inch' }
+    });
+
+    const items = cart.getCart();
+    assert.strictEqual(items.length, 2, 'Original size and selected size must be separate lines');
+    assert.strictEqual(items[0].productSnapshot.price, 250);
+    assert.strictEqual(items[0].configuration.isDefaultSize, true);
+    assert.match(cart.formatCartItemSummary(items[0]), /Original \(inch\)/);
+    assert.strictEqual(items[1].productSnapshot.price, 650);
+    assert.strictEqual(items[1].configuration.variantLabel, '8 inch');
+
+    const totals = cart.getCartTotals();
+    assert.strictEqual(totals.subtotal, 250 + (650 * 2)); // 1550
+  });
 });
 
 describe('--- 3. SCHEMA, PDP & ADMIN INTEGRATION CONTRACTS ---', () => {

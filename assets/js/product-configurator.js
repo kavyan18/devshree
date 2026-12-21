@@ -71,8 +71,16 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
   let studioConfig = getPaintStudioConfig();
   const isPaintCategory = isPaintCategoryRaw && studioConfig.enabled !== false;
 
+  const originalSizeLabel = product.defaultSize
+    || product.originalSize
+    || (product.sizeUnit ? `Original (${product.sizeUnit})` : 'Original Size');
+  const hasBaseOriginalPrice = Number(product.price || 0) > 0;
+
   const state = {
-    selectedVariant: Array.isArray(product.variants) && product.variants.length > 0 ? product.variants[0] : null,
+    // Default to Original Size (null) when product has its own original price so unchosen size bills original size & price
+    selectedVariant: (Array.isArray(product.variants) && product.variants.length > 0 && !hasBaseOriginalPrice)
+      ? product.variants[0]
+      : null,
     lengthIn: product.minLengthIn || 48,
     widthIn: product.minWidthIn || 24,
     multiplier: 1,
@@ -209,10 +217,12 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
     const baseUnit = v ? Number(v.price) : Number(product.price || 0);
     const gstRate = Number(product.gstRate ?? 18);
 
-    if (needsVariantMatchFailed()) {
+    // If user hasn't picked a variant size (or combination doesn't match), fall back to Original Size & price
+    // instead of blocking purchase — as long as product has a valid base price.
+    if (hasVariants && !v && Number(product.price || 0) <= 0) {
       return {
         isValid: false,
-        validationError: 'This combination is not available.',
+        validationError: 'Please choose an available size.',
         isSoldOut: true,
         calc: calculateConfiguredPrice({ pricingMethod: method, unitPrice: 0, quantity: state.quantity, gstRate }),
         unitPrice: 0,
@@ -221,10 +231,6 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
         sku: product.sku,
         configuration: null
       };
-    }
-
-    function needsVariantMatchFailed() {
-      return hasVariants && !v;
     }
 
     if (method === 'custom_dimensions') {
@@ -281,9 +287,16 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
         variantId: v.id,
         variantLabel: v.label,
         size: v.label,
+        unitPrice: calc.effectiveUnitPrice,
         attributes: v.attributes || {},
         dimensions: v.dimensions || null
-      } : null
+      } : (hasVariants || product.sizeUnit || product.defaultSize ? {
+        variantId: null,
+        variantLabel: originalSizeLabel,
+        size: originalSizeLabel,
+        isDefaultSize: true,
+        unitPrice: Number(product.price || 0)
+      } : null)
     };
   }
 
@@ -975,8 +988,14 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
     if (hasVariants && attrKeys.length === 0) {
       html += `
         <div class="config-block">
-          <label class="pdp-config-label">Select Size</label>
+          <label class="pdp-config-label">Select Size <span style="font-weight:400;color:#6B7280;font-size:0.75rem;">(Optional — defaults to ${escapeHTML(originalSizeLabel)})</span></label>
           <div class="pdp-option-cards" id="pdp-variant-cards">
+            ${hasBaseOriginalPrice ? `
+              <button type="button" class="pdp-option-card ${!state.selectedVariant ? 'active' : ''}" data-variant-id="__original__">
+                <span class="opt-title">${escapeHTML(originalSizeLabel)}</span>
+                <span class="opt-price">${formatINR(product.price)}</span>
+              </button>
+            ` : ''}
             ${product.variants.map(v => {
               const soldOut = v.isAvailable === false || Number(v.stock || 0) <= 0;
               return `
@@ -1056,6 +1075,11 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
       btn.addEventListener('click', () => {
         mount.querySelectorAll('[data-variant-id]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
+        if (btn.dataset.variantId === '__original__') {
+          state.selectedVariant = null;
+          syncPriceUI();
+          return;
+        }
         state.selectedVariant = product.variants.find(v => String(v.id) === btn.dataset.variantId);
         if (state.selectedVariant?.attributes) {
           Object.entries(state.selectedVariant.attributes).forEach(([ak, av]) => {

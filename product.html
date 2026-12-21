@@ -21,7 +21,7 @@
     rel="stylesheet" />
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=2.8.4" />
   <link rel="stylesheet" href="assets/css/responsive.css" />
 
   <style>
@@ -254,7 +254,7 @@
               <line x1="3" y1="6" x2="21" y2="6"></line>
               <path d="M16 10a4 4 0 0 1-8 0"></path>
             </svg>
-            <span class="header-badge" id="header-cart-badge">0</span>
+            <span class="header-badge" id="header-cart-badge" data-cart-count style="display:none;">0</span>
           </button>
           <a href="index.html#bestsellers-section" class="btn btn-primary btn-sm">Explore All &rarr;</a>
         </div>
@@ -1103,7 +1103,10 @@
 
     function updateCartBadge() {
       const badge = document.getElementById('header-cart-badge');
-      if (badge) badge.textContent = getCartCount();
+      if (!badge) return;
+      const count = getCartCount();
+      badge.textContent = count;
+      badge.style.display = count > 0 ? 'flex' : 'none';
     }
 
     function renderPdpCartDrawer() {

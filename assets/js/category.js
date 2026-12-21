@@ -8,8 +8,8 @@
  * 5. Full shopping capabilities: Quick View modal, Cart Drawer, Wishlist, WhatsApp alerts.
  */
 
-import { getAllAvailableProducts, getProductById, fetchProductFullDetails } from './products.js';
-import { getActiveCategories, getSubcategoriesForCategory, DEFAULT_CATEGORIES } from './categories-data.js';
+import { getAllAvailableProducts, getProductById, fetchProductFullDetails, fetchProducts } from './products.js';
+import { getActiveCategories, getSubcategoriesForCategory, fetchAllCategoriesLive, fetchAllSubcategoriesLive, DEFAULT_CATEGORIES } from './categories-data.js';
 import { addToCart, clearCart, formatCartItemSummary, initCartBadge, getCart, getCartCount, getCartTotals, updateQuantity, removeFromCart, initStoreShippingSync } from './cart.js';
 import { initWishlistBadge, isInWishlist, toggleWishlist } from './wishlist.js';
 import {
@@ -61,8 +61,17 @@ export async function initCategoryPage() {
   initViewAllButton();
   try { initStoreShippingSync(); } catch (_) { }
 
-  // Render Category Subsystem
+  // 1. Instant 0ms render from cache/defaults
   renderCategoryView(activeCatId, activeSubcatId);
+
+  // 2. Non-blocking live sync from Supabase so fresh tabs/devices always show latest Admin subcategories & products
+  Promise.allSettled([
+    fetchAllCategoriesLive(),
+    fetchAllSubcategoriesLive(),
+    fetchProducts()
+  ]).then(() => {
+    renderCategoryView(activeCatId, activeSubcatId, false);
+  }).catch(() => {});
 
   // Handle browser back / forward navigation
   window.addEventListener('popstate', () => {
@@ -110,42 +119,18 @@ function renderCategoryView(catId, subcatId = '', updateUrl = true) {
 }
 
 /**
- * Render Left Column: Dedicated Circular Subcategories Rail (Matching Reference Video)
+ * Render Department Subcategories Photo Grid (Left vertical circular rail removed)
  */
 function renderSubcategorySidebar(catId, selectedSubcatId) {
   const railTrack = document.getElementById('category-subcat-rail-track');
-  if (!railTrack) return;
+  if (railTrack) {
+    railTrack.innerHTML = '';
+  }
 
   const allCategories = getActiveCategories();
+  const subGrid = document.getElementById('category-subcats-photo-grid');
 
   if (catId === 'all') {
-    let railHtml = `
-      <button type="button" class="subcat-vrail-item active" data-vrail-cat="all" data-vrail-subcat="" title="All Products" role="tab" aria-selected="true">
-        <div class="subcat-vrail-thumb">
-          <img src="assets/images/cat_hardware.jpg" alt="All Departments" class="subcat-vrail-img" loading="eager" />
-        </div>
-        <span class="subcat-vrail-label">All Items</span>
-      </button>
-    `;
-    allCategories.forEach(c => {
-      const thumbImg = c.imageUrl || c.image || DEPT_META[c.id]?.image || 'assets/images/cat_hardware.jpg';
-      railHtml += `
-        <button type="button" class="subcat-vrail-item" data-vrail-cat="${escapeHTML(c.id)}" data-vrail-subcat="" title="Browse ${escapeHTML(c.name)}" role="tab" aria-selected="false">
-          <div class="subcat-vrail-thumb">
-            <img src="${escapeHTML(thumbImg)}" alt="${escapeHTML(c.name)}" class="subcat-vrail-img" loading="lazy" />
-          </div>
-          <span class="subcat-vrail-label">${escapeHTML(c.name)}</span>
-        </button>
-      `;
-    });
-    railTrack.innerHTML = railHtml;
-    railTrack.querySelectorAll('.subcat-vrail-item').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        renderCategoryView(btn.dataset.vrailCat || 'all', '', true);
-      });
-    });
-    const subGrid = document.getElementById('category-subcats-photo-grid');
     if (subGrid) { subGrid.style.display = 'none'; subGrid.innerHTML = ''; }
     return;
   }
@@ -157,83 +142,26 @@ function renderSubcategorySidebar(catId, selectedSubcatId) {
   };
 
   const subcategories = getSubcategoriesForCategory(catId);
-  const allProds = getAllAvailableProducts();
-  const catProds = allProds.filter(p => {
-    const pCat = p.categoryId || p.category_id || '';
-    return pCat === catId || ((catId === 'cat-electric' || catId === 'cat-electrical') && (pCat === 'cat-electric' || pCat === 'cat-electrical'));
-  });
+  const showSubcatsOnly = catId !== 'all' && !selectedSubcatId && subcategories.length > 0;
 
-  // 1. "All [Department]" Button (Circular thumbnail with department image)
-  let railHtml = `
-    <button 
-      type="button" 
-      class="subcat-vrail-item ${!selectedSubcatId ? 'active' : ''}" 
-      data-vrail-cat="${escapeHTML(currentCat.id)}" 
-      data-vrail-subcat="" 
-      title="View all ${escapeHTML(currentCat.name)} products"
-      role="tab"
-      aria-selected="${!selectedSubcatId ? 'true' : 'false'}"
-    >
-      <div class="subcat-vrail-thumb">
-        <img src="${escapeHTML(currentCat.image || currentCat.imageUrl || 'assets/images/cat_hardware.jpg')}" alt="All ${escapeHTML(currentCat.name)}" class="subcat-vrail-img" loading="eager" />
-      </div>
-      <span class="subcat-vrail-label">All ${escapeHTML(currentCat.name)}</span>
-    </button>
-  `;
-
-  // 2. Each Subcategory Button with 52px Circular Thumbnail (Matching Video Reference)
-  subcategories.forEach(sub => {
-    const isSubActive = String(selectedSubcatId).toLowerCase() === String(sub.id).toLowerCase() ||
-      String(selectedSubcatId).toLowerCase() === String(sub.name).toLowerCase();
-    const thumbImg = SUBCATEGORY_SIDEBAR_THUMBNAILS[sub.id] || currentCat.image || currentCat.imageUrl || 'assets/images/cat_hardware.jpg';
-
-    railHtml += `
-      <button 
-        type="button" 
-        class="subcat-vrail-item ${isSubActive ? 'active' : ''}" 
-        data-vrail-cat="${escapeHTML(currentCat.id)}" 
-        data-vrail-subcat="${escapeHTML(sub.id)}" 
-        title="Filter by ${escapeHTML(sub.name)}"
-        role="tab"
-        aria-selected="${isSubActive ? 'true' : 'false'}"
-      >
-        <div class="subcat-vrail-thumb">
-          <img src="${escapeHTML(thumbImg)}" alt="${escapeHTML(sub.name)}" class="subcat-vrail-img" loading="lazy" />
-        </div>
-        <span class="subcat-vrail-label">${escapeHTML(sub.name)}</span>
-      </button>
-    `;
-  });
-
-  railTrack.innerHTML = railHtml;
-
-  // Attach click listeners to circular rail items
-  railTrack.querySelectorAll('.subcat-vrail-item').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const targetSubcat = btn.dataset.vrailSubcat || '';
-      renderCategoryView(catId, targetSubcat, true);
-    });
-  });
-
-  // Also render big Subcategory Photo Grid (Photo + Name only, no price)
-  const subGrid = document.getElementById('category-subcats-photo-grid');
+  // Render Subcategory Photo Grid (shown ONLY when customer selects a category, before choosing a subcategory)
   if (subGrid) {
-    if (subcategories.length === 0) {
+    if (!showSubcatsOnly) {
       subGrid.style.display = 'none';
+      subGrid.classList.remove('subcats-only-grid');
       subGrid.innerHTML = '';
     } else {
       subGrid.style.display = 'grid';
+      subGrid.classList.add('subcats-only-grid');
       subGrid.innerHTML = subcategories.map(sub => {
-        const isSubActive = String(selectedSubcatId).toLowerCase() === String(sub.id).toLowerCase() ||
-          String(selectedSubcatId).toLowerCase() === String(sub.name).toLowerCase();
-        const thumbImg = sub.image || SUBCATEGORY_SIDEBAR_THUMBNAILS[sub.id] || currentCat.image || currentCat.imageUrl || 'assets/images/cat_hardware.jpg';
+        const thumbImg = sub.imageUrl || sub.image || SUBCATEGORY_SIDEBAR_THUMBNAILS[sub.id] || currentCat.image || currentCat.imageUrl || 'assets/images/cat_hardware.jpg';
         return `
-          <button type="button" class="cat-subcat-photo-card ${isSubActive ? 'active' : ''}" data-photo-subcat="${escapeHTML(sub.id)}">
+          <button type="button" class="cat-subcat-photo-card" data-photo-subcat="${escapeHTML(sub.id)}">
             <div class="cat-subcat-photo-wrap">
               <img src="${escapeHTML(thumbImg)}" alt="${escapeHTML(sub.name)}" loading="lazy" decoding="async" />
             </div>
             <span class="cat-subcat-photo-name">${escapeHTML(sub.name)}</span>
+            <span class="cat-subcat-photo-cta">Browse &rarr;</span>
           </button>
         `;
       }).join('');
@@ -318,12 +246,31 @@ function renderHeaderBanner(catId, subcatId) {
  */
 function renderProductsGrid(catId, subcatId) {
   const grid = document.getElementById('category-products-grid');
+  const toolbar = document.getElementById('category-toolbar');
   const emptyState = document.getElementById('category-empty-state');
   const pageCount = document.getElementById('category-page-count');
   if (!grid) return;
 
   const allProds = getAllAvailableProducts();
   const subcategories = getSubcategoriesForCategory(catId);
+  const showSubcatsOnly = catId !== 'all' && Boolean(catId) && !subcatId && subcategories.length > 0;
+
+  // When a category is selected (no subcategory chosen yet), show ONLY its subcategories
+  if (showSubcatsOnly) {
+    if (toolbar) toolbar.style.setProperty('display', 'none', 'important');
+    if (emptyState) emptyState.style.display = 'none';
+    grid.style.setProperty('display', 'none', 'important');
+    grid.innerHTML = '';
+    if (pageCount) {
+      pageCount.textContent = `${subcategories.length} Subcategor${subcategories.length === 1 ? 'y' : 'ies'} — Select one to view products`;
+    }
+    return;
+  }
+
+  // Otherwise restore toolbar and product grid (inside a subcategory, 'all', or category with 0 subcategories)
+  if (toolbar) toolbar.style.removeProperty('display');
+  grid.style.removeProperty('display');
+
   const activeSubObj = subcategories.find(s => s.id === subcatId || s.name.toLowerCase() === subcatId.toLowerCase());
   const subName = activeSubObj ? activeSubObj.name : subcatId;
 
@@ -511,7 +458,9 @@ async function openQuickViewModal(productId) {
   if (!product) return;
 
   const variants = Array.isArray(product.variants) ? product.variants.filter(v => v.isAvailable !== false) : [];
-  let selectedVariant = variants.find(v => Number(v.stock || 0) > 0) || variants[0] || null;
+  const originalLabel = product.defaultSize || product.originalSize || (product.sizeUnit ? `Original (${product.sizeUnit})` : 'Original Size');
+  // Default to Original Size (null) when product has its own original price so unchosen size bills original size & price
+  let selectedVariant = (Number(product.price || 0) > 0) ? null : (variants.find(v => Number(v.stock || 0) > 0) || variants[0] || null);
   const displayPrice = selectedVariant ? Number(selectedVariant.price) : Number(product.price);
 
   body.innerHTML = `
@@ -525,8 +474,13 @@ async function openQuickViewModal(productId) {
         <div id="cat-qv-price" style="font-size:1.35rem; font-weight:800; color:var(--color-accent);">${formatINR(displayPrice)}</div>
         ${variants.length > 0 ? `
           <div>
-            <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.06em;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:0.35rem;">SIZE</div>
+            <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.06em;color:var(--color-text-secondary);text-transform:uppercase;margin-bottom:0.35rem;">SIZE <span style="font-weight:500;text-transform:none;letter-spacing:0;">(Defaults to ${escapeHTML(originalLabel)})</span></div>
             <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+              ${Number(product.price || 0) > 0 ? `
+                <button type="button" class="pdp-option-card ${!selectedVariant ? 'active' : ''}" data-cat-qv-var="__original__" style="padding:0.38rem 0.75rem;">
+                  <span class="opt-title">${escapeHTML(originalLabel)}</span>
+                </button>
+              ` : ''}
               ${variants.map(v => {
     const isSoldOut = Number(v.stock || 0) <= 0;
     const isActive = selectedVariant && String(selectedVariant.id) === String(v.id);
@@ -552,26 +506,34 @@ async function openQuickViewModal(productId) {
 
   body.querySelectorAll('[data-cat-qv-var]').forEach(btn => {
     btn.addEventListener('click', () => {
-      selectedVariant = variants.find(v => String(v.id) === String(btn.dataset.catQvVar)) || selectedVariant;
+      selectedVariant = btn.dataset.catQvVar === '__original__'
+        ? null
+        : (variants.find(v => String(v.id) === String(btn.dataset.catQvVar)) || null);
       body.querySelectorAll('[data-cat-qv-var]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const priceEl = body.querySelector('#cat-qv-price');
-      if (priceEl && selectedVariant) priceEl.textContent = formatINR(Number(selectedVariant.price));
+      if (priceEl) priceEl.textContent = formatINR(selectedVariant ? Number(selectedVariant.price) : Number(product.price));
     });
   });
 
   const addAction = body.querySelector('#modal-add-cart-action');
   addAction?.addEventListener('click', () => {
+    const chosenPrice = selectedVariant ? Number(selectedVariant.price) : Number(product.price);
+    const snapshot = { ...product, price: chosenPrice };
     const cfg = selectedVariant ? {
-      unitPrice: Number(selectedVariant.price),
-      configuration: {
-        variantId: selectedVariant.id,
-        variantLabel: selectedVariant.label,
-        size: selectedVariant.label,
-        attributes: selectedVariant.attributes || { Size: selectedVariant.label }
-      }
-    } : null;
-    addToCart(product.id, 1, product, cfg);
+      unitPrice: chosenPrice,
+      variantId: selectedVariant.id,
+      variantLabel: selectedVariant.label,
+      size: selectedVariant.label,
+      attributes: selectedVariant.attributes || { Size: selectedVariant.label }
+    } : (variants.length > 0 ? {
+      unitPrice: chosenPrice,
+      variantId: null,
+      variantLabel: originalLabel,
+      size: originalLabel,
+      isDefaultSize: true
+    } : null);
+    addToCart(product.id, 1, snapshot, cfg);
     addAction.textContent = '✓ Added to Cart!';
     setTimeout(() => { modal.classList.remove('is-open'); }, 800);
   });

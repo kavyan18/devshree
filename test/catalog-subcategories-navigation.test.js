@@ -263,12 +263,12 @@ const categoryJs = fs.readFileSync(categoryJsPath, 'utf-8');
 
 assert.ok(categoryHtml.includes('class="catalog-breadcrumb-bar"'), 'category.html has breadcrumb bar');
 assert.ok(categoryHtml.includes('id="category-breadcrumb-bar"'), 'category.html has category-breadcrumb-bar');
-assert.ok(categoryHtml.includes('class="catalog-layout-wrapper"'), 'category.html has 2-column catalog-layout-wrapper');
-assert.ok(categoryHtml.includes('id="category-subcat-sidebar"'), 'category.html has category-subcat-sidebar');
-assert.ok(categoryHtml.includes('id="category-subcat-rail-track"'), 'category.html has category-subcat-rail-track');
+assert.ok(categoryHtml.includes('class="catalog-layout-wrapper catalog-layout-fullwidth"'), 'category.html uses full-width layout wrapper');
+assert.ok(!categoryHtml.includes('id="category-subcat-sidebar"'), 'left circular subcategory sidebar must be removed from category.html');
+assert.ok(!categoryHtml.includes('id="category-subcat-rail-track"'), 'left circular subcategory rail track must be removed from category.html');
 assert.ok(categoryHtml.includes('id="category-products-grid"'), 'category.html has category-products-grid');
 assert.ok(categoryHtml.includes('assets/js/category.js'), 'category.html links to category.js');
-pass('category.html declares 2-column layout with left circular sidebar, breadcrumbs and products grid');
+pass('category.html declares clean full-width layout without left circular sidebar');
 
 assert.ok(categoryJs.includes('export async function initCategoryPage'), 'category.js exports initCategoryPage');
 assert.ok(categoryJs.includes('function renderCategoryView('), 'category.js has renderCategoryView');

@@ -1075,7 +1075,7 @@ async function executeOrderPlacement(paymentMethod, paymentStatus, utrNumber = '
       id: i.productId || i.id,
       name: i.name || i.productSnapshot?.name,
       brand: i.brand || i.productSnapshot?.brand,
-      price: i.price || i.productSnapshot?.price,
+      price: Number(i.configuration?.unitPrice ?? i.price ?? i.productSnapshot?.price) || 0,
       quantity: i.quantity || 1,
       ...(i.configuration ? { configuration: i.configuration } : {}),
       ...(formatCartItemSummary(i) ? { specSummary: formatCartItemSummary(i) } : {})

@@ -102,7 +102,53 @@ export function addToCart(productId, quantity = 1, snapshot = null, config = nul
     return false;
   }
 
-  const effectiveConfig = config || product.configuration || null;
+  // Support both shapes:
+  //   a) config = { variantId, variantLabel, size, unitPrice, ... }
+  //   b) config = { unitPrice, configuration: { variantId, variantLabel, size, ... } }
+  let effectiveConfig = null;
+  let explicitUnitPrice = null;
+  if (config && typeof config === 'object') {
+    if (config.unitPrice != null && !isNaN(Number(config.unitPrice))) {
+      explicitUnitPrice = Number(config.unitPrice);
+    }
+    if (config.configuration && typeof config.configuration === 'object') {
+      effectiveConfig = {
+        ...config.configuration,
+        ...(explicitUnitPrice != null ? { unitPrice: explicitUnitPrice } : {})
+      };
+    } else {
+      effectiveConfig = { ...config };
+    }
+  } else if (product.configuration && typeof product.configuration === 'object') {
+    effectiveConfig = { ...product.configuration };
+    if (effectiveConfig.unitPrice != null && !isNaN(Number(effectiveConfig.unitPrice))) {
+      explicitUnitPrice = Number(effectiveConfig.unitPrice);
+    }
+  }
+
+  // If customer did NOT choose any size on a product that has multiple sizes (or a base size unit),
+  // automatically fall back to the product's ORIGINAL size and ORIGINAL price.
+  const hasMultipleSizes = Array.isArray(product.variants) && product.variants.length > 0;
+  if (!effectiveConfig && (hasMultipleSizes || product.sizeUnit || product.defaultSize)) {
+    const originalLabel = product.defaultSize
+      || product.originalSize
+      || (product.sizeUnit ? `Original (${product.sizeUnit})` : 'Original Size');
+    effectiveConfig = {
+      variantId: null,
+      variantLabel: originalLabel,
+      size: originalLabel,
+      isDefaultSize: true,
+      unitPrice: Number(product.price) || 0
+    };
+    explicitUnitPrice = Number(product.price) || 0;
+  }
+
+  const resolvedUnitPrice = explicitUnitPrice != null
+    ? explicitUnitPrice
+    : (effectiveConfig?.unitPrice != null && !isNaN(Number(effectiveConfig.unitPrice))
+        ? Number(effectiveConfig.unitPrice)
+        : (Number(product.price) || 0));
+
   const configKey = effectiveConfig
     ? buildConfigKey(productId, effectiveConfig)
     : String(productId);
@@ -118,7 +164,7 @@ export function addToCart(productId, quantity = 1, snapshot = null, config = nul
   const cleanSnapshot = {
     id: product.id || String(productId),
     name: product.name || 'Product',
-    price: Number(product.price) || 0,
+    price: resolvedUnitPrice,
     compareAtPrice: product.compareAtPrice ? Number(product.compareAtPrice) : null,
     image: product.image || '',
     brand: product.brand || 'Devshree',
@@ -485,7 +531,7 @@ export function getCartTotals() {
 
   cart.forEach(item => {
     const qty = Number(item.quantity) || 1;
-    const price = Number(item.productSnapshot?.price) || 0;
+    const price = Number(item.configuration?.unitPrice ?? item.productSnapshot?.price) || 0;
     const mrpRaw = Number(item.productSnapshot?.compareAtPrice) || 0;
     const effectiveMrp = mrpRaw > price ? mrpRaw : price;
     const gstRate = typeof item.productSnapshot?.gstRate === 'number' ? item.productSnapshot.gstRate : 18;

@@ -601,7 +601,8 @@ h6 {
   color: var(--color-accent);
 }
 
-.header-icon-btn .badge-count {
+.header-icon-btn .badge-count,
+.header-icon-btn .header-badge {
   position: absolute;
   top: 4px;
   right: 4px;
@@ -617,6 +618,56 @@ h6 {
   justify-content: center;
   padding: 0 4px;
   line-height: 1;
+}
+
+.header-action-btn {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 56px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: transparent;
+  border: none;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.header-action-btn:hover {
+  background-color: #F3F4F6;
+  color: #ED2024;
+}
+
+.header-action-btn .action-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.header-action-btn .cart-badge {
+  position: absolute;
+  top: 1px;
+  right: 6px;
+  background-color: #ED2024;
+  color: #FFFFFF;
+  font-size: 0.65rem;
+  font-weight: 800;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(237, 32, 36, 0.28);
 }
 
 .mobile-menu-btn {
@@ -10857,15 +10908,18 @@ h6 {
   width: 100%;
 }
 
-/* Homepage Clean Full-Width Catalog: Remove Left Side Category Rail (User explicitly requested) */
-.bestsellers-section .catalog-layout-wrapper {
+/* Homepage & Category Page Clean Full-Width Catalog: Remove Left Side Category Rail */
+.bestsellers-section .catalog-layout-wrapper,
+.catalog-layout-wrapper.catalog-layout-fullwidth,
+#category-layout-wrapper {
   display: block !important;
   width: 100% !important;
   grid-template-columns: 1fr !important;
 }
 
 #catalog-subcat-sidebar,
-.bestsellers-section #catalog-subcat-sidebar {
+.bestsellers-section #catalog-subcat-sidebar,
+#category-subcat-sidebar {
   display: none !important;
 }
 
@@ -12138,6 +12192,13 @@ h6 {
   margin-bottom: 1.5rem;
 }
 
+.cat-subcats-photo-grid.subcats-only-grid {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-top: 0.75rem;
+  margin-bottom: 3rem;
+}
+
 .cat-subcat-photo-card {
   display: flex;
   flex-direction: column;
@@ -12146,19 +12207,25 @@ h6 {
   background: #FFFFFF;
   border: 1.5px solid #E5E7EB;
   border-radius: 12px;
-  padding: 0.65rem;
+  padding: 0.75rem;
   cursor: pointer;
   text-decoration: none;
   color: #111111;
   transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
+.cat-subcats-photo-grid.subcats-only-grid .cat-subcat-photo-card {
+  padding: 1.15rem;
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(17, 17, 17, 0.04);
+}
+
 .cat-subcat-photo-card:hover,
 .cat-subcat-photo-card.active {
   border-color: #ED2024;
-  background: #FDF8F5;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(237, 32, 36, 0.12);
+  background: #FEF2F2;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(237, 32, 36, 0.14);
 }
 
 .cat-subcat-photo-wrap {
@@ -12167,20 +12234,71 @@ h6 {
   border-radius: 8px;
   overflow: hidden;
   background: #F9FAFB;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.cat-subcats-photo-grid.subcats-only-grid .cat-subcat-photo-wrap {
+  height: 210px;
+  border-radius: 12px;
+  margin-bottom: 0.9rem;
 }
 
 .cat-subcat-photo-wrap img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.25s ease;
+}
+
+.cat-subcat-photo-card:hover .cat-subcat-photo-wrap img {
+  transform: scale(1.04);
 }
 
 .cat-subcat-photo-name {
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.3;
   color: #111111;
+}
+
+.cat-subcats-photo-grid.subcats-only-grid .cat-subcat-photo-name {
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.32;
+}
+
+.cat-subcat-photo-cta {
+  margin-top: 0.55rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #ED2024;
+}
+
+@media (max-width: 600px) {
+  .cat-subcats-photo-grid.subcats-only-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .cat-subcats-photo-grid.subcats-only-grid .cat-subcat-photo-card {
+    padding: 0.75rem;
+    border-radius: 12px;
+  }
+
+  .cat-subcats-photo-grid.subcats-only-grid .cat-subcat-photo-wrap {
+    height: 145px;
+    border-radius: 10px;
+    margin-bottom: 0.65rem;
+  }
+
+  .cat-subcats-photo-grid.subcats-only-grid .cat-subcat-photo-name {
+    font-size: 0.95rem;
+  }
+
+  .cat-subcat-photo-cta {
+    font-size: 0.78rem;
+    margin-top: 0.35rem;
+  }
 }
 
 .product-card-photo-only {
@@ -12275,19 +12393,15 @@ h6 {
 }
 
 .bento-tone-1 .bento-cat-media {
-  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.92), transparent 72%), linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+  background: linear-gradient(145deg, #FFF5F5 0%, #F3F4F6 100%);
 }
-.bento-tone-2 .bento-cat-media {
-  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.92), transparent 72%), linear-gradient(135deg, #FCE7F3 0%, #FBCFE8 100%);
-}
-.bento-tone-3 .bento-cat-media {
-  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.92), transparent 72%), linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%);
-}
+.bento-tone-2 .bento-cat-media,
 .bento-tone-4 .bento-cat-media {
-  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.92), transparent 72%), linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%);
+  background: linear-gradient(145deg, #F9FAFB 0%, #F3F4F6 100%);
 }
+.bento-tone-3 .bento-cat-media,
 .bento-tone-5 .bento-cat-media {
-  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.92), transparent 72%), linear-gradient(135deg, #F3E8FF 0%, #E9D5FF 100%);
+  background: linear-gradient(145deg, #F8FAFC 0%, #EEF2F6 100%);
 }
 
 .bento-cat-img {
@@ -12296,8 +12410,8 @@ h6 {
   max-height: 135px;
   object-fit: cover;
   border-radius: 12px;
-  box-shadow: 0 8px 18px rgba(30, 27, 24, 0.14);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 8px 20px rgba(17, 17, 17, 0.1);
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .bento-cat-card--featured .bento-cat-img {
@@ -12305,20 +12419,20 @@ h6 {
 }
 
 .bento-cat-card:hover .bento-cat-img {
-  transform: scale(1.06) rotate(-1.5deg);
+  transform: scale(1.04);
 }
 
 .bento-cat-popular-pill {
   position: absolute;
   top: 12px;
   left: 12px;
-  background: rgba(255, 255, 255, 0.95);
-  color: #111111;
+  background: #111111;
+  color: #FFFFFF;
   font-size: 0.72rem;
   font-weight: 800;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 12px rgba(17, 17, 17, 0.18);
   z-index: 2;
 }
 
@@ -12338,12 +12452,12 @@ h6 {
 
 .bento-cat-footer {
   background: #FFFFFF;
-  padding: 0.8rem 1rem;
+  padding: 0.85rem 1rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  border-top: 1px solid rgba(17, 17, 17, 0.06);
+  border-top: 1px solid #E5E7EB;
   min-height: 58px;
 }
 

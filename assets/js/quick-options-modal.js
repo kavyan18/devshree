@@ -184,7 +184,41 @@ export async function openQuickOptionsModal(productOrId) {
       return;
     }
 
-    listEl.innerHTML = matched.map(v => {
+    const originalLabel = product.defaultSize
+      || product.originalSize
+      || (product.sizeUnit ? `Original (${product.sizeUnit})` : 'Original Size');
+    const showOriginalRow = Number(product.price || 0) > 0 && activeFilters && Object.values(activeFilters).every(v => !v || v === 'All');
+    const originalPrice = Number(product.price) || 0;
+    const originalMrp = product.compareAtPrice && Number(product.compareAtPrice) > originalPrice ? Number(product.compareAtPrice) : null;
+    const originalDisc = originalMrp ? calculateDiscount(originalPrice, originalMrp) : 0;
+
+    const originalRowHtml = showOriginalRow ? `
+        <div class="qo-variant-row qo-original-row">
+          <div class="qo-row-left">
+            <img src="${escapeHTML(product.image || 'assets/images/logo.png')}" alt="" class="qo-row-thumb" loading="lazy" />
+            <div class="qo-row-meta">
+              <div class="qo-row-title">${escapeHTML(originalLabel)} <span style="font-size:0.7rem;font-weight:700;color:#ED2024;background:#FEF2F2;padding:1px 6px;border-radius:999px;margin-left:4px;">Default</span></div>
+              <div class="qo-row-badges">
+                ${originalDisc > 0 ? `<span class="qo-disc-badge">${originalDisc}% OFF</span>` : ''}
+                <span class="qo-stock-tag in">Original Size</span>
+              </div>
+              <div class="qo-row-prices">
+                <strong class="qo-price">${formatINR(originalPrice)}</strong>
+                ${originalMrp ? `<span class="qo-mrp">${formatINR(originalMrp)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="qo-add-btn"
+            data-qo-add-id="__original__"
+          >
+            ADD
+          </button>
+        </div>
+    ` : '';
+
+    listEl.innerHTML = originalRowHtml + matched.map(v => {
       const price = Number(v.price) || 0;
       const comparePrice = v.compareAtPrice && Number(v.compareAtPrice) > price ? Number(v.compareAtPrice) : null;
       const disc = comparePrice ? calculateDiscount(price, comparePrice) : 0;
@@ -226,6 +260,28 @@ export async function openQuickOptionsModal(productOrId) {
     listEl.querySelectorAll('[data-qo-add-id]').forEach(btn => {
       btn.addEventListener('click', () => {
         const vid = btn.dataset.qoAddId;
+        if (vid === '__original__') {
+          const snapshot = {
+            ...product,
+            price: originalPrice,
+            compareAtPrice: originalMrp
+          };
+          const config = {
+            variantId: null,
+            variantLabel: originalLabel,
+            size: originalLabel,
+            isDefaultSize: true,
+            unitPrice: originalPrice
+          };
+          addToCart(product.id, 1, snapshot, config);
+          btn.textContent = 'ADDED ✓';
+          btn.classList.add('added');
+          setTimeout(() => {
+            btn.textContent = 'ADD';
+            btn.classList.remove('added');
+          }, 1200);
+          return;
+        }
         const variant = variants.find(x => String(x.id) === String(vid));
         if (!variant || Number(variant.stock || 0) <= 0 || variant.isAvailable === false) return;
 
@@ -240,6 +296,7 @@ export async function openQuickOptionsModal(productOrId) {
           variantId: variant.id,
           variantLabel: variant.label,
           size: variant.label,
+          unitPrice: Number(variant.price),
           attributes: variant.attributes || {},
           sku: variant.sku || ''
         };

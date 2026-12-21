@@ -464,19 +464,27 @@ export async function saveSubcategory(subcategory) {
   const slug = subcategory.slug || cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const id = subcategory.id || `subcat-${(subcategory.categoryId || '').replace('cat-', '')}-${slug || Date.now()}`;
 
+  const current = getActiveSubcategories();
+  const idx = current.findIndex(s => s.id === id);
+  const existing = idx >= 0 ? current[idx] : null;
+  const rawImg = subcategory.imageUrl !== undefined
+    ? subcategory.imageUrl
+    : (subcategory.image !== undefined ? subcategory.image : (existing?.imageUrl || existing?.image || ''));
+  const cleanImg = typeof rawImg === 'string' ? rawImg.trim() : '';
+
   const item = {
     id,
     categoryId: subcategory.categoryId,
     category_id: subcategory.categoryId,
     name: cleanName,
     slug,
-    displayOrder: subcategory.displayOrder != null ? Number(subcategory.displayOrder) : 99,
+    image: cleanImg,
+    imageUrl: cleanImg,
+    displayOrder: subcategory.displayOrder != null ? Number(subcategory.displayOrder) : (existing?.displayOrder != null ? existing.displayOrder : 99),
     updatedAt: new Date().toISOString()
   };
 
   // 1. Update in-memory & localStorage
-  const current = getActiveSubcategories();
-  const idx = current.findIndex(s => s.id === id);
   if (idx >= 0) {
     current[idx] = { ...current[idx], ...item };
   } else {
@@ -493,13 +501,19 @@ export async function saveSubcategory(subcategory) {
     try {
       const client = await getSupabaseClient();
       if (client) {
-        await client.from('subcategories').upsert({
+        const basePayload = {
           id: item.id,
           category_id: item.categoryId,
           name: item.name,
           slug: item.slug,
           display_order: item.displayOrder
-        });
+        };
+        const withImgPayload = cleanImg ? { ...basePayload, image_url: cleanImg } : { ...basePayload, image_url: null };
+        const { error } = await client.from('subcategories').upsert(withImgPayload);
+        if (error && /image_url/i.test(error.message || '')) {
+          // Graceful fallback if SQL migration 004_subcategory_images.sql has not been run yet
+          await client.from('subcategories').upsert(basePayload);
+        }
       }
     } catch (sbErr) {
       console.warn('[Subcategories] Supabase subcategory upsert fallback:', sbErr);
@@ -645,16 +659,23 @@ export async function fetchAllSubcategoriesLive() {
       if (client) {
         const { data, error } = await client.from('subcategories').select('*').order('display_order', { ascending: true });
         if (!error && Array.isArray(data) && data.length > 0) {
+          const localMap = new Map(getActiveSubcategories().map(s => [String(s.id), s]));
           const list = data
             .filter(s => !deleted.has(String(s.id)))
-            .map(s => ({
-              id: s.id,
-              categoryId: s.category_id,
-              category_id: s.category_id,
-              name: s.name,
-              slug: s.slug,
-              displayOrder: s.display_order || 0
-            }));
+            .map(s => {
+              const localPrev = localMap.get(String(s.id));
+              const resolvedImg = s.image_url || localPrev?.imageUrl || localPrev?.image || '';
+              return {
+                id: s.id,
+                categoryId: s.category_id,
+                category_id: s.category_id,
+                name: s.name,
+                slug: s.slug,
+                image: resolvedImg,
+                imageUrl: resolvedImg,
+                displayOrder: s.display_order || 0
+              };
+            });
           saveActiveSubcategories(list);
           return list;
         }

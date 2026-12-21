@@ -514,7 +514,7 @@ export async function createOrderAndInvoice(orderData) {
         totalQty += qty;
 
         const name = item.name || item.productSnapshot?.name || 'Supply Item';
-        const rawPrice = Number(item.price || item.productSnapshot?.price) || 0;
+        const rawPrice = Number(item.configuration?.unitPrice ?? item.price ?? item.productSnapshot?.price) || 0;
         const itemTotal = rawPrice * qty;
         totalProductsAmount += itemTotal;
 

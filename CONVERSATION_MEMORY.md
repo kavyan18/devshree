@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `d75fb72925fac7ced5474642e62e4f27a557cd00` (`d75fb72`)
+- **Latest Remote Commit:** `d31256a0c92e7fe3f95c6a3cd93b0b8de997cc87` (`d31256a`)
 
 ---
 
@@ -1024,10 +1024,91 @@
 
 ---
 
+### Session Turn 51: Removed Left Circular Subcategory Rail from Category Page
+- **User Request:** Remove the left vertical circular subcategory sidebar shown on the category page (e.g. `All Paints`, `Interior Luxury Emulsions`, etc.).
+- **Changes Made:**
+  - Removed `#category-subcat-sidebar` and `#category-subcat-rail-track` from [category.html](file:///d:/e-commers%20website/category.html) and switched `#category-layout-wrapper` to full-width (`catalog-layout-fullwidth`). Updated empty-state helper copy (`"in the left rail"` → `"above"`).
+  - Removed left circular rail rendering from `renderSubcategorySidebar()` in [assets/js/category.js](file:///d:/e-commers%20website/assets/js/category.js) while preserving the horizontal `#category-subcats-photo-grid` subcategory cards above the products grid.
+  - Updated [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css) so `#category-layout-wrapper` renders full-width (`display: block !important; width: 100% !important;`).
+  - Updated Section 6 of [test/catalog-subcategories-navigation.test.js](file:///d:/e-commers%20website/test/catalog-subcategories-navigation.test.js) to assert the rail is removed and layout is full-width.
+  - **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 52: Category Selection Shows Only Subcategories (Two-Step Browse Flow)
+- **User Request:** When a customer selects any category, don't show products — show only all subcategories.
+- **Changes Made:**
+  - Updated `renderSubcategorySidebar()` and `renderProductsGrid()` in [assets/js/category.js](file:///d:/e-commers%20website/assets/js/category.js):
+    - When `catId !== 'all'` and no subcategory is selected (and the category has subcategories), `#category-subcats-photo-grid` renders in clean spacious `.subcats-only-grid` mode with a `"Browse →"` cue, and `#category-toolbar`, `#category-products-grid`, and `#category-empty-state` are hidden. Count banner updates to `"X Subcategories — Select one to view products"`.
+    - Clicking a subcategory hides the subcategory grid and displays the toolbar, active breadcrumb/filter chip (`Department › Subcategory ✕`), and that subcategory's products. Clicking the department breadcrumb, `✕` chip, or `View All Subcategories` button returns to the subcategory grid.
+    - Fallback: `cat=all` or categories with 0 subcategories still display products normally.
+  - Styled `.cat-subcats-photo-grid.subcats-only-grid` and `.cat-subcat-photo-cta` in [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css) and fixed hover tint `#FDF8F5` → `#FEF2F2`.
+  - Updated empty-state button text in [category.html](file:///d:/e-commers%20website/category.html) to `View All Subcategories`.
+  - Fixed `ReferenceError: subcatId is not defined` inside `renderSubcategorySidebar()` (`selectedSubcatId`) in [assets/js/category.js](file:///d:/e-commers%20website/assets/js/category.js), used `setProperty('display', 'none', 'important')` so `#category-products-grid` and `#category-toolbar` stay completely hidden on category landing, added non-blocking live Supabase sync (`fetchAllCategoriesLive`, `fetchAllSubcategoriesLive`, `fetchProducts`), and bumped script query string to `?v=2.8.0` in [category.html](file:///d:/e-commers%20website/category.html).
+  - Verified live in headless Microsoft Edge (`category.html?cat=cat-hardware`): **7** subcategory cards visible (`subGridDisplay: "grid"`), toolbar/products hidden (`display: "none"`), **0** console/runtime errors; clicking a subcategory hides the subcategory grid and restores the toolbar + product grid.
+  - Enlarged `.cat-subcats-photo-grid.subcats-only-grid` cards in [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css) (`minmax(260px, 1fr)`, `210px` photo height, `1.08rem` bold title, `1.15rem` padding, hover zoom, plus responsive 2-column mobile grid with `145px` photos) and bumped `styles.css?v=2.8.1` in [category.html](file:///d:/e-commers%20website/category.html).
+  - **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 53: Admin Subcategory Image Editor (0ms Preview + Supabase Migration)
+- **User Request:** Allow Admin to change the image of any subcategory.
+- **Changes Made:**
+  1. **SQL Migration ([supabase/migrations/004_subcategory_images.sql](file:///d:/e-commers%20website/supabase/migrations/004_subcategory_images.sql)):** Added idempotent `ALTER TABLE public.subcategories ADD COLUMN IF NOT EXISTS image_url TEXT;`.
+  2. **Data Layer ([assets/js/categories-data.js](file:///d:/e-commers%20website/assets/js/categories-data.js)):**
+     - Updated `saveSubcategory()` to store/preserve `image` & `imageUrl` locally and upsert `image_url` to Supabase with graceful fallback if migration `004` hasn't been run yet.
+     - Updated `fetchAllSubcategoriesLive()` to read `image_url` while preserving locally saved custom subcategory images if cloud `image_url` is null/empty.
+  3. **Admin UI ([admin.html](file:///d:/e-commers%20website/admin.html), [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js), [assets/css/admin.css](file:///d:/e-commers%20website/assets/css/admin.css)):**
+     - Added live `24×24px` thumbnail + edit button (`✎`) on every subcategory chip in Admin → Categories (`data-subcat-edit-id`). Clicking either opens `#admin-subcategory-modal` pre-filled with that subcategory's details and current image.
+     - Added Subcategory Image section in `#admin-subcategory-modal` supporting **0ms instant preview** (`FileReader.readAsDataURL` + background compression via `compressImageFileToDataUrl(file, 600, 0.82)`), direct image URL input, and **Remove Image**.
+  4. **Storefront Sync ([assets/js/category.js](file:///d:/e-commers%20website/assets/js/category.js)):** Reads `sub.imageUrl || sub.image || ...` so updated subcategory photos appear immediately on `category.html`.
+  5. **Fixed Invisible Edit Modal Bug ([assets/css/admin.css](file:///d:/e-commers%20website/assets/css/admin.css), [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js), [admin.html](file:///d:/e-commers%20website/admin.html)):** `styles.css` applied `opacity: 0; visibility: hidden;` to `.modal-backdrop`, making `#admin-subcategory-modal` and `#admin-category-modal` invisible when opened with only `style.display = 'flex'`. Overrode `opacity: 1; visibility: visible;` on `body.admin-body .modal-backdrop`, toggled `.active` class on open/close, added backdrop-click close, made thumbnail/name/`✎` all clickable, bumped `admin.css?v=2.8.2` & `admin.js?v=2.8.2`, and verified live in headless Microsoft Edge (30 chips, `modalActive: true`, `opacity: "1"`, `visibility: "visible"`, `boxVisible: true`, 0 errors).
+  - **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 54: Size-Based Billing & Automatic Original Size Fallback
+- **User Request:** When a customer selects a product with different sizes & prices, bill according to the selected size's price; if the customer doesn't choose any size, automatically use the product's **original size** and original price.
+- **Changes Made:**
+  1. **Billing Fix & Original Size Fallback ([assets/js/cart.js](file:///d:/e-commers%20website/assets/js/cart.js)):**
+     - Fixed `addToCart()` so `cleanSnapshot.price` uses `unitPrice` from the selected size (supporting both flat `{ unitPrice, variantId, variantLabel }` and nested `{ unitPrice, configuration: {...} }` shapes) instead of always overwriting with base `product.price`.
+     - Added automatic fallback: when a product with `variants` / `sizeUnit` / `defaultSize` is added without picking a size, `addToCart()` records `Original Size` (or `Original (inch/mm/...)`) with `isDefaultSize: true` and the original `product.price`.
+     - Updated `getCartTotals()` to read `item.configuration?.unitPrice ?? item.productSnapshot?.price`.
+  2. **PDP, Quick Options & Quick View ([assets/js/product-configurator.js](file:///d:/e-commers%20website/assets/js/product-configurator.js), [assets/js/quick-options-modal.js](file:///d:/e-commers%20website/assets/js/quick-options-modal.js), [assets/js/category.js](file:///d:/e-commers%20website/assets/js/category.js)):**
+     - Added selectable **Original Size** option defaulting to `selectedVariant = null` when the product has a base price (`product.price > 0`), and prevented blocking Add to Cart / Buy Now if no custom variant is chosen.
+     - Passed `unitPrice` cleanly in `config` on every size selection.
+  3. **Checkout & Tax Invoice ([assets/js/checkout.js](file:///d:/e-commers%20website/assets/js/checkout.js), [assets/js/orders.js](file:///d:/e-commers%20website/assets/js/orders.js)):**
+     - Ensured both order creation and printable GST invoice read `configuration?.unitPrice ?? price ?? productSnapshot?.price`.
+  4. **Tests ([test/pricing-and-variations.test.js](file:///d:/e-commers%20website/test/pricing-and-variations.test.js)):** Added test verifying selected-size billing and Original Size fallback in cart totals and invoice labels.
+  - **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 55: Replaced Rainbow Pastel Bento Category Cards with Website Palette
+- **User Request:** Remove the mismatched yellow/pink/blue/green/purple pastel backgrounds on the homepage **Shop by Category** Bento cards and match them to the website palette.
+- **Changes Made:**
+  - Updated `.bento-tone-1` through `.bento-tone-5` in [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css) to cohesive crisp light studio gradients matching the Befurbe Red/White/Slate/Charcoal theme (`#FFF5F5 → #F3F4F6` on featured Hardware, `#F9FAFB → #F3F4F6` and `#F8FAFC → #EEF2F6` on the other 4 departments).
+  - Updated `.bento-cat-popular-pill` to crisp `#111111` charcoal with white text, `.bento-cat-footer` border to `#E5E7EB`, image shadow to neutral `rgba(17, 17, 17, 0.1)`, and smoothed hover zoom (`scale(1.04)`).
+  - Bumped `styles.css?v=2.8.3` in [index.html](file:///d:/e-commers%20website/index.html) so browsers load the updated theme immediately.
+  - **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 56: Fixed Unstyled Header `Home` & `0 Cart` Badge on Category & Product Pages
+- **User Request:** Fix the broken header `Home` / `0 Cart` display shown in screenshot (unstyled inline `0 Cart`).
+- **Changes Made:**
+  - Added missing `.header-action-btn`, `.header-action-btn .action-label`, `.header-action-btn .cart-badge`, and `.header-icon-btn .header-badge` styles in [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css) (stacked icon + label, crisp `#F3F4F6` hover with `#ED2024` highlight, and circular `#ED2024` corner pill badge).
+  - Added `data-cart-count` + `style="display:none;"` to `#cart-badge-count` in [category.html](file:///d:/e-commers%20website/category.html) and `#header-cart-badge` in [product.html](file:///d:/e-commers%20website/product.html) (plus hide-when-zero check in `updateCartBadge()`), so the badge hides cleanly when empty and appears as a red pill on the bag corner when items are added.
+  - Bumped `styles.css?v=2.8.4` in [category.html](file:///d:/e-commers%20website/category.html) and [product.html](file:///d:/e-commers%20website/product.html).
+  - **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
 ## 4. Where the Last Conversation Stopped
-- **Last Completed Task:** Applied the Befurbe-inspired red & clean light palette (`#ED2024` / `#FFFFFF` / `#F9FAFB` / `#111111`) across both storefront and Admin console, fixed the uneven column/input vertical alignment in the Admin Add/Edit Product form, verified all 14 test suites pass, and pushed commit `d75fb72` (20 updated files, 142 total) to GitHub (`https://github.com/kavyan18/devshree`, branch `main`).
+- **Last Completed Task:** Fixed the unstyled `Home` and `0 Cart` header icons/badges on `category.html` and `product.html` (`assets/css/styles.css`, `category.html`, `product.html`). Synced to `github_ready_folder` and `devshree_live_store`.
 - **Pending Action:**
-  1. Run `supabase/migrations/002_variations_and_paint_system.sql` and `supabase/migrations/003_option_groups_and_listing_summary.sql` in Supabase Dashboard → SQL Editor so cloud variant/image queries return 200 instead of 400/404.
+  1. User approval if they want Turns 51–53 pushed to GitHub.
+  2. Run `supabase/migrations/002_variations_and_paint_system.sql`, `003_option_groups_and_listing_summary.sql`, and `004_subcategory_images.sql` in Supabase Dashboard → SQL Editor.
 
 ---
 

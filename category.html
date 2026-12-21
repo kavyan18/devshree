@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Gujarati:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Core & Responsive Styles -->
-  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=2.8.4" />
   <link rel="stylesheet" href="assets/css/responsive.css" />
 
   <!-- Razorpay Official Checkout SDK -->
@@ -117,7 +117,7 @@
               <line x1="3" y1="6" x2="21" y2="6"></line>
               <path d="M16 10a4 4 0 0 1-8 0"></path>
             </svg>
-            <span class="cart-badge" id="cart-badge-count">0</span>
+            <span class="cart-badge" id="cart-badge-count" data-cart-count style="display:none;">0</span>
             <span class="action-label">Cart</span>
           </button>
         </div>
@@ -342,22 +342,11 @@
         </ol>
       </nav>
 
-      <!-- 2-Column Layout: Left Dedicated Circular Rail + Right Products Grid -->
-      <div class="catalog-layout-wrapper" id="category-layout-wrapper">
+      <!-- Full-Width Category Layout: Department Header, Subcategory Grid & Products -->
+      <div class="catalog-layout-wrapper catalog-layout-fullwidth" id="category-layout-wrapper">
 
         <!-- =====================================================================
-             LEFT COLUMN: Dedicated Circular Subcategories Rail (Matching Video)
-             ===================================================================== -->
-        <aside class="catalog-subcat-sidebar" id="category-subcat-sidebar" aria-label="Subcategories Navigation">
-          <div class="subcat-sidebar-sticky">
-            <div class="subcat-vrail-track" id="category-subcat-rail-track" role="tablist" aria-label="Subcategory Rail">
-              <!-- Dynamically populated with 52px circular thumbnails by category.js -->
-            </div>
-          </div>
-        </aside>
-
-        <!-- =====================================================================
-             RIGHT COLUMN: Department Header, Toolbar & Products Grid
+             MAIN CONTENT: Department Header, Toolbar & Products Grid
              ===================================================================== -->
         <section class="catalog-main-content" id="category-main-content">
           <!-- Department Title Banner -->
@@ -418,8 +407,8 @@
           <div class="catalog-empty-state" id="category-empty-state" style="display:none; text-align:center; padding: 4rem 1rem;">
             <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
             <h3 style="font-size: 1.35rem; color: var(--color-text-primary); margin-bottom: 0.5rem;">No products found in this subcategory</h3>
-            <p style="color: var(--color-text-secondary); max-width: 420px; margin: 0 auto 1.5rem;">Browse other trade subcategories in the left rail or explore the complete department catalog.</p>
-            <button type="button" class="btn btn-primary" id="btn-category-view-all">View All Department Products</button>
+            <p style="color: var(--color-text-secondary); max-width: 420px; margin: 0 auto 1.5rem;">Browse other trade subcategories above or explore the complete department catalog.</p>
+            <button type="button" class="btn btn-primary" id="btn-category-view-all">View All Subcategories</button>
           </div>
         </section>
 
@@ -492,6 +481,6 @@
   </a>
 
   <!-- JavaScript ES Modules Entrypoint -->
-  <script type="module" src="assets/js/category.js?v=2.7.0"></script>
+  <script type="module" src="assets/js/category.js?v=2.8.0"></script>
 </body>
 </html>
