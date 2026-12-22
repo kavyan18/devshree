@@ -1887,6 +1887,296 @@
   .pdp-reco-rail {
     grid-auto-columns: minmax(168px, 180px) !important;
   }
+
+  /* =========================================================================
+     Befurbe-Grade Mobile Visual Polish (<= 768px) — Zero Clipping & Clean Rhythm
+     ========================================================================= */
+  .announcement-bar {
+    font-size: 0.7rem !important;
+    padding: 5px 8px !important;
+  }
+
+  .site-header .container {
+    padding: 0 0.75rem !important;
+  }
+
+  .header-main {
+    width: 100% !important;
+    min-height: 0 !important;
+    padding: 0.45rem 0 0.5rem !important;
+    gap: 0.4rem !important;
+    justify-content: space-between !important;
+  }
+
+  .brand-logo-img {
+    height: 36px !important;
+    width: auto !important;
+    max-width: 145px !important;
+  }
+
+  #header-search-toggle-btn {
+    display: none !important;
+  }
+
+  .header-actions {
+    gap: 0.2rem !important;
+  }
+
+  .header-icon-btn {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  .search-master-form {
+    height: 42px !important;
+    border-radius: 10px !important;
+  }
+
+  .search-master-input {
+    font-size: 0.84rem !important;
+  }
+
+  .search-master-submit-btn {
+    height: 34px !important;
+    padding: 0 0.7rem !important;
+    font-size: 0.78rem !important;
+  }
+
+  /* Scrollable Pill Category Strip (never clipped mid-word) */
+  .header-category-strip {
+    padding: 0.4rem 0 0.45rem !important;
+    background: #FFFFFF !important;
+    border-top: 1px solid #F3F4F6 !important;
+  }
+
+  .header-cat-list {
+    gap: 0.45rem !important;
+    padding: 0 0.75rem !important;
+  }
+
+  .header-cat-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.3rem !important;
+    padding: 0.34rem 0.72rem !important;
+    background: #F9FAFB !important;
+    border: 1px solid #E5E7EB !important;
+    border-radius: 999px !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    color: #111111 !important;
+    white-space: nowrap !important;
+  }
+
+  .header-cat-item.active .header-cat-link {
+    background: #FEF2F2 !important;
+    border-color: #ED2024 !important;
+    color: #ED2024 !important;
+  }
+
+  .header-cat-chevron {
+    display: none !important;
+  }
+
+  /* Compact Hero Banner Above the Fold */
+  #offers-carousel-section .offer-slide {
+    min-height: 192px !important;
+    padding: 1.05rem 1rem 2.1rem !important;
+  }
+
+  .offer-slide-title,
+  .offer-headline {
+    font-size: 1.24rem !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Bento Category Cards — Full-Width & ZERO Text Clipping on 390px */
+  #top-categories-bar-section .container,
+  .bento-categories-section .container,
+  .bento-categories-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .bento-cat-card {
+    min-width: 0 !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    border-radius: 14px !important;
+  }
+
+  .bento-cat-media {
+    min-height: 122px !important;
+    padding: 0.55rem !important;
+  }
+
+  .bento-tone-5 .bento-cat-img {
+    object-position: center 15% !important;
+  }
+
+  .bento-cat-card--featured .bento-cat-media {
+    min-height: 146px !important;
+    padding: 0.65rem !important;
+  }
+
+  .bento-cat-img {
+    max-height: 102px !important;
+  }
+
+  .bento-cat-card--featured .bento-cat-img {
+    max-height: 128px !important;
+  }
+
+  .bento-cat-discount-flag {
+    font-size: 0.58rem !important;
+    padding: 3px 7px !important;
+  }
+
+  .bento-cat-popular-pill {
+    font-size: 0.64rem !important;
+    padding: 3px 8px !important;
+    top: 8px !important;
+    left: 8px !important;
+  }
+
+  .bento-cat-card:not(.bento-cat-card--featured) .bento-cat-footer {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 2px !important;
+    padding: 0.55rem 0.65rem !important;
+    min-height: 0 !important;
+  }
+
+  .bento-cat-card:not(.bento-cat-card--featured) .bento-cat-name {
+    font-size: 0.8rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .bento-cat-card:not(.bento-cat-card--featured) .bento-cat-cta {
+    font-size: 0.69rem !important;
+    color: #ED2024 !important;
+  }
+
+  /* Clean 2x2 Filter Toolbar (replaces messy 3-row staircase) */
+  .catalog-sort-wrap,
+  .catalog-toolbar-right {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.5rem !important;
+    width: 100% !important;
+  }
+
+  .catalog-sort-label,
+  .sort-label {
+    display: none !important;
+  }
+
+  .catalog-sort-select,
+  .sort-select {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 38px !important;
+    font-size: 0.78rem !important;
+    border-radius: 8px !important;
+  }
+
+  /* Product Cards — Clean Photo Breathing Room & Non-Overlapping Pills */
+  .befurbe-card {
+    padding: 0.5rem !important;
+    border-radius: 10px !important;
+  }
+
+  .befurbe-card .product-img-wrap {
+    height: 170px !important;
+    padding: 2.1rem 0.45rem 2.3rem !important;
+    margin-bottom: 0.45rem !important;
+  }
+
+  .befurbe-card .product-badges,
+  .befurbe-card .product-badge-group {
+    top: 6px !important;
+    left: 6px !important;
+    right: 34px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 3px !important;
+    align-items: center !important;
+    overflow: hidden !important;
+  }
+
+  .befurbe-card .product-badge,
+  .befurbe-card .badge-discount,
+  .befurbe-card .badge-bestseller,
+  .befurbe-card .badge-new {
+    font-size: 0.54rem !important;
+    padding: 2px 5px !important;
+    white-space: nowrap !important;
+    line-height: 1.2 !important;
+  }
+
+  .befurbe-card .product-img {
+    max-height: 100% !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+  }
+
+  .product-speed-pill {
+    bottom: 6px !important;
+    left: 6px !important;
+    font-size: 0.58rem !important;
+    padding: 2px 5px !important;
+  }
+
+  .product-quick-add-btn {
+    bottom: 6px !important;
+    right: 6px !important;
+    font-size: 0.64rem !important;
+    padding: 3px 7px !important;
+    border-width: 1.5px !important;
+  }
+
+  .befurbe-card .product-badge,
+  .befurbe-card .badge-discount {
+    top: 6px !important;
+    left: 6px !important;
+    font-size: 0.58rem !important;
+    padding: 2px 6px !important;
+  }
+
+  .befurbe-card .product-wishlist-btn {
+    top: 5px !important;
+    right: 5px !important;
+    width: 26px !important;
+    height: 26px !important;
+  }
+
+  .befurbe-card .product-title {
+    font-size: 0.78rem !important;
+    line-height: 1.3 !important;
+  }
+
+  .befurbe-card .price-current {
+    font-size: 0.9rem !important;
+  }
+
+  .befurbe-card .price-original {
+    font-size: 0.7rem !important;
+  }
+
+  /* Compact Floating WhatsApp Button */
+  .devshree-floating-wa {
+    width: 44px !important;
+    height: 44px !important;
+    bottom: 14px !important;
+    right: 14px !important;
+  }
+
+  .devshree-floating-wa svg {
+    width: 25px !important;
+    height: 25px !important;
+  }
 }
 
 @media (max-width: 1200px) {

@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `d31256a0c92e7fe3f95c6a3cd93b0b8de997cc87` (`d31256a`)
+- **Latest Remote Commit:** `b29125ed6c49465d5ac511ea842337fc76586bd3` (`b29125e`)
 
 ---
 
@@ -1104,11 +1104,24 @@
 
 ---
 
+### Session Turn 57: Mobile Layout & Visual Polish (Befurbe-Grade `390×844`)
+- **User Request:** Match the crisp mobile look of Befurbe — the Devshree mobile layout looked cluttered and clipped.
+- **Changes Made ([assets/css/responsive.css](file:///d:/e-commers%20website/assets/css/responsive.css), [index.html](file:///d:/e-commers%20website/index.html), [category.html](file:///d:/e-commers%20website/category.html)):**
+  - **Header:** Removed duplicate mobile `#header-search-toggle-btn`, balanced logo/actions padding inside `100%` width, tightened search bar height (`42px`), and converted `.header-category-strip` into clean horizontally scrollable pill chips (hiding chevrons on touch).
+  - **Hero:** Compact proportions (`min-height: 192px`, crisp headline sizing) so **Shop by Category** peeks cleanly above the fold.
+  - **Shop by Category Bento Grid:** Forced full-width `350px` grid (`169.8px × 2`), stacked `.bento-cat-footer` on the 4 side-by-side cards so `LAMINATION` / `PLUMBING` / `ELECTRIC` / `PAINTS` + `Shop now →` never clip, and cropped the baked bottom caption on the Lamination photo (`object-position: center 15%`).
+  - **Catalog Toolbar:** Converted uneven 3-row staircase dropdowns into a clean uniform **2×2 grid** (hiding redundant `Sort:` label on mobile).
+  - **Product Cards & WhatsApp FAB:** Added clean top/bottom image padding (`padding: 2.1rem 0.45rem 2.3rem`), compacted badges / `⚡ Quick` / `+ ADD` pills so photos aren't overlapped, and shrank floating WhatsApp button to `44×44px`.
+  - Bumped `responsive.css?v=2.8.5` in `index.html` and `category.html`.
+  - Verified visually in headless Microsoft Edge at `390×844` (3 screenshots inspected; `scrollWidth: 390`, 0px horizontal overflow, full-width `350px` Bento grid, zero text clipping).
+  - **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
 ## 4. Where the Last Conversation Stopped
-- **Last Completed Task:** Fixed the unstyled `Home` and `0 Cart` header icons/badges on `category.html` and `product.html` (`assets/css/styles.css`, `category.html`, `product.html`). Synced to `github_ready_folder` and `devshree_live_store`.
+- **Last Completed Task:** Polished the entire Devshree mobile layout (`<= 768px`) in `assets/css/responsive.css` (header, pill category strip, compact hero, full-width Bento cards with zero clipping, 2×2 filter toolbar, non-overlapping product card pills, and compact WhatsApp button). Verified visually via headless Edge at `390×844` (0px overflow).
 - **Pending Action:**
-  1. User approval if they want Turns 51–53 pushed to GitHub.
-  2. Run `supabase/migrations/002_variations_and_paint_system.sql`, `003_option_groups_and_listing_summary.sql`, and `004_subcategory_images.sql` in Supabase Dashboard → SQL Editor.
+  1. Run `supabase/migrations/002_variations_and_paint_system.sql`, `003_option_groups_and_listing_summary.sql`, and `004_subcategory_images.sql` in Supabase Dashboard → SQL Editor.
 
 ---
 
