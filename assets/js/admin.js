@@ -1931,7 +1931,11 @@ function initTableFilters() {
   const openModalBtn = document.getElementById('btn-open-low-stock-modal');
   const openModalFromFilterBtn = document.getElementById('btn-filter-set-alert-modal');
 
-  searchInput?.addEventListener('input', applyTableFilters);
+  let adminProdSearchTimer = null;
+  searchInput?.addEventListener('input', () => {
+    clearTimeout(adminProdSearchTimer);
+    adminProdSearchTimer = setTimeout(applyTableFilters, 300);
+  });
   catFilter?.addEventListener('change', () => {
     updateTableSubcategoryFilter();
     applyTableFilters();
@@ -2236,7 +2240,11 @@ function initOrdersControls() {
     renderOrdersTable(filtered);
   };
 
-  searchInput?.addEventListener('input', filterOrders);
+  let adminOrdersSearchTimer = null;
+  searchInput?.addEventListener('input', () => {
+    clearTimeout(adminOrdersSearchTimer);
+    adminOrdersSearchTimer = setTimeout(filterOrders, 300);
+  });
 
   statusPills.forEach(pill => {
     pill.addEventListener('click', () => {
@@ -3294,7 +3302,13 @@ function initCatalogsTab() {
             const ctx = canvas.getContext('2d');
             if (ctx) {
               ctx.drawImage(img, 0, 0, width, height);
-              resolve(canvas.toDataURL('image/jpeg', quality));
+              // Prefer WebP for smaller catalog covers (~30-60% smaller than JPEG), fallback cleanly to JPEG
+              let encoded = '';
+              try { encoded = canvas.toDataURL('image/webp', quality); } catch (_) {}
+              if (!encoded || !encoded.startsWith('data:image/webp')) {
+                encoded = canvas.toDataURL('image/jpeg', quality);
+              }
+              resolve(encoded);
             } else {
               resolve(e.target.result);
             }

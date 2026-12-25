@@ -16,7 +16,8 @@ import {
   formatINR,
   calculateDiscount,
   escapeHTML,
-  showToast
+  showToast,
+  debounce
 } from './utils.js';
 import { SUBCATEGORY_SIDEBAR_THUMBNAILS, createProductCardHtml } from './home.js';
 import { openQuickOptionsModal } from './quick-options-modal.js';
@@ -40,6 +41,8 @@ let currentSearchQuery = '';
 let currentSizeFilter = 'all';
 let currentPriceFilter = 'all';
 let currentStockFilter = 'all';
+let currentPage = 1;
+let currentPageSize = 24;
 
 /**
  * Initialize Category Page
@@ -366,21 +369,82 @@ function renderProductsGrid(catId, subcatId) {
   }
 
   // 5. Update count
+  const totalMatches = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(totalMatches / currentPageSize));
+  if (currentPage > totalPages) currentPage = totalPages;
+  if (currentPage < 1) currentPage = 1;
+  const startIdx = (currentPage - 1) * currentPageSize;
+  const pageItems = filtered.slice(startIdx, startIdx + currentPageSize);
+
   if (pageCount) {
-    pageCount.textContent = `${filtered.length} Verified Product${filtered.length === 1 ? '' : 's'} Available`;
+    pageCount.textContent = totalMatches > currentPageSize
+      ? `${totalMatches} Verified Products • Showing ${startIdx + 1}–${Math.min(startIdx + currentPageSize, totalMatches)}`
+      : `${totalMatches} Verified Product${totalMatches === 1 ? '' : 's'} Available`;
   }
 
+  let pagBar = document.getElementById('category-pagination-bar');
+
   // 6. Handle empty state
-  if (filtered.length === 0) {
+  if (totalMatches === 0) {
     grid.innerHTML = '';
+    if (pagBar) pagBar.style.display = 'none';
     if (emptyState) emptyState.style.display = 'block';
     return;
   }
 
   if (emptyState) emptyState.style.display = 'none';
 
-  // 7. Render Product Cards (Instant 0ms paint)
-  grid.innerHTML = filtered.map(product => createCategoryProductCardHtml(product)).join('');
+  // 7. Render Paginated Product Cards (24 per page default for fast DOM & mobile perf)
+  grid.innerHTML = pageItems.map(product => createCategoryProductCardHtml(product)).join('');
+
+  // 7B. Render / Update Pagination Bar
+  if (!pagBar) {
+    pagBar = document.createElement('nav');
+    pagBar.id = 'category-pagination-bar';
+    pagBar.setAttribute('aria-label', 'Product pagination');
+    pagBar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;padding:0.85rem 1rem;background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px;';
+    grid.parentNode?.insertBefore(pagBar, grid.nextSibling);
+  }
+  if (totalMatches > 12) {
+    pagBar.style.display = 'flex';
+    pagBar.innerHTML = `
+      <div style="font-size:0.85rem;color:#4B5563;">
+        Page <strong>${currentPage}</strong> of <strong>${totalPages}</strong>
+        <span style="color:#9CA3AF;">(${totalMatches} products)</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+        <label style="font-size:0.8rem;color:#6B7280;display:flex;align-items:center;gap:0.35rem;">
+          Per page
+          <select id="category-page-size-select" class="sort-select" style="height:34px;padding:0 0.5rem;font-size:0.8rem;">
+            ${[12, 24, 36, 48].map(sz => `<option value="${sz}" ${sz === currentPageSize ? 'selected' : ''}>${sz}</option>`).join('')}
+          </select>
+        </label>
+        <button type="button" id="category-page-prev" class="btn btn-secondary btn-sm" style="height:34px;padding:0 0.85rem;" ${currentPage <= 1 ? 'disabled' : ''}>&larr; Prev</button>
+        <button type="button" id="category-page-next" class="btn btn-secondary btn-sm" style="height:34px;padding:0 0.85rem;" ${currentPage >= totalPages ? 'disabled' : ''}>Next &rarr;</button>
+      </div>
+    `;
+    pagBar.querySelector('#category-page-prev')?.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderProductsGrid(activeCatId, activeSubcatId);
+        grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    pagBar.querySelector('#category-page-next')?.addEventListener('click', () => {
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderProductsGrid(activeCatId, activeSubcatId);
+        grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    pagBar.querySelector('#category-page-size-select')?.addEventListener('change', (e) => {
+      currentPageSize = Math.min(48, Math.max(12, Number(e.target.value) || 24));
+      currentPage = 1;
+      renderProductsGrid(activeCatId, activeSubcatId);
+    });
+  } else {
+    pagBar.style.display = 'none';
+  }
 
   // Attach button event listeners (Befurbe-inspired instant Cart Drawer on + ADD)
   grid.querySelectorAll('[data-add-cart-btn]').forEach(btn => {
@@ -649,7 +713,7 @@ function renderCartDrawerItems() {
     return `
       <div class="cart-item" data-cart-item-id="${escapeHTML(itemKey)}" style="display:flex; gap:0.75rem; padding:0.75rem 0; border-bottom:1px solid #E5E0D8; align-items:center;">
         <div style="width:48px; height:48px; background:#F9FAFB; border-radius:8px; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
-          <img src="${escapeHTML(item.productSnapshot?.image || 'assets/images/placeholder.webp')}" alt="${escapeHTML(item.productSnapshot?.name || '')}" style="max-width:100%; max-height:100%; object-fit:contain;" />
+          <img src="${escapeHTML(item.productSnapshot?.image || 'assets/images/placeholder.webp')}" alt="${escapeHTML(item.productSnapshot?.name || '')}" loading="lazy" decoding="async" style="max-width:100%; max-height:100%; object-fit:contain;" />
         </div>
         <div style="flex:1; min-width:0;">
           <h4 style="font-size:0.85rem; font-weight:600; margin:0 0 0.2rem;">${escapeHTML(item.productSnapshot?.name || '')}</h4>
@@ -744,16 +808,23 @@ function initSearchAndSort() {
   searchForm?.addEventListener('submit', (e) => {
     e.preventDefault();
     currentSearchQuery = searchInput?.value?.trim() || '';
+    currentPage = 1;
     renderProductsGrid(activeCatId, activeSubcatId);
   });
 
-  searchInput?.addEventListener('input', () => {
-    currentSearchQuery = searchInput.value.trim();
+  const debouncedCategorySearch = debounce(() => {
+    const nextVal = searchInput?.value?.trim() || '';
+    if (nextVal === currentSearchQuery) return;
+    currentSearchQuery = nextVal;
+    currentPage = 1;
     renderProductsGrid(activeCatId, activeSubcatId);
-  });
+  }, 350);
+
+  searchInput?.addEventListener('input', debouncedCategorySearch);
 
   sortSelect?.addEventListener('change', (e) => {
     currentSort = e.target.value;
+    currentPage = 1;
     renderProductsGrid(activeCatId, activeSubcatId);
   });
 

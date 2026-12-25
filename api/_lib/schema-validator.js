@@ -454,6 +454,31 @@ export const ProductsQuerySchema = {
       maxLength: 100,
       format: 'safeText'
     },
+    subcategory: {
+      type: 'string',
+      required: false,
+      minLength: 1,
+      maxLength: 80,
+      format: 'safeText'
+    },
+    brand: {
+      type: 'string',
+      required: false,
+      minLength: 1,
+      maxLength: 60,
+      format: 'safeText'
+    },
+    sort: {
+      type: 'string',
+      required: false,
+      enum: ['featured', 'price-low', 'price-high', 'newest']
+    },
+    cursor: {
+      type: 'string',
+      required: false,
+      minLength: 1,
+      maxLength: 80
+    },
     page: {
       type: 'integer',
       required: false,
@@ -464,7 +489,7 @@ export const ProductsQuerySchema = {
       type: 'integer',
       required: false,
       minimum: 1,
-      maximum: 100
+      maximum: 48
     }
   }
 };

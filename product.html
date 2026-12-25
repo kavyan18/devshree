@@ -237,7 +237,7 @@
     <div class="container">
       <div class="header-main">
         <a href="index.html" class="brand-logo" aria-label="Devshree - The Hardware Gallery">
-          <img src="assets/images/logo.png" alt="Devshree - The Hardware Gallery" class="brand-logo-img" />
+          <img src="assets/images/logo.png" alt="Devshree - The Hardware Gallery" class="brand-logo-img" decoding="async" />
         </a>
 
         <nav class="header-nav" aria-label="Primary Navigation">
@@ -304,7 +304,7 @@
             <!-- Dynamic badges (e.g. BESTSELLER, 18% GST) -->
           </div>
           <span class="pdp-gallery-brand-pill" id="pdp-gallery-brand-pill">DEVSHREE</span>
-          <img src="assets/images/logo.png" alt="Product photo" class="pdp-main-image" id="pdp-image" />
+          <img src="assets/images/logo.png" alt="Product photo" class="pdp-main-image" id="pdp-image" loading="eager" fetchpriority="high" decoding="async" />
           <div class="pdp-zoom-pane" id="pdp-zoom-pane" aria-hidden="true"></div>
         </div>
         <div class="pdp-gallery-thumbs" id="pdp-gallery-thumbs" style="display:none;"></div>
@@ -1152,7 +1152,7 @@
         return `
           <div class="cart-item" style="display:flex;gap:0.75rem;padding:0.75rem 0;border-bottom:1px solid #E5E0D8;align-items:center;">
             <div style="width:48px;height:48px;background:#F9FAFB;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
-              <img src="${escapeHTML(item.productSnapshot?.image || 'assets/images/logo.png')}" alt="${escapeHTML(item.productSnapshot?.name || '')}" style="max-width:100%;max-height:100%;object-fit:contain;" />
+              <img src="${escapeHTML(item.productSnapshot?.image || 'assets/images/logo.png')}" alt="${escapeHTML(item.productSnapshot?.name || '')}" loading="lazy" decoding="async" style="max-width:100%;max-height:100%;object-fit:contain;" />
             </div>
             <div style="flex:1;min-width:0;">
               <h4 style="font-size:0.85rem;font-weight:600;margin:0 0 0.2rem;">${escapeHTML(item.productSnapshot?.name || '')}</h4>

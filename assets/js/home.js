@@ -555,12 +555,63 @@ function initSearchUI() {
   };
 
   let debounceTimer = null;
+  let searchAbortCtrl = null;
+  let lastAutocompleteKey = '';
+  let searchRequestSeq = 0;
+
+  const ensureSearchSpinner = () => {
+    let sp = form.querySelector('.ds-search-spinner');
+    if (!sp) {
+      sp = document.createElement('span');
+      sp.className = 'ds-search-spinner';
+      sp.setAttribute('aria-hidden', 'true');
+      sp.style.cssText = 'display:none;width:15px;height:15px;border:2px solid #E5E7EB;border-top-color:#ED2024;border-radius:50%;animation:dsSpin 0.65s linear infinite;flex-shrink:0;margin-right:6px;';
+      const clearParent = clearBtn?.parentNode || form;
+      if (clearBtn) clearParent.insertBefore(sp, clearBtn);
+      else form.appendChild(sp);
+    }
+    return sp;
+  };
+
   input.addEventListener('input', () => {
     updateClearBtn();
     clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
+    const val = input.value.trim();
+    const cat = catSelect ? catSelect.value : '';
+    const key = `${cat}::${val.toLowerCase()}`;
+    if (key === lastAutocompleteKey && val.length > 0) return;
+
+    const sp = ensureSearchSpinner();
+    sp.style.display = val.length > 0 ? 'inline-block' : 'none';
+
+    // Cancel any in-flight remote autocomplete request when user keeps typing
+    if (searchAbortCtrl) {
+      try { searchAbortCtrl.abort(); } catch (_) {}
+      searchAbortCtrl = null;
+    }
+
+    debounceTimer = setTimeout(async () => {
+      const seq = ++searchRequestSeq;
+      lastAutocompleteKey = key;
       openDropdown();
-    }, 120);
+
+      // Only hit paginated server API when local catalog doesn't already satisfy or query is 2+ chars
+      const localCount = getAllAvailableProducts().length;
+      if (val.length >= 2 && localCount >= 100 && typeof window !== 'undefined' && window.location.protocol.startsWith('http')) {
+        searchAbortCtrl = new AbortController();
+        try {
+          const qs = new URLSearchParams({ search: val, limit: '12', page: '1' });
+          if (cat && cat !== 'all') qs.set('category', cat);
+          const res = await fetch(`/api/public/products?${qs.toString()}`, { signal: searchAbortCtrl.signal });
+          if (seq !== searchRequestSeq || !res.ok) return;
+        } catch (err) {
+          if (err?.name === 'AbortError') return;
+        }
+      }
+      if (seq === searchRequestSeq) {
+        sp.style.display = 'none';
+      }
+    }, 350);
   });
 
   input.addEventListener('focus', () => {

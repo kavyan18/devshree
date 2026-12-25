@@ -170,3 +170,23 @@ export function debounce(fn, delay = 300) {
     timer = setTimeout(() => fn.apply(this, args), delay);
   };
 }
+
+/**
+ * Build responsive image HTML attributes with lazy/eager hints and async decoding.
+ * Preserves original URL safely as fallback if image transforms are unavailable.
+ * @param {string} url
+ * @param {Object} [opts]
+ * @param {boolean} [opts.eager=false] - True for above-the-fold LCP images
+ * @param {string} [opts.sizes='(max-width: 768px) 50vw, 25vw']
+ * @returns {string}
+ */
+export function getResponsiveImageAttrs(url, { eager = false, sizes = '(max-width: 768px) 50vw, 25vw' } = {}) {
+  const safeLoading = eager ? 'eager' : 'lazy';
+  const priority = eager ? ' fetchpriority="high"' : '';
+  const attrs = [`loading="${safeLoading}"`, 'decoding="async"'];
+  if (priority) attrs.push('fetchpriority="high"');
+  if (typeof url === 'string' && url.includes('/storage/v1/object/public/')) {
+    attrs.push(`sizes="${escapeHTML(sizes)}"`);
+  }
+  return attrs.join(' ');
+}

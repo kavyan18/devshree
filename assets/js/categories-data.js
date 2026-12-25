@@ -278,9 +278,16 @@ export async function reorderCategory(categoryId, direction = 'up') {
     try {
       const client = await getSupabaseClient();
       if (client) {
-        await Promise.all(reindexed.map(c =>
-          client.from('categories').update({ display_order: c.displayOrder }).eq('id', c.id)
-        ));
+        // Single batch upsert instead of N sequential/parallel per-row UPDATE queries
+        await client.from('categories').upsert(
+          reindexed.map(c => ({
+            id: c.id,
+            name: c.name,
+            slug: c.slug,
+            display_order: c.displayOrder
+          })),
+          { onConflict: 'id' }
+        );
       }
     } catch (_) {}
   }

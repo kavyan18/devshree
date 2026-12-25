@@ -64,7 +64,7 @@
 
         <!-- Brand Identity Logo -->
         <a href="index.html" class="brand-logo" aria-label="Devshree - The Hardware Gallery">
-          <img src="assets/images/logo.png" alt="Devshree - The Hardware Gallery" class="brand-logo-img" />
+          <img src="assets/images/logo.png" alt="Devshree - The Hardware Gallery" class="brand-logo-img" decoding="async" />
         </a>
 
         <!-- Desktop Navigation Bar -->
@@ -89,7 +89,7 @@
   <aside class="mobile-drawer" id="mobile-drawer" aria-label="Mobile Navigation Drawer">
     <div class="mobile-drawer-header">
       <a href="index.html" class="brand-logo" aria-label="Devshree - The Hardware Gallery">
-        <img src="assets/images/logo.png" alt="Devshree - The Hardware Gallery" class="brand-logo-img" style="height:44px;" />
+        <img src="assets/images/logo.png" alt="Devshree - The Hardware Gallery" class="brand-logo-img" style="height:44px;" loading="lazy" decoding="async" />
       </a>
       <button type="button" class="mobile-drawer-close" id="mobile-drawer-close" aria-label="Close Navigation Menu">&times;</button>
     </div>
@@ -177,7 +177,7 @@
     <div class="container">
       <h3 class="catalogs-brands-title">Authorized Catalog Distributor For Leading Brands</h3>
       <div class="catalogs-brands-banner-wrap">
-        <img src="assets/images/banners/brand_logos_strip.jpg" alt="Authorized Brands: Khidki, Finetouch, Merino, Greenlam, CenturyLaminates, Virgo, Royale Touche, Saket" class="catalogs-brands-strip-img" />
+        <img src="assets/images/banners/brand_logos_strip.jpg" alt="Authorized Brands: Khidki, Finetouch, Merino, Greenlam, CenturyLaminates, Virgo, Royale Touche, Saket" class="catalogs-brands-strip-img" loading="lazy" decoding="async" />
       </div>
     </div>
   </section>
@@ -191,7 +191,7 @@
         <!-- Col 1: Brand Info -->
         <div class="footer-col-brand">
           <a href="index.html" class="brand-logo" aria-label="Devshree - The Hardware Gallery">
-            <img src="assets/images/logo.png" alt="Devshree - The Hardware Gallery" class="brand-logo-img" />
+            <img src="assets/images/logo.png" alt="Devshree - The Hardware Gallery" class="brand-logo-img" decoding="async" />
           </a>
           <p class="footer-tagline">
             Devshree - The Hardware Gallery. Premium architectural hardware, laminates, decorative boards, and building materials with prompt pan-India dispatch.
@@ -364,7 +364,7 @@
         gridContainer.innerHTML = filtered.map(c => `
           <article class="catalog-page-card" data-catalog-id="${c.id}">
             <div class="catalog-card-cover-box">
-              <img src="${c.coverImage || 'assets/images/catalogs/catalog_acrysoft_genoa.jpg'}" alt="${c.title}" class="catalog-card-cover-img" loading="lazy" onerror="this.onerror=null;this.src='assets/images/catalogs/catalog_acrysoft_genoa.jpg';" />
+              <img src="${c.coverImage || 'assets/images/catalogs/catalog_acrysoft_genoa.jpg'}" alt="${c.title}" class="catalog-card-cover-img" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/catalogs/catalog_acrysoft_genoa.jpg';" />
               <span class="catalog-card-badge">${c.brand}</span>
               <a href="${c.pdfUrl}" download="${c.filename}" class="catalog-download-circle-btn" title="Download ${c.title} PDF" aria-label="Download PDF">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
