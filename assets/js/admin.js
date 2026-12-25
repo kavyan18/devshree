@@ -2802,12 +2802,13 @@ function initAdminGate() {
 async function loadDashboardData() {
   const deletedIds = new Set((getStorage('devshree_deleted_product_ids', []) || []).map(String));
 
-  // --- Step 1: 0ms Synchronous Instant Render (Never show blank tables) ---
+  // --- Step 1: 0ms Synchronous Instant Render from real cache only ---
+  // Never flash fake demo products when localStorage is cold (e.g. first desktop app launch).
   const cached = getStorage(CACHE_PRODUCTS_KEY, null);
   if (cached && Array.isArray(cached) && cached.length > 0) {
     allProducts = cached.filter(p => !deletedIds.has(String(p.id)));
   } else {
-    allProducts = REFERENCE_DEFAULT_PRODUCTS.filter(p => !deletedIds.has(String(p.id)));
+    allProducts = [];
   }
 
   const cachedOrders = getStorage('devshree_all_orders', []);

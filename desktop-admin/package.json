@@ -1,0 +1,57 @@
+{
+  "name": "devshree-admin-desktop",
+  "version": "1.0.0",
+  "description": "Devshree Hardware — Windows Desktop Admin Console",
+  "main": "main.js",
+  "author": "Devshree Hardware",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis",
+    "build:dir": "electron-builder --win dir"
+  },
+  "devDependencies": {
+    "electron": "^35.2.1",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.devshreehardware.admin",
+    "productName": "Devshree Admin",
+    "copyright": "Copyright © 2026 Devshree Hardware",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "offline.html",
+      "build/icon.png",
+      "build/icon.ico",
+      "build/tray-icon.png",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Devshree Admin",
+      "artifactName": "Devshree-Admin-Setup-${version}.exe",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

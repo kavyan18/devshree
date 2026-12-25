@@ -3109,15 +3109,11 @@ async function updateAccountModalProfile(user) {
   if (isAdmin) {
     if (roleBadge) {
       roleBadge.textContent = 'Store Administrator';
-      roleBadge.style.background = '#F28C28';
+      roleBadge.style.background = '#ED2024';
       roleBadge.style.color = '#FFFFFF';
     }
     if (quickActions) {
-      quickActions.innerHTML = `
-        <a href="admin.html" class="btn btn-primary btn-sm" style="font-size:0.775rem;padding:0.35rem 0.65rem;background:#F28C28;border:none;text-decoration:none;">
-          Open Admin Console &rarr;
-        </a>
-      `;
+      quickActions.innerHTML = '';
     }
   } else {
     if (roleBadge) {

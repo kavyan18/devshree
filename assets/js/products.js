@@ -133,30 +133,56 @@ export async function fetchCategories() {
 const CACHE_PRODUCTS_TS_KEY = 'devshree_products_cache_ts';
 let inFlightBaseProductsPromise = null;
 
+const EXTENDED_PRODUCT_SELECT = 'id,name,category_id,subcategory_id,subcategory_name,brand,sku,description,price,compare_at_price,base_price,discount_percentage,gst_rate,stock,is_in_stock,is_featured,is_bestseller,is_new,rating,review_count,image_url,pricing_method,is_customizable,config_type,unit_label,min_length_in,max_length_in,min_width_in,max_width_in,option_groups,min_variant_price,min_variant_compare_price,variant_count,created_at,updated_at';
+const BASE_PRODUCT_SELECT = 'id,name,category_id,subcategory_id,subcategory_name,brand,sku,description,price,compare_at_price,base_price,discount_percentage,gst_rate,stock,is_in_stock,is_featured,is_bestseller,is_new,rating,review_count,image_url,image,created_at,updated_at';
+
+function buildProductSelectQuery(client, selectCols, options) {
+  let q = client.from('products').select(selectCols);
+  if (options.categoryId && options.categoryId !== 'all') {
+    if (options.categoryId === 'cat-electric' || options.categoryId === 'cat-electrical') {
+      q = q.in('category_id', ['cat-electric', 'cat-electrical']);
+    } else {
+      q = q.eq('category_id', options.categoryId);
+    }
+  }
+  if (options.limit && Number.isInteger(options.limit) && options.limit > 0) {
+    const from = options.offset || 0;
+    q = q.range(from, from + options.limit - 1);
+  } else {
+    q = q.limit(200);
+  }
+  return q;
+}
+
+function isMissingColumnError(err) {
+  if (!err) return false;
+  const code = String(err.code || '');
+  const msg = String(err.message || '').toLowerCase();
+  return code === '42703' || code === 'PGRST204' || msg.includes('does not exist') || msg.includes('schema cache');
+}
+
 async function fetchBaseProductsNetwork(deletedIds, options = {}) {
   let fetchedProducts = [];
   if (isSupabaseConfigured) {
     try {
       const client = await getSupabaseClient();
       if (client) {
-        let q = client.from('products').select('id,name,category_id,subcategory_id,subcategory_name,brand,sku,description,price,compare_at_price,base_price,discount_percentage,gst_rate,stock,is_in_stock,is_featured,is_bestseller,is_new,rating,review_count,image_url,pricing_method,is_customizable,config_type,unit_label,min_length_in,max_length_in,min_width_in,max_width_in,option_groups,min_variant_price,min_variant_compare_price,variant_count,created_at,updated_at');
-        if (options.categoryId && options.categoryId !== 'all') {
-          if (options.categoryId === 'cat-electric' || options.categoryId === 'cat-electrical') {
-            q = q.in('category_id', ['cat-electric', 'cat-electrical']);
-          } else {
-            q = q.eq('category_id', options.categoryId);
-          }
+        const timeoutMs = 4500;
+        const runQuery = async (cols) => {
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Supabase products query timed out - falling back to cache')), timeoutMs)
+          );
+          return Promise.race([buildProductSelectQuery(client, cols, options), timeoutPromise]);
+        };
+
+        let { data, error } = await runQuery(EXTENDED_PRODUCT_SELECT);
+        // If variation/option_groups migrations (002/003) are not yet applied in Supabase,
+        // automatically retry with the core base columns so live products always load.
+        if (error && isMissingColumnError(error)) {
+          console.warn('[Devshree] Extended product columns not yet migrated in Supabase; retrying with base columns...');
+          ({ data, error } = await runQuery(BASE_PRODUCT_SELECT));
         }
-        if (options.limit && Number.isInteger(options.limit) && options.limit > 0) {
-          const from = options.offset || 0;
-          q = q.range(from, from + options.limit - 1);
-        } else {
-          q = q.limit(100);
-        }
-        const timeoutPromise = new Promise((_, reject) =>
-          setTimeout(() => reject(new Error('Supabase products query timed out (1.8s) - falling back to cache')), 1800)
-        );
-        const { data, error } = await Promise.race([q, timeoutPromise]);
+
         if (!error && Array.isArray(data) && data.length > 0) {
           data.forEach(d => {
             if (deletedIds.has(String(d.id))) return;

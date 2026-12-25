@@ -214,9 +214,6 @@ export function generateMaintenanceHtml(config) {
               <button type="button" class="maintenance-admin-action-btn disable-btn" id="btn-quick-disable-maintenance" title="Turn off maintenance mode now">
                 🔓 Turn OFF Maintenance
               </button>
-              <a href="admin.html" class="maintenance-admin-action-btn admin-btn" title="Open administrator console">
-                ⚙️ Admin Console
-              </a>
             </div>
           </div>
         ` : ''}
@@ -282,9 +279,6 @@ export function generateMaintenanceHtml(config) {
               </svg>
               <span>Refresh Page</span>
             </button>
-            <a href="admin.html" class="maintenance-admin-link" title="Store Owner / Administrator Login">
-              🔐 Admin Portal
-            </a>
           </div>
         </footer>
       </div>
@@ -493,7 +487,6 @@ function renderAdminMaintenanceModeBanner(config) {
         <strong>⚠️ Maintenance Mode Active:</strong> Regular visitors currently see the maintenance page. You are viewing as Admin.
       </span>
       <div class="admin-maintenance-actions">
-        <a href="admin.html" class="admin-banner-btn primary">Go to Admin Dashboard</a>
         <button type="button" class="admin-banner-btn secondary" id="btn-disable-maintenance-quick">
           Turn OFF Maintenance
         </button>

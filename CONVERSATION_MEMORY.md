@@ -1156,14 +1156,59 @@
   5. **Verification:**
      - `node --check` passed on `ux-helpers.js`, `home.js`, `category.js`, `admin.js`.
      - `npm.cmd test` passed **14/14 test suites**.
-     - **NOT pushed to GitHub** (awaiting explicit user request).
+     - **Pushed to GitHub** in commit `f14b2f9`.
+
+---
+
+### Session Turn 61: Built Windows Desktop Admin App (`.exe`) & Removed Public Admin Buttons
+- **User Request:** *"ok done now make it and remove the button from the website"* — build the Electron Windows Desktop Admin installer for the client and remove public Admin buttons/links from the storefront.
+- **Storefront Changes (Admin Buttons Removed):**
+  - [assets/js/home.js](file:///d:/e-commers%20website/assets/js/home.js): Removed the `Open Admin Console →` link injected into `#admin-profile-quick-actions` (also aligned role badge accent color to `#ED2024`).
+  - [assets/js/maintenance.js](file:///d:/e-commers%20website/assets/js/maintenance.js): Removed all 3 `admin.html` buttons/links (`🔐 Admin Portal` footer link, `⚙️ Admin Console` toolbar button, and `Go to Admin Dashboard` banner button).
+  - Kept `admin.html` and backend/auth logic intact for desktop app loading and existing tests.
+  - Added `assets/js/maintenance.js`, `assets/js/ux-helpers.js`, and `assets/css/ux-polish.css` to [scratch/sync_folders.mjs](file:///d:/e-commers%20website/scratch/sync_folders.mjs).
+  - Updated `.gitignore` to ignore `desktop-admin/dist/`, `desktop-admin/dist-release/`, `desktop-admin/release/`, and `desktop-admin/node_modules/`.
+- **Desktop Admin App Created ([desktop-admin/](file:///d:/e-commers%20website/desktop-admin)):**
+  - Completely isolated from root `package.json` so website deploys and tests stay untouched.
+  - Loads `https://devshreehardware.com/admin.html` directly (product/price/stock/order edits sync live via Supabase in ~0.5–3s; no `.exe` rebuild needed).
+  - Security hardened: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, zero `.env` / `GITHUB_TOKEN` / `SUPABASE_SERVICE_ROLE_KEY` files bundled inside `desktop-admin/`.
+  - Features: single-instance lock, persisted window bounds, System Tray icon (close minimizes to tray; menu: *Open Devshree Admin*, *Reload*, *Open Live Storefront*, *Start with Windows* toggle, *Quit*), branded offline fallback (`offline.html` with Retry button), external links opened in default browser (`shell.openExternal`), desktop notifications permission for `https://devshreehardware.com`.
+  - Branded icons generated from `assets/images/logo.png`: `build/icon.png` (`512×512`), `build/icon.ico` (multi-size 16/32/48/256 PNG-in-ICO), `build/tray-icon.png` (`64×64`).
+  - Built Windows NSIS installer with `signExecutable: false` so `Devshree Admin.exe` carries embedded Devshree icon and metadata (`Devshree Admin` / `Devshree Hardware` / `1.0.0.0`).
+  - **Final Installer:** [desktop-admin/release/Devshree-Admin-Setup-1.0.0.exe](file:///d:/e-commers%20website/desktop-admin/release/Devshree-Admin-Setup-1.0.0.exe) (`91,607,173` bytes / `87.36 MB`).
+- **Verification:**
+  - `node --check` passed on `desktop-admin/main.js`, `desktop-admin/preload.js`, `assets/js/home.js`, and `assets/js/maintenance.js`.
+  - `npm.cmd test` passed **14/14 test suites**.
+  - Verified zero `.env` / secret files inside `desktop-admin/`.
+  - Synced storefront changes to `github_ready_folder` and `devshree_live_store`.
+  - **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 62: Fixed Desktop App Showing Demo Products Instead of 55 Real Supabase Products
+- **User Report:** *"in this app don't show the my product how it will show the demo products"*
+- **Verified Root Cause:**
+  1. All **55 real products**, **5 categories**, **30 subcategories**, **26 orders**, and **1 catalog** are live and safe in Supabase (`ARTIVA SF-505`, `ARTIVA SF - 507`, `UPVC PIPE 2 (3MTR)`, etc.).
+  2. Live Supabase `products` table does NOT yet have the new columns from unrun migrations `002` & `003` (`pricing_method`, `option_groups`, `min_variant_price`, etc.), and `subcategories` does not yet have `image_url` from `004`.
+  3. [assets/js/products.js](file:///d:/e-commers%20website/assets/js/products.js) requested those extended columns unconditionally, causing Supabase to return `400 / 42703: column products.pricing_method does not exist`.
+  4. Because the new `.exe` desktop app starts with an empty `localStorage` cache, [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js) preloaded `REFERENCE_DEFAULT_PRODUCTS` (demo items) and never received the live 55 products to replace them.
+- **Fixes Applied:**
+  - [assets/js/products.js](file:///d:/e-commers%20website/assets/js/products.js): Added automatic fallback from `EXTENDED_PRODUCT_SELECT` to `BASE_PRODUCT_SELECT` on missing-column errors (`42703` / `PGRST204`), bumped timeout from `1.8s` to `4.5s`, and raised default `.limit(100)` to `.limit(200)`.
+  - [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js): Stopped preloading `REFERENCE_DEFAULT_PRODUCTS` when `localStorage` is cold — starts with `[]` so the UI never flashes demo products while loading real records from Supabase.
+- **Verification:**
+  - Live Supabase REST verification confirmed `EXTENDED_PRODUCT_SELECT` returns `400 (42703)` while `BASE_PRODUCT_SELECT` returns `200 OK` with all **55 real products**.
+  - All **14/14 test suites passed** (`npm.cmd test`).
+  - Synced to `github_ready_folder` and `devshree_live_store`.
+  - **NOT pushed to GitHub** (awaiting explicit user request).
 
 ---
 
 ## 4. Where the Last Conversation Stopped
-- **Last Completed Task:** Implemented the 6 production UX upgrades across storefront and admin (`assets/css/ux-polish.css`, `assets/js/ux-helpers.js`, all 6 main HTML pages, `home.js`, `category.js`, `admin.js`). All 14 test suites pass.
+- **Last Completed Task:** Diagnosed and fixed why the desktop app showed demo products instead of the 55 live Supabase products ([assets/js/products.js](file:///d:/e-commers%20website/assets/js/products.js), [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js)). All 14 test suites pass.
 - **Pending Action:**
-  1. Run `supabase/migrations/002_variations_and_paint_system.sql`, `003_option_groups_and_listing_summary.sql`, and `004_subcategory_images.sql` in Supabase Dashboard → SQL Editor.
+  1. **Fastest instant fix for the already-installed `.exe` (no rebuild/redeploy needed):** Run [002_variations_and_paint_system.sql](file:///d:/e-commers%20website/supabase/migrations/002_variations_and_paint_system.sql), [003_option_groups_and_listing_summary.sql](file:///d:/e-commers%20website/supabase/migrations/003_option_groups_and_listing_summary.sql), and [004_subcategory_images.sql](file:///d:/e-commers%20website/supabase/migrations/004_subcategory_images.sql) in **Supabase Dashboard → SQL Editor**.
+  2. Push latest code changes (when user confirms) and redeploy on **Vercel** so `https://devshreehardware.com/` serves the resilient `products.js` + `admin.js` + Admin-button removals.
+  3. Replace default `admin` password before handing the `.exe` to the client.
 
 ---
 

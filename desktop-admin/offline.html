@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline — Devshree Admin</title>
+  <style>
+    :root {
+      --red: #ED2024;
+      --red-dark: #C81619;
+      --bg: #F9FAFB;
+      --card: #FFFFFF;
+      --text: #111111;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(17, 17, 17, 0.06);
+    }
+    .logo {
+      max-height: 54px;
+      max-width: 180px;
+      object-fit: contain;
+      margin-bottom: 20px;
+    }
+    .icon-ring {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--red);
+    }
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+    p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+    .reason {
+      display: none;
+      font-size: 0.78rem;
+      color: #991B1B;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 18px;
+      word-break: break-word;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    button {
+      height: 42px;
+      padding: 0 22px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms ease, transform 120ms ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--red);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--red-dark); }
+    .btn-primary:disabled { opacity: 0.7; cursor: wait; }
+    .btn-secondary {
+      background: #F3F4F6;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #E5E7EB; }
+    .status {
+      margin-top: 16px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img src="build/icon.png" alt="Devshree Hardware" class="logo" />
+    <div class="icon-ring" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="1" y1="1" x2="23" y2="23"></line>
+        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+        <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+        <line x1="12" y1="20" x2="12.01" y2="20"></line>
+      </svg>
+    </div>
+    <h1>No Internet Connection</h1>
+    <p>Devshree Admin could not connect to <strong>devshreehardware.com</strong>. Check your Wi-Fi or broadband connection and try again.</p>
+    <div id="error-reason" class="reason"></div>
+    <div class="actions">
+      <button type="button" id="retry-btn" class="btn-primary">Retry Connection</button>
+      <button type="button" id="store-btn" class="btn-secondary">Open Storefront</button>
+    </div>
+    <div class="status" id="status-text">Automatically retries when you click Retry.</div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const reason = params.get('reason');
+    if (reason) {
+      const box = document.getElementById('error-reason');
+      box.textContent = reason;
+      box.style.display = 'block';
+    }
+
+    const retryBtn = document.getElementById('retry-btn');
+    const storeBtn = document.getElementById('store-btn');
+    const statusText = document.getElementById('status-text');
+
+    retryBtn.addEventListener('click', async () => {
+      retryBtn.disabled = true;
+      retryBtn.textContent = 'Connecting...';
+      statusText.textContent = 'Reconnecting to Devshree Admin Console...';
+      if (window.devshreeDesktop && window.devshreeDesktop.retryConnection) {
+        await window.devshreeDesktop.retryConnection();
+      } else {
+        window.location.href = 'https://devshreehardware.com/admin.html';
+      }
+      setTimeout(() => {
+        retryBtn.disabled = false;
+        retryBtn.textContent = 'Retry Connection';
+      }, 2500);
+    });
+
+    storeBtn.addEventListener('click', () => {
+      if (window.devshreeDesktop && window.devshreeDesktop.openLiveStorefront) {
+        window.devshreeDesktop.openLiveStorefront();
+      }
+    });
+
+    window.addEventListener('online', () => {
+      statusText.textContent = 'Internet restored! Reconnecting...';
+      retryBtn.click();
+    });
+  </script>
+</body>
+</html>
