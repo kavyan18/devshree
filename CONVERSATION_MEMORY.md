@@ -1131,8 +1131,19 @@
 
 ---
 
+### Session Turn 59: Fixed Frozen Blurred Screen / Invisible Cart Drawer on `+ ADD` (`category.html`)
+- **User Request:** Clicking `+ ADD` on a product in `category.html` blurred/froze the screen with no visible Cart Drawer (confirmed from uploaded screen recording `20261225-0953-57.5370581.mp4`).
+- **Root Cause:** [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css) only slid the Cart Drawer in via `.cart-drawer-backdrop.active .cart-drawer` (parent-child selector), whereas on `category.html`, `<aside class="cart-drawer">` is a **sibling** right after `<div class="cart-drawer-backdrop">`. So adding `.active` blurred the whole screen while the drawer stayed stuck off-screen at `transform: translateX(100%)`.
+- **Changes Made:**
+  - Added `.cart-drawer-backdrop.active + .cart-drawer` and `.cart-drawer.active` (`transform: translateX(0)`) in [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css) and ensured `display: flex; flex-direction: column;` (cleaning up duplicate lines).
+  - Bumped `styles.css?v=2.8.8` in [category.html](file:///d:/e-commers%20website/category.html) and [index.html](file:///d:/e-commers%20website/index.html).
+  - Verified live in headless Microsoft Edge on `category.html?cat=cat-hardware&subcat=subcat-hw-locks`: clicking `+ ADD` immediately slides the `420px` Cart Drawer on-screen (`matrix(1, 0, 0, 1, 0, 0)`, showing item `(1)`, MRP/GST/Shipping breakdown, and Total `₹848`).
+  - **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
 ## 4. Where the Last Conversation Stopped
-- **Last Completed Task:** Redesigned the category page filter chip & dropdown toolbar (`assets/css/styles.css`, `category.html`, `index.html`), verified visually in headless Microsoft Edge at `1366×768`. Note: `https://devshreehardware.com/` on Vercel still needs a manual **Redeploy** from `kavyan18/devshree` (`main`) to switch off the Dec 21 build.
+- **Last Completed Task:** Fixed the invisible Cart Drawer bug on `category.html` (video recording showed blurred frozen screen after clicking `+ ADD`). Verified visually in headless Microsoft Edge (`fixed_cart_drawer.png`) and synced to `github_ready_folder` and `devshree_live_store`.
 - **Pending Action:**
   1. Run `supabase/migrations/002_variations_and_paint_system.sql`, `003_option_groups_and_listing_summary.sql`, and `004_subcategory_images.sql` in Supabase Dashboard → SQL Editor.
 

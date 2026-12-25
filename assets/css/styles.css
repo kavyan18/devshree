@@ -5460,13 +5460,15 @@ h6 {
   background-color: #FFFFFF;
   box-shadow: var(--shadow-lg);
   z-index: 1301;
-  transform: translateX(100%);
-  transition: transform var(--transition-slow);
   display: flex;
   flex-direction: column;
+  transform: translateX(100%);
+  transition: transform var(--transition-slow);
 }
 
-.cart-drawer-backdrop.active .cart-drawer {
+.cart-drawer-backdrop.active .cart-drawer,
+.cart-drawer-backdrop.active + .cart-drawer,
+.cart-drawer.active {
   transform: translateX(0);
 }
 
