@@ -10,7 +10,7 @@ import {
   seedFirestoreCatalog,
   saveProductToSupabase,
   deleteProductFromSupabase
-} from './products.js';
+} from './products.js?v=2.9.1';
 import {
   getSupabaseClient,
   isSupabaseConfigured,
@@ -2811,10 +2811,11 @@ async function loadDashboardData() {
   const deletedIds = new Set((getStorage('devshree_deleted_product_ids', []) || []).map(String));
 
   // --- Step 1: 0ms Synchronous Instant Render from real cache only ---
-  // Never flash fake demo products when localStorage is cold (e.g. first desktop app launch).
+  // Never show fake demo products in the Admin Console or Desktop .exe.
+  const mockIdSet = new Set((Array.isArray(MOCK_PRODUCTS) ? MOCK_PRODUCTS : []).map(p => String(p.id)));
   const cached = getStorage(CACHE_PRODUCTS_KEY, null);
   if (cached && Array.isArray(cached) && cached.length > 0) {
-    allProducts = cached.filter(p => !deletedIds.has(String(p.id)));
+    allProducts = cached.filter(p => !deletedIds.has(String(p.id)) && !mockIdSet.has(String(p.id)));
   } else {
     allProducts = [];
   }
@@ -2851,13 +2852,13 @@ async function loadDashboardData() {
   try {
     const [orders, products] = await Promise.all([
       fetchAllOrders().catch(() => []),
-      fetchProducts().catch(() => []),
+      fetchProducts({ forceRefresh: true, allowMockFallback: false }).catch(() => []),
       fetchAllCategoriesLive().catch(() => []),
       fetchAllSubcategoriesLive().catch(() => [])
     ]);
 
     if (products && products.length > 0) {
-      allProducts = products.filter(p => !deletedIds.has(String(p.id)));
+      allProducts = products.filter(p => !deletedIds.has(String(p.id)) && !mockIdSet.has(String(p.id)));
       const liveMap = getProductLowStockThresholdsMap();
       const liveGlobal = getGlobalLowStockThreshold();
       allProducts.forEach(p => {

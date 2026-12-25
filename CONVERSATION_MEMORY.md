@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `be5e78f2eb6f4e350583af9fb99253d5baf52996` (`be5e78f`)
+- **Latest Remote Commit:** `630d3038d0cd8ecd924e71559d1e6fe39671e623` (`630d303`)
 
 ---
 
@@ -1031,7 +1031,7 @@
   - Removed left circular rail rendering from `renderSubcategorySidebar()` in [assets/js/category.js](file:///d:/e-commers%20website/assets/js/category.js) while preserving the horizontal `#category-subcats-photo-grid` subcategory cards above the products grid.
   - Updated [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css) so `#category-layout-wrapper` renders full-width (`display: block !important; width: 100% !important;`).
   - Updated Section 6 of [test/catalog-subcategories-navigation.test.js](file:///d:/e-commers%20website/test/catalog-subcategories-navigation.test.js) to assert the rail is removed and layout is full-width.
-  - **NOT pushed to GitHub** (awaiting explicit user request).
+  - **Pushed to GitHub** in commit `630d303` (`630d3038d0cd8ecd924e71559d1e6fe39671e623`, 158 files, 17 updated).
 
 ---
 
@@ -1047,7 +1047,7 @@
   - Fixed `ReferenceError: subcatId is not defined` inside `renderSubcategorySidebar()` (`selectedSubcatId`) in [assets/js/category.js](file:///d:/e-commers%20website/assets/js/category.js), used `setProperty('display', 'none', 'important')` so `#category-products-grid` and `#category-toolbar` stay completely hidden on category landing, added non-blocking live Supabase sync (`fetchAllCategoriesLive`, `fetchAllSubcategoriesLive`, `fetchProducts`), and bumped script query string to `?v=2.8.0` in [category.html](file:///d:/e-commers%20website/category.html).
   - Verified live in headless Microsoft Edge (`category.html?cat=cat-hardware`): **7** subcategory cards visible (`subGridDisplay: "grid"`), toolbar/products hidden (`display: "none"`), **0** console/runtime errors; clicking a subcategory hides the subcategory grid and restores the toolbar + product grid.
   - Enlarged `.cat-subcats-photo-grid.subcats-only-grid` cards in [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css) (`minmax(260px, 1fr)`, `210px` photo height, `1.08rem` bold title, `1.15rem` padding, hover zoom, plus responsive 2-column mobile grid with `145px` photos) and bumped `styles.css?v=2.8.1` in [category.html](file:///d:/e-commers%20website/category.html).
-  - **NOT pushed to GitHub** (awaiting explicit user request).
+  - **Pushed to GitHub** in commit `630d303` (`630d3038d0cd8ecd924e71559d1e6fe39671e623`, 158 files, 17 updated).
 
 ---
 
@@ -1063,7 +1063,7 @@
      - Added Subcategory Image section in `#admin-subcategory-modal` supporting **0ms instant preview** (`FileReader.readAsDataURL` + background compression via `compressImageFileToDataUrl(file, 600, 0.82)`), direct image URL input, and **Remove Image**.
   4. **Storefront Sync ([assets/js/category.js](file:///d:/e-commers%20website/assets/js/category.js)):** Reads `sub.imageUrl || sub.image || ...` so updated subcategory photos appear immediately on `category.html`.
   5. **Fixed Invisible Edit Modal Bug ([assets/css/admin.css](file:///d:/e-commers%20website/assets/css/admin.css), [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js), [admin.html](file:///d:/e-commers%20website/admin.html)):** `styles.css` applied `opacity: 0; visibility: hidden;` to `.modal-backdrop`, making `#admin-subcategory-modal` and `#admin-category-modal` invisible when opened with only `style.display = 'flex'`. Overrode `opacity: 1; visibility: visible;` on `body.admin-body .modal-backdrop`, toggled `.active` class on open/close, added backdrop-click close, made thumbnail/name/`✎` all clickable, bumped `admin.css?v=2.8.2` & `admin.js?v=2.8.2`, and verified live in headless Microsoft Edge (30 chips, `modalActive: true`, `opacity: "1"`, `visibility: "visible"`, `boxVisible: true`, 0 errors).
-  - **NOT pushed to GitHub** (awaiting explicit user request).
+  - **Pushed to GitHub** in commit `630d303` (`630d3038d0cd8ecd924e71559d1e6fe39671e623`, 158 files, 17 updated).
 
 ---
 
@@ -1080,7 +1080,7 @@
   3. **Checkout & Tax Invoice ([assets/js/checkout.js](file:///d:/e-commers%20website/assets/js/checkout.js), [assets/js/orders.js](file:///d:/e-commers%20website/assets/js/orders.js)):**
      - Ensured both order creation and printable GST invoice read `configuration?.unitPrice ?? price ?? productSnapshot?.price`.
   4. **Tests ([test/pricing-and-variations.test.js](file:///d:/e-commers%20website/test/pricing-and-variations.test.js)):** Added test verifying selected-size billing and Original Size fallback in cart totals and invoice labels.
-  - **NOT pushed to GitHub** (awaiting explicit user request).
+  - **Pushed to GitHub** in commit `630d303` (`630d3038d0cd8ecd924e71559d1e6fe39671e623`, 158 files, 17 updated).
 
 ---
 
@@ -1090,7 +1090,7 @@
   - Updated `.bento-tone-1` through `.bento-tone-5` in [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css) to cohesive crisp light studio gradients matching the Befurbe Red/White/Slate/Charcoal theme (`#FFF5F5 → #F3F4F6` on featured Hardware, `#F9FAFB → #F3F4F6` and `#F8FAFC → #EEF2F6` on the other 4 departments).
   - Updated `.bento-cat-popular-pill` to crisp `#111111` charcoal with white text, `.bento-cat-footer` border to `#E5E7EB`, image shadow to neutral `rgba(17, 17, 17, 0.1)`, and smoothed hover zoom (`scale(1.04)`).
   - Bumped `styles.css?v=2.8.3` in [index.html](file:///d:/e-commers%20website/index.html) so browsers load the updated theme immediately.
-  - **NOT pushed to GitHub** (awaiting explicit user request).
+  - **Pushed to GitHub** in commit `630d303` (`630d3038d0cd8ecd924e71559d1e6fe39671e623`, 158 files, 17 updated).
 
 ---
 
@@ -1100,7 +1100,7 @@
   - Added missing `.header-action-btn`, `.header-action-btn .action-label`, `.header-action-btn .cart-badge`, and `.header-icon-btn .header-badge` styles in [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css) (stacked icon + label, crisp `#F3F4F6` hover with `#ED2024` highlight, and circular `#ED2024` corner pill badge).
   - Added `data-cart-count` + `style="display:none;"` to `#cart-badge-count` in [category.html](file:///d:/e-commers%20website/category.html) and `#header-cart-badge` in [product.html](file:///d:/e-commers%20website/product.html) (plus hide-when-zero check in `updateCartBadge()`), so the badge hides cleanly when empty and appears as a red pill on the bag corner when items are added.
   - Bumped `styles.css?v=2.8.4` in [category.html](file:///d:/e-commers%20website/category.html) and [product.html](file:///d:/e-commers%20website/product.html).
-  - **NOT pushed to GitHub** (awaiting explicit user request).
+  - **Pushed to GitHub** in commit `630d303` (`630d3038d0cd8ecd924e71559d1e6fe39671e623`, 158 files, 17 updated).
 
 ---
 
@@ -1114,7 +1114,7 @@
   - **Product Cards & WhatsApp FAB:** Added clean top/bottom image padding (`padding: 2.1rem 0.45rem 2.3rem`), compacted badges / `⚡ Quick` / `+ ADD` pills so photos aren't overlapped, and shrank floating WhatsApp button to `44×44px`.
   - Bumped `responsive.css?v=2.8.5` in `index.html` and `category.html`.
   - Verified visually in headless Microsoft Edge at `390×844` (3 screenshots inspected; `scrollWidth: 390`, 0px horizontal overflow, full-width `350px` Bento grid, zero text clipping).
-  - **NOT pushed to GitHub** (awaiting explicit user request).
+  - **Pushed to GitHub** in commit `630d303` (`630d3038d0cd8ecd924e71559d1e6fe39671e623`, 158 files, 17 updated).
 
 ---
 
@@ -1127,7 +1127,7 @@
   - Bumped `styles.css?v=2.8.7` in `category.html` and `index.html`.
   - Also unified all 5 Bento category cards to uniform `#F9FAFB` media + `#ED2024` `Shop now →` (pushed earlier in commit `870c2b0`).
   - Visually verified on desktop `1366×768` in headless Microsoft Edge (`category.html?cat=cat-hardware&subcat=subcat-hw-locks`).
-  - **NOT pushed to GitHub** (awaiting explicit user request).
+  - **Pushed to GitHub** in commit `630d303` (`630d3038d0cd8ecd924e71559d1e6fe39671e623`, 158 files, 17 updated).
 
 ---
 
@@ -1138,7 +1138,7 @@
   - Added `.cart-drawer-backdrop.active + .cart-drawer` and `.cart-drawer.active` (`transform: translateX(0)`) in [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css) and ensured `display: flex; flex-direction: column;` (cleaning up duplicate lines).
   - Bumped `styles.css?v=2.8.8` in [category.html](file:///d:/e-commers%20website/category.html) and [index.html](file:///d:/e-commers%20website/index.html).
   - Verified live in headless Microsoft Edge on `category.html?cat=cat-hardware&subcat=subcat-hw-locks`: clicking `+ ADD` immediately slides the `420px` Cart Drawer on-screen (`matrix(1, 0, 0, 1, 0, 0)`, showing item `(1)`, MRP/GST/Shipping breakdown, and Total `₹848`).
-  - **NOT pushed to GitHub** (awaiting explicit user request).
+  - **Pushed to GitHub** in commit `630d303` (`630d3038d0cd8ecd924e71559d1e6fe39671e623`, 158 files, 17 updated).
 
 ---
 
@@ -1181,7 +1181,7 @@
   - `npm.cmd test` passed **14/14 test suites**.
   - Verified zero `.env` / secret files inside `desktop-admin/`.
   - Synced storefront changes to `github_ready_folder` and `devshree_live_store`.
-  - **NOT pushed to GitHub** (awaiting explicit user request).
+  - **Pushed to GitHub** in commit `630d303` (`630d3038d0cd8ecd924e71559d1e6fe39671e623`, 158 files, 17 updated).
 
 ---
 
@@ -1214,17 +1214,33 @@
   6. **N+1 Fix & DB Indexes:** Replaced per-row `Promise.all(update)` in [assets/js/categories-data.js](file:///d:/e-commers%20website/assets/js/categories-data.js) (`reorderCategory`) with 1 batch `upsert`. Created [supabase/migrations/005_performance_indexes.sql](file:///d:/e-commers%20website/supabase/migrations/005_performance_indexes.sql) (`pg_trgm` GIN indexes + composite B-tree pagination/filter/sort indexes + `EXPLAIN ANALYZE` queries).
   7. **Brotli + HTTP Caching ([vercel.json](file:///d:/e-commers%20website/vercel.json)):** Confirmed Vercel already serves native `Content-Encoding: br` on HTML and CSS. Added long-lived `Cache-Control` rules for `/assets/images/*`, `/assets/css/*`, `/assets/js/*`, and `/api/public/*`.
 - **Verification:** `node --check` passed on all 9 modified JS files, `npm.cmd test` passed **14/14 test suites**, live `/api/public/products` benchmark passed, synced to `github_ready_folder` and `devshree_live_store`.
-- **NOT pushed to GitHub** (awaiting explicit user request).
+- **Pushed to GitHub** in commit `630d303` (`630d3038d0cd8ecd924e71559d1e6fe39671e623`, 158 files, 17 updated).
+
+---
+
+### Session Turn 64: Fixed 4.5s Timeout & Stale Cache Causing Demo Products in `.exe`
+- **User Report:** *"in .exe file it will show the demo produts"*
+- **Verified Live Root Cause:**
+  1. Vercel **IS live** on commit `630d303` (`/api/public/products?limit=2` returned real Supabase products `apcolit`, `Plywood`, `total: 55` in `1,694 ms`).
+  2. Live Supabase still returns `400 / 42703` (`column products.pricing_method does not exist`), so `products.js` retried `BASE_PRODUCT_SELECT` (~6.1 MB due to 3 inline Base64 images, taking **`~5.97 s`**).
+  3. The **`4.5 s` timeout** inside [assets/js/products.js](file:///d:/e-commers%20website/assets/js/products.js) aborted the real Supabase response **1.4 s before it arrived**, returned `[]`, and fell into **`MOCK_PRODUCTS` (demo products)**.
+  4. [admin.html](file:///d:/e-commers%20website/admin.html) still loaded `admin.js?v=2.9.0` (cached with `max-age=86400` in the `.exe`).
+- **Fixes Applied:**
+  - [assets/js/products.js](file:///d:/e-commers%20website/assets/js/products.js): Raised timeout `4.5 s → 15 s`, cached `supabaseHasExtendedCols = false` after first `42703` to skip wasted round-trips, and added `allowMockFallback` option.
+  - [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js): Calls `fetchProducts({ forceRefresh: true, allowMockFallback: false })`, strips any cached `MOCK_PRODUCTS` IDs from `localStorage`, and imports `./products.js?v=2.9.1`.
+  - [admin.html](file:///d:/e-commers%20website/admin.html): Bumped script tag to `assets/js/admin.js?v=2.9.1` to bust the `.exe` cache immediately.
+- **Verification:** `node --check` passed, `npm.cmd test` passed **14/14 suites**, synced to `github_ready_folder` and `devshree_live_store`.
+- **NOT pushed to GitHub** (awaiting explicit user confirmation).
 
 ---
 
 ## 4. Where the Last Conversation Stopped
-- **Last Completed Task:** Implemented and verified all 7 performance optimizations (cache-aside Redis/memory layer, real paginated `/api/public/products`, 350ms debounced search + client pagination, lazy/LCP images, WebP catalog cover upgrade, N+1 batch upsert + `005_performance_indexes.sql`, HTTP caching headers + live Brotli verification). All 14 test suites pass.
+- **Last Completed Task:** Fixed the `4.5 s` timeout & `MOCK_PRODUCTS` fallback causing the `.exe` to show demo products ([assets/js/products.js](file:///d:/e-commers%20website/assets/js/products.js), [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js), [admin.html](file:///d:/e-commers%20website/admin.html)). All 14 test suites pass.
 - **Pending Action:**
-  1. Replace the **3 inline Base64 product images** (and catalog cover Base64) in Supabase to cut product payload from **6.11 MB → ~15 KB** and resolve the Supabase Free-tier quota warning.
-  2. Run migrations `002`, `003`, `004`, and `005_performance_indexes.sql` in **Supabase Dashboard → SQL Editor**.
-  3. Push Turn 63 changes (when user confirms) and redeploy on **Vercel**.
-  4. Optionally add `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, and `CACHE_INVALIDATION_SECRET` in Vercel Environment Variables for distributed Redis caching.
+  1. Push Turn 64 fix to GitHub (Vercel auto-deploys).
+  2. Press **Ctrl+Shift+R** (Force Reload) inside the Desktop Admin `.exe`.
+  3. Run SQL migrations `002`, `003`, `004`, and `005_performance_indexes.sql` in **Supabase Dashboard → SQL Editor** (still unrun as verified live).
+  4. Replace the 3 inline Base64 product images to drop load size from **6.11 MB → ~15 KB** and resolve the Supabase Free-tier quota warning.
 
 ---
 

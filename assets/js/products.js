@@ -161,13 +161,16 @@ function isMissingColumnError(err) {
   return code === '42703' || code === 'PGRST204' || msg.includes('does not exist') || msg.includes('schema cache');
 }
 
+let supabaseHasExtendedCols = true;
+
 async function fetchBaseProductsNetwork(deletedIds, options = {}) {
   let fetchedProducts = [];
   if (isSupabaseConfigured) {
     try {
       const client = await getSupabaseClient();
       if (client) {
-        const timeoutMs = 4500;
+        // 15s timeout so slow unoptimized Base64 payloads (~6 MB) never prematurely time out into demo products
+        const timeoutMs = 15000;
         const runQuery = async (cols) => {
           const timeoutPromise = new Promise((_, reject) =>
             setTimeout(() => reject(new Error('Supabase products query timed out - falling back to cache')), timeoutMs)
@@ -175,11 +178,16 @@ async function fetchBaseProductsNetwork(deletedIds, options = {}) {
           return Promise.race([buildProductSelectQuery(client, cols, options), timeoutPromise]);
         };
 
-        let { data, error } = await runQuery(EXTENDED_PRODUCT_SELECT);
-        // If variation/option_groups migrations (002/003) are not yet applied in Supabase,
-        // automatically retry with the core base columns so live products always load.
-        if (error && isMissingColumnError(error)) {
-          console.warn('[Devshree] Extended product columns not yet migrated in Supabase; retrying with base columns...');
+        let data = null;
+        let error = null;
+        if (supabaseHasExtendedCols) {
+          ({ data, error } = await runQuery(EXTENDED_PRODUCT_SELECT));
+          if (error && isMissingColumnError(error)) {
+            supabaseHasExtendedCols = false;
+            console.warn('[Devshree] Extended product columns not yet migrated in Supabase; switching to base columns...');
+            ({ data, error } = await runQuery(BASE_PRODUCT_SELECT));
+          }
+        } else {
           ({ data, error } = await runQuery(BASE_PRODUCT_SELECT));
         }
 
@@ -323,8 +331,8 @@ export async function fetchProducts(options = {}) {
           catalogMap.set(String(p.id), p);
         }
       });
-    } else {
-      // Fallback to mock products ONLY if both databases and local storage are completely empty
+    } else if (options.allowMockFallback !== false) {
+      // Fallback to mock products ONLY if allowed AND both databases and local storage are completely empty
       MOCK_PRODUCTS.forEach(p => {
         if (!deletedIds.has(String(p.id))) {
           catalogMap.set(String(p.id), p);
