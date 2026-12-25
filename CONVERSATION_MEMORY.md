@@ -1118,8 +1118,21 @@
 
 ---
 
+### Session Turn 58: Redesigned Category Page Filter Chip & Dropdown Toolbar
+- **User Request:** Fix the raw/unstyled filter & sort toolbar (`Hardware › Padlocks & Mortise Locks ×` and Windows default `<select>` dropdowns) shown when opening a category/subcategory.
+- **Changes Made ([assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css), [category.html](file:///d:/e-commers%20website/category.html), [index.html](file:///d:/e-commers%20website/index.html)):**
+  - Upgraded `.catalog-toolbar` to a clean white card (`#FFFFFF`, `#E5E7EB` border, `12px` radius, subtle shadow).
+  - Styled `.catalog-active-filter-chip` as a sleek `#FEF2F2` pill with `#FECACA` border and circular `#ED2024` `✕` button (clean `8px` spacing).
+  - Added full styling for `.sort-select` and `.sort-label` (matching `.catalog-sort-select` / `.catalog-sort-label`): `38px` height, `#F9FAFB` fill, `#D1D5DB` border, `8px` radius, custom SVG chevron arrow, white hover, and `#ED2024` focus ring.
+  - Bumped `styles.css?v=2.8.7` in `category.html` and `index.html`.
+  - Also unified all 5 Bento category cards to uniform `#F9FAFB` media + `#ED2024` `Shop now →` (pushed earlier in commit `870c2b0`).
+  - Visually verified on desktop `1366×768` in headless Microsoft Edge (`category.html?cat=cat-hardware&subcat=subcat-hw-locks`).
+  - **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
 ## 4. Where the Last Conversation Stopped
-- **Last Completed Task:** Polished the entire Devshree mobile layout (`<= 768px`) in `assets/css/responsive.css` (header, pill category strip, compact hero, full-width Bento cards with zero clipping, 2×2 filter toolbar, non-overlapping product card pills, and compact WhatsApp button). Verified visually via headless Edge at `390×844` (0px overflow).
+- **Last Completed Task:** Redesigned the category page filter chip & dropdown toolbar (`assets/css/styles.css`, `category.html`, `index.html`), verified visually in headless Microsoft Edge at `1366×768`. Note: `https://devshreehardware.com/` on Vercel still needs a manual **Redeploy** from `kavyan18/devshree` (`main`) to switch off the Dec 21 build.
 - **Pending Action:**
   1. Run `supabase/migrations/002_variations_and_paint_system.sql`, `003_option_groups_and_listing_summary.sql`, and `004_subcategory_images.sql` in Supabase Dashboard → SQL Editor.
 
