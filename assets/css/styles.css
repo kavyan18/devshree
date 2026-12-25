@@ -12392,16 +12392,12 @@ h6 {
   min-height: 310px;
 }
 
-.bento-tone-1 .bento-cat-media {
-  background: linear-gradient(145deg, #FFF5F5 0%, #F3F4F6 100%);
-}
+.bento-tone-1 .bento-cat-media,
 .bento-tone-2 .bento-cat-media,
-.bento-tone-4 .bento-cat-media {
-  background: linear-gradient(145deg, #F9FAFB 0%, #F3F4F6 100%);
-}
 .bento-tone-3 .bento-cat-media,
+.bento-tone-4 .bento-cat-media,
 .bento-tone-5 .bento-cat-media {
-  background: linear-gradient(145deg, #F8FAFC 0%, #EEF2F6 100%);
+  background: #F9FAFB;
 }
 
 .bento-cat-img {
@@ -12480,7 +12476,7 @@ h6 {
 .bento-cat-cta {
   font-size: 0.78rem;
   font-weight: 700;
-  color: #6B7280;
+  color: #ED2024;
   white-space: nowrap;
   transition: color 0.2s ease, transform 0.2s ease;
 }
