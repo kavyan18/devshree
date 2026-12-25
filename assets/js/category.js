@@ -20,6 +20,7 @@ import {
 } from './utils.js';
 import { SUBCATEGORY_SIDEBAR_THUMBNAILS, createProductCardHtml } from './home.js';
 import { openQuickOptionsModal } from './quick-options-modal.js';
+import { renderEmptyStateHtml, renderProductGridSkeletons, renderSubcatGridSkeletons } from './ux-helpers.js';
 
 // Department naming and icon fallbacks
 const DEPT_META = {
@@ -61,7 +62,19 @@ export async function initCategoryPage() {
   initViewAllButton();
   try { initStoreShippingSync(); } catch (_) { }
 
-  // 1. Instant 0ms render from cache/defaults
+  // 1. Instant 0ms render from cache/defaults (show matching skeleton if cache is cold)
+  const hasCachedProds = getAllAvailableProducts().length > 0;
+  if (!hasCachedProds) {
+    const subGridEl = document.getElementById('category-subcats-photo-grid');
+    const prodGridEl = document.getElementById('category-products-grid');
+    if (activeCatId !== 'all' && !activeSubcatId && subGridEl) {
+      subGridEl.style.display = 'grid';
+      subGridEl.classList.add('subcats-only-grid');
+      subGridEl.innerHTML = renderSubcatGridSkeletons(6);
+    } else if (prodGridEl) {
+      prodGridEl.innerHTML = renderProductGridSkeletons(8);
+    }
+  }
   renderCategoryView(activeCatId, activeSubcatId);
 
   // 2. Non-blocking live sync from Supabase so fresh tabs/devices always show latest Admin subcategories & products
@@ -619,12 +632,14 @@ function renderCartDrawerItems() {
   if (subtotalEl) subtotalEl.textContent = formatINR(totals.total);
 
   if (cart.length === 0) {
-    container.innerHTML = `
-      <div style="text-align:center; padding:3rem 1rem; color:var(--color-text-secondary);">
-        <p style="font-weight:700; font-size:1.05rem; margin-bottom:0.35rem;">Your Cart is Empty</p>
-        <p style="font-size:0.85rem;">Browse verified architectural hardware, electric supplies, and laminates.</p>
-      </div>
-    `;
+    container.innerHTML = renderEmptyStateHtml({
+      icon: 'cart',
+      title: 'Your Cart is Empty',
+      description: 'Browse verified architectural hardware, electric supplies, paints, and laminates.',
+      actionLabel: 'Continue Shopping',
+      actionHref: 'index.html#top-categories-bar-section',
+      compact: true
+    });
     return;
   }
 

@@ -1,0 +1,554 @@
+/* ==========================================================================
+   DEVSHREE — PRODUCTION UX POLISH SYSTEM (ux-polish.css)
+   1. Skeleton Loaders (matching exact card/table/PDP/dashboard dimensions)
+   2. Optimistic UI & Pending Action Feedback
+   3. CLS Prevention (aspect ratios, stable heights, overflow-x: clip)
+   4. Fully Responsive Breakpoints (320px → 1440px+)
+   5. Professional Empty States (minimal SVG icons + clear CTAs)
+   6. Smooth Page Transitions, Micro-interactions & prefers-reduced-motion
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Cross-Document View Transitions & Safe Root Overflow
+   -------------------------------------------------------------------------- */
+@view-transition {
+  navigation: auto;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Smooth page enter animation (no flashing, GPU-composited) */
+@keyframes dsPageEnter {
+  from {
+    opacity: 0.92;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dsFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dsShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes dsSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+main,
+.admin-view-panel.active {
+  animation: dsFadeUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ds-reveal {
+  animation: dsFadeUp 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Tactile micro-interaction press feedback */
+.btn:active,
+.btn-primary:active,
+.btn-terracotta:active,
+.product-quick-add-btn:active,
+.cat-subcat-photo-card:active,
+.bento-cat-card:active,
+.qo-add-btn:active {
+  transform: scale(0.97);
+}
+
+/* --------------------------------------------------------------------------
+   1. Skeleton Loaders (Subtle Shimmer + Exact Layout Parity)
+   -------------------------------------------------------------------------- */
+.ds-skeleton {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    #F3F4F6 0%,
+    #E9ECEF 40%,
+    #F3F4F6 80%
+  );
+  background-size: 220% 100%;
+  animation: dsShimmer 1.35s ease-in-out infinite;
+}
+
+.ds-skeleton-line {
+  height: 12px;
+  width: 100%;
+  border-radius: 4px;
+}
+
+.ds-skeleton-line.short { width: 42%; }
+.ds-skeleton-line.medium { width: 72%; }
+.ds-skeleton-line.title { height: 15px; width: 88%; }
+.ds-skeleton-line.price { height: 18px; width: 48%; }
+.ds-skeleton-pill { height: 22px; width: 64px; border-radius: 999px; }
+
+/* Product Card Skeleton — matches .befurbe-card dimensions exactly */
+.ds-skeleton-product-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem;
+  border-radius: 10px;
+  border: 1px solid #E5E7EB;
+  background: #FFFFFF;
+  min-height: 292px;
+}
+
+.ds-skeleton-product-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 185px;
+  border-radius: 8px;
+  margin-bottom: 0.65rem;
+}
+
+.ds-skeleton-product-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0 0.2rem 0.2rem;
+}
+
+/* Subcategory Photo Card Skeleton — matches .cat-subcats-photo-grid.subcats-only-grid */
+.ds-skeleton-subcat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.15rem;
+  border-radius: 16px;
+  border: 1.5px solid #E5E7EB;
+  background: #FFFFFF;
+  gap: 0.7rem;
+}
+
+.ds-skeleton-subcat-img {
+  width: 100%;
+  height: 210px;
+  border-radius: 12px;
+}
+
+/* Catalog Lookbook Card Skeleton */
+.ds-skeleton-catalog-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-skeleton-catalog-cover {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+}
+
+.ds-skeleton-catalog-body {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+/* PDP Skeleton */
+.ds-skeleton-pdp-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 2.25rem;
+  align-items: start;
+}
+
+.ds-skeleton-pdp-media {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 460px;
+  border-radius: 14px;
+}
+
+/* Table Row Skeleton (Admin Products, Orders, Customers) */
+.ds-skeleton-row td {
+  padding: 14px 12px !important;
+  vertical-align: middle;
+}
+
+.ds-skeleton-row-flex {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ds-skeleton-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.ds-skeleton-kpi {
+  display: inline-block;
+  width: 54px;
+  height: 28px;
+  border-radius: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Optimistic UI & Background Sync Indicators
+   -------------------------------------------------------------------------- */
+.ds-is-pending {
+  opacity: 0.62 !important;
+  pointer-events: none !important;
+  transition: opacity 160ms ease !important;
+}
+
+.ds-btn-loading {
+  position: relative;
+  pointer-events: none !important;
+  opacity: 0.85;
+}
+
+.ds-btn-loading::after {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  vertical-align: -2px;
+  animation: dsSpin 650ms linear infinite;
+}
+
+.ds-sync-pill {
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  z-index: 9500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #111827;
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(17, 24, 39, 0.22);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.ds-sync-pill.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ds-sync-pill-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #FFFFFF;
+  animation: dsSpin 650ms linear infinite;
+}
+
+/* --------------------------------------------------------------------------
+   3. CLS Optimization (Stable Aspect Ratios & Reserved Dimensions)
+   -------------------------------------------------------------------------- */
+.befurbe-card .product-img-wrap {
+  aspect-ratio: 1 / 1;
+  contain: layout style;
+}
+
+.bento-cat-media {
+  contain: layout style;
+}
+
+.offers-carousel-wrap,
+#offers-carousel-section .offer-slide {
+  contain: layout style;
+}
+
+.pdp-gallery-main,
+.pdp-main-img-wrap {
+  aspect-ratio: 1 / 1;
+  contain: layout style;
+}
+
+.admin-kpi-card {
+  min-height: 82px;
+}
+
+.admin-kpi-value {
+  min-height: 1.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+img.ds-img-fade {
+  transition: opacity 220ms ease;
+}
+
+/* --------------------------------------------------------------------------
+   4. Professional Empty States (Consistent Across Storefront & Admin)
+   -------------------------------------------------------------------------- */
+.ds-empty-state {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2.75rem 1.5rem;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px dashed #D1D5DB;
+  animation: dsFadeUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ds-empty-state.compact {
+  padding: 2rem 1.15rem;
+  border-radius: 12px;
+  border-style: solid;
+  border-color: #E5E7EB;
+  background: #F9FAFB;
+}
+
+.ds-empty-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #FEF2F2;
+  color: #ED2024;
+  border: 1px solid #FECACA;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+  flex-shrink: 0;
+}
+
+.ds-empty-state.compact .ds-empty-icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 0.75rem;
+}
+
+.ds-empty-icon svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.85;
+}
+
+.ds-empty-title {
+  font-family: var(--font-heading, 'Manrope', sans-serif);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #111111;
+  margin: 0 0 0.35rem 0;
+  line-height: 1.3;
+}
+
+.ds-empty-state.compact .ds-empty-title {
+  font-size: 0.98rem;
+}
+
+.ds-empty-desc {
+  font-size: 0.875rem;
+  color: #6B7280;
+  max-width: 400px;
+  line-height: 1.5;
+  margin: 0 0 1.25rem 0;
+}
+
+.ds-empty-state.compact .ds-empty-desc {
+  font-size: 0.82rem;
+  margin-bottom: 0.95rem;
+}
+
+.ds-empty-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.ds-empty-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 1.15rem;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1.5px solid #ED2024;
+  background: #ED2024;
+  color: #FFFFFF;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 140ms ease;
+}
+
+.ds-empty-btn:hover {
+  background: #C8191D;
+  border-color: #C8191D;
+}
+
+.ds-empty-btn.secondary {
+  background: #FFFFFF;
+  color: #111111;
+  border-color: #D1D5DB;
+}
+
+.ds-empty-btn.secondary:hover {
+  background: #F3F4F6;
+  border-color: #9CA3AF;
+}
+
+/* --------------------------------------------------------------------------
+   5. Smooth Modal, Drawer, Tab & Dropdown Transitions
+   -------------------------------------------------------------------------- */
+.admin-dropdown-menu.show {
+  animation: dsFadeUp 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.admin-body .modal-backdrop.active .admin-cancel-modal-box,
+body.admin-body .modal-backdrop.active .modal-content {
+  animation: dsFadeUp 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* --------------------------------------------------------------------------
+   6. Universal Responsive Grid & Table Safety (320px → 1440px+)
+   -------------------------------------------------------------------------- */
+.admin-table-wrap,
+.table-responsive-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Desktop 1440px+ */
+@media (min-width: 1440px) {
+  .container {
+    max-width: 1400px;
+  }
+}
+
+/* Laptop 1024px–1439px */
+@media (max-width: 1439px) and (min-width: 1024px) {
+  #bestsellers-grid,
+  .befurbe-product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Tablet 768px–1023px */
+@media (max-width: 1023px) and (min-width: 768px) {
+  #bestsellers-grid,
+  .befurbe-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ds-skeleton-pdp-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile 320px–767px */
+@media (max-width: 767px) {
+  .ds-skeleton-pdp-wrap {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .ds-skeleton-subcat-img {
+    height: 145px;
+  }
+
+  .ds-empty-state {
+    padding: 2rem 1rem;
+  }
+
+  .btn,
+  .btn-primary,
+  .btn-terracotta,
+  .btn-admin-outline,
+  .ds-empty-btn,
+  .catalog-sort-select,
+  .sort-select {
+    min-height: 40px;
+  }
+
+  .admin-table-wrap table {
+    min-width: 680px;
+  }
+}
+
+/* Ultra-narrow mobile (320px–359px) */
+@media (max-width: 359px) {
+  #bestsellers-grid,
+  .befurbe-product-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .bento-categories-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .bento-cat-card--featured {
+    grid-column: span 1 !important;
+  }
+
+  .catalog-sort-wrap,
+  .catalog-toolbar-right {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Accessibility: Reduced Motion Support
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ds-skeleton {
+    animation: none !important;
+    background: #ECEEF1 !important;
+  }
+}

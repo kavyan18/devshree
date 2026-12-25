@@ -21,6 +21,7 @@ import {
   formatCartItemSummary
 } from './cart.js';
 import { openQuickOptionsModal } from './quick-options-modal.js';
+import { renderEmptyStateHtml, renderProductGridSkeletons } from './ux-helpers.js';
 import { toggleWishlist, isInWishlist, getWishlistCount, initWishlistBadge } from './wishlist.js';
 import {
   registerCustomer,
@@ -653,13 +654,13 @@ function filterProductsByQuery(query, category) {
   const section = document.getElementById('bestsellers-grid');
   if (section) {
     if (matched.length === 0) {
-      section.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; background: #FFF; border-radius: var(--radius-md); border: 1px dashed var(--color-border);">
-          <p style="font-size: 1.1rem; color: var(--color-navy); font-weight: 600; margin-bottom: 0.5rem;">No products found matching "${escapeHTML(query)}"</p>
-          <p style="color: var(--color-text-secondary); font-size: 0.9rem; margin-bottom: 1.25rem;">Try searching for generic terms like "Switch", "Padlock", "Valve", or "Emulsion".</p>
-          <button id="reset-search-btn" class="btn btn-outline btn-sm">Reset Search Results</button>
-        </div>
-      `;
+      section.innerHTML = `<div style="grid-column: 1 / -1;">${renderEmptyStateHtml({
+        icon: 'search',
+        title: `No products found matching "${query}"`,
+        description: 'Try searching for terms like "Switch", "Padlock", "Valve", or "Emulsion".',
+        actionLabel: 'Clear Search & Filters',
+        actionId: 'reset-search-btn'
+      })}</div>`;
       document.getElementById('reset-search-btn')?.addEventListener('click', () => {
         const input = document.getElementById('master-search-input');
         const catSelect = document.getElementById('search-cat-select');
@@ -2743,17 +2744,15 @@ function renderCartDrawerContent() {
   if (!itemsContainer) return;
 
   if (cart.length === 0) {
-    itemsContainer.innerHTML = `
-      <div style="text-align: center; padding: 3rem 1rem; color: var(--color-text-secondary);">
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; color: #CBD5E1;">
-          <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle>
-          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-        </svg>
-        <p style="font-weight: 700; color: var(--color-navy); font-size: 1.05rem; margin-bottom: 0.35rem;">Your Cart is Empty</p>
-        <p style="font-size: 0.85rem; margin-bottom: 1.5rem;">Explore top electrical switches, wire bundles, pipes, and paints.</p>
-        <a href="#categories-section" class="btn btn-outline btn-sm" id="cart-drawer-shop-now">Browse Categories</a>
-      </div>
-    `;
+    itemsContainer.innerHTML = renderEmptyStateHtml({
+      icon: 'cart',
+      title: 'Your Cart is Empty',
+      description: 'Explore top hardware fittings, electrical switches, pipes, paints, and laminates.',
+      actionLabel: 'Continue Shopping',
+      actionHref: '#top-categories-bar-section',
+      actionId: 'cart-drawer-shop-now',
+      compact: true
+    });
     itemsContainer.querySelector('#cart-drawer-shop-now')?.addEventListener('click', () => {
       document.getElementById('cart-drawer-backdrop')?.classList.remove('active');
       document.body.style.overflow = '';

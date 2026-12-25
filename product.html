@@ -21,8 +21,9 @@
     rel="stylesheet" />
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="assets/css/styles.css?v=2.8.4" />
-  <link rel="stylesheet" href="assets/css/responsive.css" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=2.8.8" />
+  <link rel="stylesheet" href="assets/css/responsive.css?v=2.8.5" />
+  <link rel="stylesheet" href="assets/css/ux-polish.css?v=1.0.0" />
 
   <style>
     .pdp-container {
@@ -1141,7 +1142,7 @@
 
       if (!body) return;
       if (cart.length === 0) {
-        body.innerHTML = `<div style="text-align:center;padding:3rem 1rem;color:var(--color-text-secondary);"><p style="font-weight:700;font-size:1rem;margin-bottom:0.35rem;">Your Cart is Empty</p><p style="font-size:0.85rem;">Add this item or browse our trade catalog.</p></div>`;
+        body.innerHTML = `<div class="ds-empty-state compact"><div class="ds-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg></div><h3 class="ds-empty-title">Your Cart is Empty</h3><p class="ds-empty-desc">Add this item or browse our trade catalog to get started.</p><div class="ds-empty-actions"><a href="index.html#bestsellers-section" class="ds-empty-btn">Continue Shopping</a></div></div>`;
         return;
       }
 

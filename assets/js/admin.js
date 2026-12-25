@@ -43,6 +43,7 @@ import {
   checkIsUserAdmin
 } from './auth.js';
 import { formatINR, showToast, escapeHTML, getStorage, setStorage } from './utils.js';
+import { renderEmptyStateHtml, renderTableSkeletonRows, withOptimisticUpdate } from './ux-helpers.js';
 import { showSafeErrorToast } from './error-handler.js';
 import { sanitizeAndOptimizeImage, verifyStorageIsolation } from './file-validator.js';
 import { MOCK_PRODUCTS } from './mock-data.js';
@@ -1452,43 +1453,53 @@ function editProduct(prod) {
  */
 async function removeProduct(prodId) {
   const prod = allProducts.find(p => p.id === prodId);
-  const name = prod ? prod.name : 'this item';
+  if (!prod) return;
+  const name = prod.name || 'this item';
 
   if (!confirm(`Are you sure you want to remove "${name}" from your store?`)) {
     return;
   }
 
-  try {
-    if (isSupabaseConfigured) {
-      try {
+  const prevProducts = allProducts.slice();
+  const prevDeletedIds = getStorage('devshree_deleted_product_ids', []).slice();
+
+  await withOptimisticUpdate({
+    key: `delete-product:${prodId}`,
+    label: `Removing "${name}"...`,
+    applyOptimistic: () => {
+      allProducts = allProducts.filter(p => p.id !== prodId);
+      const nextDeleted = prevDeletedIds.includes(prodId) ? prevDeletedIds : [...prevDeletedIds, prodId];
+      setStorage('devshree_deleted_product_ids', nextDeleted);
+      syncProductsCache();
+      updateKpis();
+      applyTableFilters();
+    },
+    request: async () => {
+      if (isSupabaseConfigured) {
         await deleteProductFromSupabase(prodId);
-      } catch (sbErr) {
-        console.warn('[Admin] Supabase delete product fallback:', sbErr);
       }
-    }
-
-    if (db) {
-      try {
-        await deleteDoc(doc(db, 'products', prodId));
-      } catch (err) {
-        console.warn('[Admin] Firestore delete error:', err);
+      if (db) {
+        try {
+          await deleteDoc(doc(db, 'products', prodId));
+        } catch (err) {
+          console.warn('[Admin] Firestore delete error:', err);
+        }
       }
+    },
+    onSuccess: () => {
+      showToast(`Removed "${name}" from products.`, 'info');
+    },
+    rollback: () => {
+      allProducts = prevProducts;
+      setStorage('devshree_deleted_product_ids', prevDeletedIds);
+      syncProductsCache();
+      updateKpis();
+      applyTableFilters();
+    },
+    onError: (err) => {
+      showSafeErrorToast(err, `Failed to remove "${name}". Restored in your catalog.`);
     }
-
-    const deletedIds = getStorage('devshree_deleted_product_ids', []);
-    if (!deletedIds.includes(prodId)) {
-      deletedIds.push(prodId);
-      setStorage('devshree_deleted_product_ids', deletedIds);
-    }
-
-    allProducts = allProducts.filter(p => p.id !== prodId);
-    syncProductsCache();
-    updateKpis();
-    applyTableFilters();
-    showToast(`Removed "${name}" from products.`, 'info');
-  } catch (err) {
-    showSafeErrorToast(err, 'Unable to remove product. Please try again.');
-  }
+  });
 }
 
 /**
@@ -1630,13 +1641,26 @@ function renderProductsTable(products = null) {
   if (list.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="8" style="text-align:center;padding:2.5rem;color:var(--admin-text-secondary);">
-          <div style="font-size:1.75rem;margin-bottom:0.5rem;">📦</div>
-          <div style="font-weight:700;color:var(--admin-text-main);margin-bottom:0.25rem;">No products found</div>
-          <span style="font-size:0.8rem;">${isLowStockFilterActive ? 'No items are currently at or below low stock alert levels.' : 'No items match your search or category filter.'}</span>
+        <td colspan="8" style="padding:1rem;">
+          ${renderEmptyStateHtml({
+            icon: 'products',
+            title: isLowStockFilterActive ? 'All stock levels look healthy' : 'No products found',
+            description: isLowStockFilterActive
+              ? 'No items are currently at or below your low stock alert threshold.'
+              : 'No items match your current search or category filter.',
+            actionLabel: isLowStockFilterActive ? 'Show All Products' : 'Add Product',
+            actionId: isLowStockFilterActive ? 'btn-empty-clear-low-stock' : 'btn-empty-add-product',
+            compact: true
+          })}
         </td>
       </tr>
     `;
+    tbody.querySelector('#btn-empty-clear-low-stock')?.addEventListener('click', () => {
+      document.getElementById('btn-clear-low-stock-filter')?.click();
+    });
+    tbody.querySelector('#btn-empty-add-product')?.addEventListener('click', () => {
+      document.getElementById('btn-header-add-product')?.click();
+    });
     return;
   }
 
@@ -2312,13 +2336,21 @@ function renderOrdersTable(data = null) {
   if (orders.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" style="text-align:center;padding:2.5rem;color:var(--admin-text-secondary);">
-          <div style="font-size:1.75rem;margin-bottom:0.5rem;">📋</div>
-          <div style="font-weight:700;color:var(--admin-text-main);margin-bottom:0.25rem;">No orders found</div>
-          <span style="font-size:0.8rem;">No customer orders match the current filter.</span>
+        <td colspan="7" style="padding:1rem;">
+          ${renderEmptyStateHtml({
+            icon: 'orders',
+            title: 'No orders yet',
+            description: 'Customer orders matching this status filter will appear here in real time.',
+            actionLabel: 'View All Orders',
+            actionId: 'btn-empty-reset-orders',
+            compact: true
+          })}
         </td>
       </tr>
     `;
+    tbody.querySelector('#btn-empty-reset-orders')?.addEventListener('click', () => {
+      document.querySelector('.admin-pill-btn[data-status="All"]')?.click();
+    });
     return;
   }
 
@@ -2421,11 +2453,30 @@ function renderOrdersTable(data = null) {
       }
 
       if (id) {
-        await updateOrderStatus(id, val);
-        match.orderStatus = val;
-        showToast(`Order status updated to "${val}"`, 'success');
-        renderOrdersTable();
-        updateKpis();
+        const previousStatus = match.orderStatus || 'Confirmed';
+        const rowEl = select.closest('tr');
+        await withOptimisticUpdate({
+          key: `order-status:${id}`,
+          label: `Updating order to ${val}...`,
+          pendingEl: rowEl,
+          applyOptimistic: () => {
+            match.orderStatus = val;
+            renderOrdersTable();
+            updateKpis();
+          },
+          request: () => updateOrderStatus(id, val),
+          onSuccess: () => {
+            showToast(`Order status updated to "${val}"`, 'success');
+          },
+          rollback: () => {
+            match.orderStatus = previousStatus;
+            renderOrdersTable();
+            updateKpis();
+          },
+          onError: (err) => {
+            showToast(err?.message || 'Could not update order status. Reverted.', 'error');
+          }
+        });
       }
     });
   });
@@ -3076,8 +3127,13 @@ function renderCustomersDirectory() {
   if (customerMap.size === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="5" style="text-align:center; padding:2rem; color:var(--admin-text-secondary);">
-          No registered customer orders recorded yet. New customer orders will automatically appear here.
+        <td colspan="5" style="padding:1rem;">
+          ${renderEmptyStateHtml({
+            icon: 'customers',
+            title: 'No customers yet',
+            description: 'Registered customers and contractor buyers will automatically appear here once orders are placed.',
+            compact: true
+          })}
         </td>
       </tr>
     `;
