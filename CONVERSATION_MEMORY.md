@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `ac9cf6a6da23a42b4008f464e1bfab785394253a` (`ac9cf6a`)
+- **Latest Remote Commit:** `6d7714f2745a22ce71b4ee4b36b914bb00a89c51` (`6d7714f`)
 
 ---
 
@@ -1251,6 +1251,13 @@
 
 ---
 
+### Session Turn 68: Bumped Cache-Busting Version (`?v=2.9.3`) Across Storefront for Immediate Live Rollout
+- **User Request:** Ensure the removed `⚡ Quick` / `+ ADD` buttons and new Befurbe PDP layout appear immediately on the live website and push to GitHub.
+- **Changes Made:** Bumped `?v=2.9.3` on `home.js` (`index.html`, `product.html`, `assets/js/category.js`), `category.js` (`category.html`), and `product-configurator.js` (`product.html`) so every visitor browser bypasses the `max-age=86400` cache immediately.
+- **Pending Push:** Pushing immediately via `scratch/push_all_to_github.js`.
+
+---
+
 ### Session Turn 66: Befurbe-Style PDP Product Name & Big Price Card (Mobile + Laptop)
 - **User Request:** Match the Befurbe reference screenshot (`media_1798360526464_31d23bf4.jpg`) for PDP text, product name, and **BIG bold price on both mobile and laptop**.
 - **Changes Made:**
@@ -1266,6 +1273,13 @@
 
 ---
 
+### Session Turn 68: Bumped Cache-Busting Version (`?v=2.9.3`) Across Storefront for Immediate Live Rollout
+- **User Request:** Ensure the removed `⚡ Quick` / `+ ADD` buttons and new Befurbe PDP layout appear immediately on the live website and push to GitHub.
+- **Changes Made:** Bumped `?v=2.9.3` on `home.js` (`index.html`, `product.html`, `assets/js/category.js`), `category.js` (`category.html`), and `product-configurator.js` (`product.html`) so every visitor browser bypasses the `max-age=86400` cache immediately.
+- **Pending Push:** Pushing immediately via `scratch/push_all_to_github.js`.
+
+---
+
 ### Session Turn 67: Removed `⚡ Quick`, `+ ADD`, and `+ Options` Buttons from All Products
 - **User Request:** *"remove this quik and add button i don't want in all the product"* (screenshot of `⚡ Quick` and `+ ADD` pills).
 - **Changes Made:**
@@ -1274,6 +1288,13 @@
   - [product.html](file:///d:/e-commers%20website/product.html): Removed the `⚡ Quick` badge above the product title (keeping the clean right-aligned `♡` Wishlist button).
 - **Verification:** Zero remaining matches across `index.html`, `category.html`, `product.html`, `home.js`, and `category.js`. `node --check` passed, all **14/14 test suites passed**, and synced to `github_ready_folder` and `devshree_live_store`.
 - **Pushed to GitHub** in commit `ac9cf6a` (`ac9cf6a6da23a42b4008f464e1bfab785394253a`, 8 files updated).
+
+---
+
+### Session Turn 68: Bumped Cache-Busting Version (`?v=2.9.3`) Across Storefront for Immediate Live Rollout
+- **User Request:** Ensure the removed `⚡ Quick` / `+ ADD` buttons and new Befurbe PDP layout appear immediately on the live website and push to GitHub.
+- **Changes Made:** Bumped `?v=2.9.3` on `home.js` (`index.html`, `product.html`, `assets/js/category.js`), `category.js` (`category.html`), and `product-configurator.js` (`product.html`) so every visitor browser bypasses the `max-age=86400` cache immediately.
+- **Pending Push:** Pushing immediately via `scratch/push_all_to_github.js`.
 
 ---
 
@@ -1296,3 +1317,12 @@
 
 ### Session Turn 68: Bumped Cache-Busting Version (`?v=2.9.3`) Across Storefront
 - Bumped `?v=2.9.3` on `home.js` (`index.html`, `product.html`, `assets/js/category.js`), `category.js` (`category.html`), and `product-configurator.js` (`product.html`) so every visitor browser bypasses the 24-hour cache and immediately sees the removed `? Quick` / `+ ADD` buttons and new Befurbe PDP layout.
+
+---
+
+### Session Turn 69: Fixed Duplicate `toggleWishlist` Import Crashing `product.html`
+- **User Report:** *"product is not load solve this"* (screenshot stuck on `Loading Product Specifications...`).
+- **Root Cause:** Duplicate import of `toggleWishlist` at lines 904–905 of [product.html](file:///d:/e-commers%20website/product.html) (`SyntaxError: Identifier 'toggleWishlist' has already been declared`), crashing the entire PDP module script.
+- **Fix Applied:** Removed the duplicate line in [product.html](file:///d:/e-commers%20website/product.html).
+- **Verification:** `node --check` passed on **all inline `<script type="module">` blocks** across `index.html`, `product.html` (both modules), and `catalogs.html`. Verified real execution in headless Edge (`loadPDP()` ran + live shipping banner hydrated). All **14/14 test suites pass**; synced to `github_ready_folder` and `devshree_live_store`.
+- **NOT pushed to GitHub** (awaiting explicit user request).
