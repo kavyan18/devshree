@@ -848,7 +848,15 @@
     border-radius: 8px !important;
   }
   .deals-rail-card-img-wrap {
-    height: 105px !important;
+    height: 145px !important;
+    padding: 0.5rem !important;
+  }
+  .deals-rail-card-img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 96% !important;
+    max-height: 96% !important;
+    object-fit: contain !important;
   }
   .deals-rail-card-title {
     font-size: 0.75rem !important;
@@ -1831,8 +1839,9 @@
   }
 
   .category-product-grid .product-img-wrap {
-    height: 140px !important;
-    max-height: 140px !important;
+    height: 185px !important;
+    max-height: 185px !important;
+    padding: 0.55rem !important;
   }
 
   /* Befurbe-Inspired Bento Categories & 5-Col -> 2-Col Mobile Grid */
@@ -2088,8 +2097,8 @@
   }
 
   .befurbe-card .product-img-wrap {
-    height: 170px !important;
-    padding: 2.1rem 0.45rem 2.3rem !important;
+    height: 195px !important;
+    padding: 0.65rem 0.5rem !important;
     margin-bottom: 0.45rem !important;
   }
 
@@ -2117,8 +2126,10 @@
   }
 
   .befurbe-card .product-img {
-    max-height: 100% !important;
-    max-width: 100% !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 96% !important;
+    max-width: 96% !important;
     object-fit: contain !important;
   }
 

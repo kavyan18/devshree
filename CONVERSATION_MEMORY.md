@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `6d7714f2745a22ce71b4ee4b36b914bb00a89c51` (`6d7714f`)
+- **Latest Remote Commit:** `cfb6863252eddd730e994bae362d8af23f70b49d` (`cfb6863`)
 
 ---
 
@@ -1325,4 +1325,17 @@
 - **Root Cause:** Duplicate import of `toggleWishlist` at lines 904–905 of [product.html](file:///d:/e-commers%20website/product.html) (`SyntaxError: Identifier 'toggleWishlist' has already been declared`), crashing the entire PDP module script.
 - **Fix Applied:** Removed the duplicate line in [product.html](file:///d:/e-commers%20website/product.html).
 - **Verification:** `node --check` passed on **all inline `<script type="module">` blocks** across `index.html`, `product.html` (both modules), and `catalogs.html`. Verified real execution in headless Edge (`loadPDP()` ran + live shipping banner hydrated). All **14/14 test suites pass**; synced to `github_ready_folder` and `devshree_live_store`.
+- **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 70: Uniform Product Image Sizing & Big Mobile Product Photos
+- **User Request:** Small product images appeared tiny inside large PDP/card frames (`media_1798363706367_5b9b098e.jpg`). Requested: (1) any photo uploaded by admin displays in one consistent size, (2) all product images appear big on mobile.
+- **Root Cause:** `.pdp-main-image`, `.category-product-grid .product-img`, and `.deals-rail-card-img` used `max-width`/`max-height` without `width: 100%; height: 100%;` (leaving small source photos tiny), mobile `.befurbe-card .product-img-wrap` still had legacy `2.1rem/2.3rem` top/bottom padding from removed pills, and `compressImageFileToDataUrl()` only downscaled without normalizing onto a square studio canvas.
+- **Fixes Applied:**
+  - [product.html](file:///d:/e-commers%20website/product.html): `.pdp-main-image` now fills `width: 100%; height: 100%; max-width/height: 92%; object-fit: contain;` (`96%` inside `360px` tall frame on mobile).
+  - [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css): Forced uniform `width: 100%; height: 100%; object-fit: contain;` on `.category-product-grid .product-img`, `.deals-rail-card-img`, and bumped `.product-img` to `92%`.
+  - [assets/css/responsive.css](file:///d:/e-commers%20website/assets/css/responsive.css): Expanded mobile product image frames (`.befurbe-card` `195px` with `0.65rem` padding, `.category-product-grid` `185px`, `.deals-rail-card-img-wrap` `145px`) with `width/height: 100%` `object-fit: contain`.
+  - [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js): Upgraded `compressImageFileToDataUrl()` to normalize **every** uploaded photo (tiny or large) onto a crisp uniform **`800×800` white studio square WebP** canvas (`90%` inner fit, high-quality smoothing, JPEG fallback).
+  - Bumped CSS to `?v=2.9.4` in `index.html`, `category.html`, `product.html` and `admin.js?v=2.9.4` in `admin.html`.
 - **NOT pushed to GitHub** (awaiting explicit user request).

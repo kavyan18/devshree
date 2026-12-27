@@ -21,8 +21,8 @@
     rel="stylesheet" />
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="assets/css/styles.css?v=2.8.8" />
-  <link rel="stylesheet" href="assets/css/responsive.css?v=2.8.5" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=2.9.4" />
+  <link rel="stylesheet" href="assets/css/responsive.css?v=2.9.4" />
   <link rel="stylesheet" href="assets/css/ux-polish.css?v=1.0.0" />
 
   <style>
@@ -64,8 +64,10 @@
     }
 
     .pdp-main-image {
-      max-width: 90%;
-      max-height: 90%;
+      width: 100%;
+      height: 100%;
+      max-width: 92%;
+      max-height: 92%;
       object-fit: contain;
       transition: transform 0.3s ease;
     }
@@ -343,7 +345,16 @@
       }
 
       .pdp-main-image-wrap {
-        height: 280px;
+        height: 360px !important;
+        padding: 0.75rem;
+      }
+
+      .pdp-main-image {
+        width: 100%;
+        height: 100%;
+        max-width: 96%;
+        max-height: 96%;
+        object-fit: contain;
       }
 
       .pdp-share-bar {

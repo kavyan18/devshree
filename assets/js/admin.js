@@ -192,10 +192,11 @@ function syncProductsCache() {
 
 /**
  * Ultra-fast browser-side image compression using HTML5 Canvas.
- * Automatically downscales camera/phone photos to max 640px and encodes to next-gen WebP (~35KB).
- * Reduces network egress bandwidth by over 99%, allowing thousands of products on the free tier!
+ * Automatically normalizes any uploaded photo (tiny OR huge) onto a uniform square
+ * white studio canvas (default 800x800) and encodes to next-gen WebP (~35KB).
+ * Every product displays at one consistent crisp size across desktop and mobile!
  */
-export function compressImageFileToDataUrl(file, maxDimension = 640, quality = 0.82) {
+export function compressImageFileToDataUrl(file, maxDimension = 800, quality = 0.82) {
   return new Promise((resolve) => {
     if (!file || !(file instanceof Blob)) {
       resolve('');
@@ -206,23 +207,26 @@ export function compressImageFileToDataUrl(file, maxDimension = 640, quality = 0
       const img = new Image();
       img.onload = () => {
         try {
-          let width = img.width;
-          let height = img.height;
-          if (width > maxDimension || height > maxDimension) {
-            if (width > height) {
-              height = Math.round((height * maxDimension) / width);
-              width = maxDimension;
-            } else {
-              width = Math.round((width * maxDimension) / height);
-              height = maxDimension;
-            }
-          }
+          const canvasSize = Math.max(300, Math.min(1200, Math.round(maxDimension)));
           const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
+          canvas.width = canvasSize;
+          canvas.height = canvasSize;
           const ctx = canvas.getContext('2d');
           if (ctx) {
-            ctx.drawImage(img, 0, 0, width, height);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvasSize, canvasSize);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+
+            // Fit uniformly inside 90% of square studio canvas (upscales tiny images, downscales large ones)
+            const innerSize = canvasSize * 0.90;
+            const scale = Math.min(innerSize / Math.max(1, img.width), innerSize / Math.max(1, img.height));
+            const drawW = Math.round(img.width * scale);
+            const drawH = Math.round(img.height * scale);
+            const drawX = Math.round((canvasSize - drawW) / 2);
+            const drawY = Math.round((canvasSize - drawH) / 2);
+            ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
             let result = '';
             try {
               result = canvas.toDataURL('image/webp', quality);
@@ -995,7 +999,7 @@ function initProductForm() {
     let optimizedDataUrl = '';
     let uploadBlob = file;
     try {
-      optimizedDataUrl = await compressImageFileToDataUrl(file, 640, 0.82);
+      optimizedDataUrl = await compressImageFileToDataUrl(file, 800, 0.82);
       if (optimizedDataUrl) {
         if (previewImg) previewImg.src = optimizedDataUrl;
         if (hiddenImgInput) hiddenImgInput.value = optimizedDataUrl;
