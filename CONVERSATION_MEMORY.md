@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `1a8fdb6c5bf036c86767560941cc9600b7b70a1d` (`1a8fdb6`)
+- **Latest Remote Commit:** `ac9cf6a6da23a42b4008f464e1bfab785394253a` (`ac9cf6a`)
 
 ---
 
@@ -1247,7 +1247,7 @@
   - [assets/js/products.js](file:///d:/e-commers%20website/assets/js/products.js): Removed duplicate `image` column, added `META_PRODUCT_SELECT` automatic fallback so all 55 real products always render, and skipped oversized Base64 (>100 KB) when writing to `localStorage`.
   - [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js) & [admin.html](file:///d:/e-commers%20website/admin.html): Bumped `?v=2.9.2`.
   - All **14/14 test suites passed** and synced to `github_ready_folder` and `devshree_live_store`.
-- **NOT pushed to GitHub** (awaiting explicit user request).
+- **Pushed to GitHub** in commit `ac9cf6a` (`ac9cf6a6da23a42b4008f464e1bfab785394253a`, 8 files updated).
 
 ---
 
@@ -1262,7 +1262,7 @@
     - Tightened mobile responsive rules (`@media (max-width: 900px)` / `600px`) on `.pdp-grid`, `.pdp-gallery-card`, `.pdp-share-bar`, and `.site-header` so nothing overflows.
   - [assets/js/product-configurator.js](file:///d:/e-commers%20website/assets/js/product-configurator.js): Updated dynamic variant switching to keep `MRP ₹...` stacked line formatting and clean `✓ In Stock` display synced.
 - **Verification:** Visually inspected both mobile (`500×1020`, `<600px` breakpoint) and laptop (`1366×860`) screenshots in headless Microsoft Edge — zero clipping, crisp layout matching Befurbe reference. All **14/14 test suites passed** (`npm.cmd test`), synced to `github_ready_folder` and `devshree_live_store`.
-- **NOT pushed to GitHub** (awaiting explicit user request).
+- **Pushed to GitHub** in commit `ac9cf6a` (`ac9cf6a6da23a42b4008f464e1bfab785394253a`, 8 files updated).
 
 ---
 
@@ -1273,7 +1273,7 @@
   - [index.html](file:///d:/e-commers%20website/index.html): Removed all 12 static `product-speed-pill` / `product-quick-add-btn` (`⚡ Quick` & `+ ADD`) elements from the 6 pre-rendered product cards.
   - [product.html](file:///d:/e-commers%20website/product.html): Removed the `⚡ Quick` badge above the product title (keeping the clean right-aligned `♡` Wishlist button).
 - **Verification:** Zero remaining matches across `index.html`, `category.html`, `product.html`, `home.js`, and `category.js`. `node --check` passed, all **14/14 test suites passed**, and synced to `github_ready_folder` and `devshree_live_store`.
-- **NOT pushed to GitHub** (awaiting explicit user request).
+- **Pushed to GitHub** in commit `ac9cf6a` (`ac9cf6a6da23a42b4008f464e1bfab785394253a`, 8 files updated).
 
 ---
 
@@ -1291,3 +1291,8 @@
 2. **Never push to GitHub without explicit user approval** (ask first or follow explicit user command).
 3. **Preserve the 0ms instant preview engine** in admin forms.
 4. **When you finish significant work**, append the updates to Section 2 and update Section 3 & 4 of this file.
+
+---
+
+### Session Turn 68: Bumped Cache-Busting Version (`?v=2.9.3`) Across Storefront
+- Bumped `?v=2.9.3` on `home.js` (`index.html`, `product.html`, `assets/js/category.js`), `category.js` (`category.html`), and `product-configurator.js` (`product.html`) so every visitor browser bypasses the 24-hour cache and immediately sees the removed `? Quick` / `+ ADD` buttons and new Befurbe PDP layout.
