@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `630d3038d0cd8ecd924e71559d1e6fe39671e623` (`630d303`)
+- **Latest Remote Commit:** `1a8fdb6c5bf036c86767560941cc9600b7b70a1d` (`1a8fdb6`)
 
 ---
 
@@ -1230,17 +1230,59 @@
   - [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js): Calls `fetchProducts({ forceRefresh: true, allowMockFallback: false })`, strips any cached `MOCK_PRODUCTS` IDs from `localStorage`, and imports `./products.js?v=2.9.1`.
   - [admin.html](file:///d:/e-commers%20website/admin.html): Bumped script tag to `assets/js/admin.js?v=2.9.1` to bust the `.exe` cache immediately.
 - **Verification:** `node --check` passed, `npm.cmd test` passed **14/14 suites**, synced to `github_ready_folder` and `devshree_live_store`.
-- **NOT pushed to GitHub** (awaiting explicit user confirmation).
+- **Pushed to GitHub** in commit `1a8fdb6` (`1a8fdb6c5bf036c86767560941cc9600b7b70a1d`, 4 files updated).
+
+---
+
+### Session Turn 65: Found Exact Two 3 MB PNG Base64 Products Causing 12 MB Stall & `0` Products in `.exe`
+- **User Report:** *"it don't show any produts it wll show 0 in .exe file"*
+- **Verified Live Root Cause:**
+  1. Selecting both `image_url` and `image` pulled **`11.96 MB`** (`12,545,533` bytes) for just 55 rows (`10.7–28 s`).
+  2. Exact bloated Base64 products:
+     - **`PLY H/W 18MM (8X4)`** (`prod-1795431037816`) — **`3,035 KB` PNG** in `image_url` + **`3,035 KB`** in `image` = **`6.07 MB`**.
+     - **`PLY H/W 18MM (6X4)`** (`prod-1795431637256`) — **`3,035 KB` PNG** in `image_url` + **`3,035 KB`** in `image` = **`6.07 MB`**.
+     - `NAIL` (`prod-1795447345318`) — `34 KB` WebP.
+  3. Live benchmark: `BASE_PRODUCT_SELECT` (no dup `image`) = `6,121 KB` (`12,360 ms`), `META_PRODUCT_SELECT` = **`11 KB` (`2,823 ms`)** — **556× smaller**.
+- **Fixes Applied:**
+  - [assets/js/products.js](file:///d:/e-commers%20website/assets/js/products.js): Removed duplicate `image` column, added `META_PRODUCT_SELECT` automatic fallback so all 55 real products always render, and skipped oversized Base64 (>100 KB) when writing to `localStorage`.
+  - [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js) & [admin.html](file:///d:/e-commers%20website/admin.html): Bumped `?v=2.9.2`.
+  - All **14/14 test suites passed** and synced to `github_ready_folder` and `devshree_live_store`.
+- **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 66: Befurbe-Style PDP Product Name & Big Price Card (Mobile + Laptop)
+- **User Request:** Match the Befurbe reference screenshot (`media_1798360526464_31d23bf4.jpg`) for PDP text, product name, and **BIG bold price on both mobile and laptop**.
+- **Changes Made:**
+  - [product.html](file:///d:/e-commers%20website/product.html):
+    - Added top **`⚡ Quick`** pill + rounded square **`♡` Wishlist** toggle button wired to `isInWishlist` / `toggleWishlist`.
+    - Styled `.pdp-title` crisp bold uppercase charcoal (`clamp(1.38rem, 2.2vw, 1.9rem)`, `font-weight: 800`, `#111111`).
+    - Redesigned `.pdp-pricing-card` into the exact stacked Befurbe hierarchy: **BIG red `#pdp-price`** (`clamp(2.15rem, 4.4vw, 2.75rem)` / `2.25rem` mobile, `font-weight: 800`, `#ED2024`), muted strikethrough **`MRP ₹...`**, soft green **`X% OFF`** pill (`#ECFDF5` / `#059669`), green **`You save ₹... (X% off MRP)`**, and **`Price inclusive of GST @ X%`** (preserving collapsible GST breakdown).
+    - Moved dynamic packing/size configurator & clean green `✓ In Stock` indicator directly below the price card.
+    - Tightened mobile responsive rules (`@media (max-width: 900px)` / `600px`) on `.pdp-grid`, `.pdp-gallery-card`, `.pdp-share-bar`, and `.site-header` so nothing overflows.
+  - [assets/js/product-configurator.js](file:///d:/e-commers%20website/assets/js/product-configurator.js): Updated dynamic variant switching to keep `MRP ₹...` stacked line formatting and clean `✓ In Stock` display synced.
+- **Verification:** Visually inspected both mobile (`500×1020`, `<600px` breakpoint) and laptop (`1366×860`) screenshots in headless Microsoft Edge — zero clipping, crisp layout matching Befurbe reference. All **14/14 test suites passed** (`npm.cmd test`), synced to `github_ready_folder` and `devshree_live_store`.
+- **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 67: Removed `⚡ Quick`, `+ ADD`, and `+ Options` Buttons from All Products
+- **User Request:** *"remove this quik and add button i don't want in all the product"* (screenshot of `⚡ Quick` and `+ ADD` pills).
+- **Changes Made:**
+  - [assets/js/home.js](file:///d:/e-commers%20website/assets/js/home.js): Removed `⚡ Quick`, `+ ADD`, and `+ Options` overlays from `createProductCardHtml()` (homepage, category page, and PDP recommendations), the Regular Deals rail, and the mega-menu preview card.
+  - [index.html](file:///d:/e-commers%20website/index.html): Removed all 12 static `product-speed-pill` / `product-quick-add-btn` (`⚡ Quick` & `+ ADD`) elements from the 6 pre-rendered product cards.
+  - [product.html](file:///d:/e-commers%20website/product.html): Removed the `⚡ Quick` badge above the product title (keeping the clean right-aligned `♡` Wishlist button).
+- **Verification:** Zero remaining matches across `index.html`, `category.html`, `product.html`, `home.js`, and `category.js`. `node --check` passed, all **14/14 test suites passed**, and synced to `github_ready_folder` and `devshree_live_store`.
+- **NOT pushed to GitHub** (awaiting explicit user request).
 
 ---
 
 ## 4. Where the Last Conversation Stopped
-- **Last Completed Task:** Fixed the `4.5 s` timeout & `MOCK_PRODUCTS` fallback causing the `.exe` to show demo products ([assets/js/products.js](file:///d:/e-commers%20website/assets/js/products.js), [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js), [admin.html](file:///d:/e-commers%20website/admin.html)). All 14 test suites pass.
+- **Last Completed Task:** Removed all `⚡ Quick`, `+ ADD`, and `+ Options` overlay buttons from all product cards and `product.html`. All 14 test suites pass.
 - **Pending Action:**
-  1. Push Turn 64 fix to GitHub (Vercel auto-deploys).
-  2. Press **Ctrl+Shift+R** (Force Reload) inside the Desktop Admin `.exe`.
-  3. Run SQL migrations `002`, `003`, `004`, and `005_performance_indexes.sql` in **Supabase Dashboard → SQL Editor** (still unrun as verified live).
-  4. Replace the 3 inline Base64 product images to drop load size from **6.11 MB → ~15 KB** and resolve the Supabase Free-tier quota warning.
+  1. Push Turn 65 (`?v=2.9.2` + `11 KB` fallback), Turn 66 (Befurbe PDP big price card), and Turn 67 (Quick/`+ ADD` removal) to GitHub when user says `push`.
+  2. Re-upload **`PLY H/W 18MM (8X4)`** and **`PLY H/W 18MM (6X4)`** in Admin to drop DB payload from **12.14 MB → ~50 KB**.
+  3. Run SQL migrations `002`–`005` in **Supabase Dashboard → SQL Editor**.
 
 ---
 

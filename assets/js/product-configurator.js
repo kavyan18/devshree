@@ -326,8 +326,8 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
     const compareUnit = res.compareAtPrice ? Number(res.compareAtPrice) * state.quantity : null;
     if (mrpEl) {
       if (compareUnit && compareUnit > calc.finalTotal) {
-        mrpEl.textContent = formatINR(compareUnit);
-        mrpEl.style.display = 'inline';
+        mrpEl.textContent = `MRP ${formatINR(compareUnit)}`;
+        mrpEl.style.display = 'block';
       } else {
         mrpEl.textContent = '';
         mrpEl.style.display = 'none';
@@ -369,7 +369,14 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
         stockEl.textContent = `✓ In Stock (${res.stock})`;
       }
     } else if (stockEl) {
-      stockEl.style.display = 'none';
+      stockEl.style.display = 'inline-flex';
+      if (product.isInStock === false && Number(product.stock || 0) <= 0) {
+        stockEl.className = 'pdp-stock-pill out';
+        stockEl.textContent = '✕ Out of Stock';
+      } else {
+        stockEl.className = 'pdp-stock-pill in';
+        stockEl.textContent = '✓ In Stock';
+      }
     }
 
     if (addBtn) {

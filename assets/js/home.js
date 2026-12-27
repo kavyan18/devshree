@@ -824,16 +824,6 @@ export function createProductCardHtml(product) {
             decoding="async"
           />
         </a>
-        <span class="product-speed-pill speed-quick">⚡ Quick</span>
-        ${hasVariants ? `
-          <button type="button" class="product-quick-add-btn product-options-add-btn" data-open-options-id="${escapeHTML(product.id)}" aria-label="Choose options for ${escapeHTML(product.name)}">
-            + Options
-          </button>
-        ` : `
-          <button type="button" class="product-quick-add-btn" data-add-cart-btn data-product-id="${escapeHTML(product.id)}" aria-label="Add ${escapeHTML(product.name)} to cart">
-            + ADD
-          </button>
-        `}
       </div>
 
       <div class="product-body">
@@ -1173,8 +1163,7 @@ function renderAllCategoriesMegaMenu() {
               return `
                 <a href="product.html?id=${encodeURIComponent(p.id)}" class="mega-preview-card">
                   <div class="mega-preview-img-wrap">
-                    <span class="mega-preview-quick">⚡ Quick</span>
-                    <img src="${escapeHTML(p.image || 'assets/images/logo.png')}" alt="${escapeHTML(p.name)}" loading="lazy" />
+                    <img src="${escapeHTML(p.image || 'assets/images/logo.png')}" alt="${escapeHTML(p.name)}" loading="lazy" decoding="async" />
                   </div>
                   <div class="mega-preview-title">${escapeHTML(p.name)}</div>
                   <div class="mega-preview-price">${formatINR(pPrice)}</div>
@@ -1620,14 +1609,8 @@ async function renderDealsRail() {
         <div class="deals-rail-card-img-wrap">
           <a href="product.html?id=${encodeURIComponent(p.id)}" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;text-decoration:none;" aria-label="${escapeHTML(p.name)}">
             <span class="deals-rail-discount-chip ${p.isRegularDeal ? 'regular-deal-chip' : ''}">${escapeHTML(discBadge)}</span>
-            <img src="${escapeHTML(p.image || 'assets/images/logo.png')}" alt="${escapeHTML(p.name)}" class="deals-rail-card-img" loading="lazy" />
+            <img src="${escapeHTML(p.image || 'assets/images/logo.png')}" alt="${escapeHTML(p.name)}" class="deals-rail-card-img" loading="lazy" decoding="async" />
           </a>
-          <span class="product-speed-pill speed-quick">⚡ Quick</span>
-          ${hasVariants ? `
-            <button type="button" class="product-quick-add-btn product-options-add-btn" data-open-options-id="${escapeHTML(p.id)}" aria-label="Choose options for ${escapeHTML(p.name)}">+ Options</button>
-          ` : `
-            <button type="button" class="product-quick-add-btn" data-add-cart-btn data-product-id="${escapeHTML(p.id)}" aria-label="Add ${escapeHTML(p.name)} to cart">+ ADD</button>
-          `}
         </div>
         <div class="deals-rail-card-body">
           <span class="deals-rail-card-cat">${escapeHTML(catLabel)}</span>

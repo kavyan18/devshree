@@ -10,7 +10,7 @@ import {
   seedFirestoreCatalog,
   saveProductToSupabase,
   deleteProductFromSupabase
-} from './products.js?v=2.9.1';
+} from './products.js?v=2.9.2';
 import {
   getSupabaseClient,
   isSupabaseConfigured,
