@@ -889,7 +889,6 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
       <div style="font-size:0.84rem;margin-top:4px;color:var(--color-text-secondary);">
         Container (${escapeHTML(state.selectedPaintSize?.size_label || '-')}): ${formatINR(c.baseAmount)}
         ${c.tintingTotal > 0 ? ` + Tinting: ${formatINR(c.tintingTotal)}` : ''}
-        + GST (${c.gstRate}%): ${formatINR(c.gstAmount)}
         = <strong style="color:var(--color-text-primary);">${formatINR(c.finalTotal)}</strong>
       </div>
     `;
@@ -916,9 +915,6 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
           <div style="display:flex;flex-wrap:wrap;gap:0.65rem;font-size:0.82rem;color:#475569;">
             <span style="background:#FFFFFF;border:1px solid #DDD6CB;border-radius:6px;padding:4px 10px;">
               Pricing Mode: <strong>${escapeHTML((product.pricingMethod || 'per_piece').replace(/_/g, ' '))}</strong>
-            </span>
-            <span style="background:#FFFFFF;border:1px solid #DDD6CB;border-radius:6px;padding:4px 10px;">
-              GST Rate: <strong>${Number(product.gstRate ?? 18)}%</strong>
             </span>
             <span style="background:#FFFFFF;border:1px solid #DDD6CB;border-radius:6px;padding:4px 10px;">
               Brand: <strong>${escapeHTML(product.brand || 'Devshree')}</strong>

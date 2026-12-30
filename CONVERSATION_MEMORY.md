@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `cfb6863252eddd730e994bae362d8af23f70b49d` (`cfb6863`)
+- **Latest Remote Commit:** `63011f4ed2366f634bdb2b9a1475773a7d6a3564` (`63011f4`)
 
 ---
 
@@ -1338,4 +1338,19 @@
   - [assets/css/responsive.css](file:///d:/e-commers%20website/assets/css/responsive.css): Expanded mobile product image frames (`.befurbe-card` `195px` with `0.65rem` padding, `.category-product-grid` `185px`, `.deals-rail-card-img-wrap` `145px`) with `width/height: 100%` `object-fit: contain`.
   - [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js): Upgraded `compressImageFileToDataUrl()` to normalize **every** uploaded photo (tiny or large) onto a crisp uniform **`800×800` white studio square WebP** canvas (`90%` inner fit, high-quality smoothing, JPEG fallback).
   - Bumped CSS to `?v=2.9.4` in `index.html`, `category.html`, `product.html` and `admin.js?v=2.9.4` in `admin.html`.
+- **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 71: Hide GST Everywhere Except Main Bill (Tax Invoice)
+- **User Request:** *"a GST show only in the main bill and don't show any where"*
+- **Changes Made (while keeping `assets/js/orders.js` official Tax Invoice / main bill and all underlying GST math 100% intact):**
+  - [product.html](file:///d:/e-commers%20website/product.html): Hid `Price inclusive of GST @ X%`, `View GST Tax Breakdown` `<details>`, Cart Drawer `Price (without GST)` & `GST (18% Included)` rows, and replaced GST text in announcement bar, trust strip, policy bullet, bulk-pricing badge, and specs fallback.
+  - [index.html](file:///d:/e-commers%20website/index.html) & [category.html](file:///d:/e-commers%20website/category.html): Hid Cart Drawer GST rows and replaced GST labels in announcement bars, hero offer tag, story trust line, and cart notices.
+  - [catalogs.html](file:///d:/e-commers%20website/catalogs.html) & [contact.html](file:///d:/e-commers%20website/contact.html): Replaced announcement bar / tagline GST text.
+  - [assets/js/home.js](file:///d:/e-commers%20website/assets/js/home.js): Replaced Quick View modal GST labels with `Official Bill` / `Best trade pricing • Official bill included`.
+  - [assets/js/checkout.js](file:///d:/e-commers%20website/assets/js/checkout.js): Removed visible `CGST (9%)`, `SGST (9%)`, and `(Inclusive of 18% GST)` lines from the checkout summary (and payment description); shows clean `Subtotal`, `Express Delivery`, and `Grand Total` while still saving GST on the order for the main bill.
+  - [assets/js/product-configurator.js](file:///d:/e-commers%20website/assets/js/product-configurator.js): Removed `+ GST (...)` and `GST Rate: ...` labels from the configurator summary.
+  - Bumped `?v=2.9.5` on `home.js`, `category.js`, and `product-configurator.js` references across `index.html`, `category.html`, `product.html`, and `category.js`.
+- **Verification:** `check_inline_modules.cjs` passed on all HTML inline modules, `node --check` passed on all 4 JS files, **14/14 test suites pass**, synced to `github_ready_folder` and `devshree_live_store`.
 - **NOT pushed to GitHub** (awaiting explicit user request).

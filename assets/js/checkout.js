@@ -507,16 +507,8 @@ function getStep2PaymentHtml() {
 
             <div class="checkout-price-table">
               <div class="checkout-price-line">
-                <span class="price-line-label">Taxable Subtotal:</span>
+                <span class="price-line-label">Subtotal:</span>
                 <span class="price-line-value">${formatINR(totals.subtotal)}</span>
-              </div>
-              <div class="checkout-price-line">
-                <span class="price-line-label">CGST (9%):</span>
-                <span class="price-line-value">${formatINR(Math.round(gstAmount / 2))}</span>
-              </div>
-              <div class="checkout-price-line">
-                <span class="price-line-label">SGST (9%):</span>
-                <span class="price-line-value">${formatINR(Math.round(gstAmount / 2))}</span>
               </div>
               <div class="checkout-price-line">
                 <span class="price-line-label">Express Delivery:</span>
@@ -530,7 +522,6 @@ function getStep2PaymentHtml() {
               <div class="checkout-price-line total-line">
                 <div class="grand-total-label-wrap">
                   <span class="grand-total-label">Grand Total</span>
-                  <span class="grand-total-tax-note">(Inclusive of 18% GST)</span>
                 </div>
                 <span class="grand-total-amount">${formatINR(totals.total)}</span>
               </div>
@@ -674,7 +665,7 @@ export function launchOfficialRazorpayCheckout() {
       amount: Math.round(totals.total * 100), // In paise
       currency: "INR",
       name: RAZORPAY_CONFIG.merchantName,
-      description: `Devshree Supplies Order • ${currentCheckoutItems.length} items (incl. 18% GST)`,
+      description: `Devshree Supplies Order • ${currentCheckoutItems.length} items`,
       image: "assets/images/favicon.png",
       prefill: {
         name: address.name || user?.displayName || 'Customer',

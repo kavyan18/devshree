@@ -427,7 +427,7 @@
         <span>100% Genuine Factory Direct Supplies</span>
       </div>
       <div class="announcement-right">
-        <span>GST Invoices Available for Contractors</span>
+        <span>Direct Warehouse Supply Across India</span>
         <span style="opacity:0.4;">|</span>
         <a href="tel:+918866130409" class="announcement-link">Helpline: +91 88661 30409</a>
         <a href="index.html" class="announcement-link">Back to Store</a>
@@ -559,28 +559,13 @@
             <span class="badge pdp-discount-pill-green" id="pdp-discount-badge"></span>
           </div>
           <div class="pdp-savings-line" id="pdp-savings-line"></div>
-          <div class="pdp-gst-line" id="pdp-gst-inclusive-line">Price inclusive of GST @ 18%</div>
+          <div class="pdp-gst-line" id="pdp-gst-inclusive-line" style="display:none;"></div>
 
-          <details style="margin-top:0.75rem; border-top:1px dashed var(--color-border); padding-top:0.55rem;">
-            <summary
-              style="cursor:pointer; font-size:0.78rem; font-weight:700; color:var(--color-text-secondary); user-select:none;">
-              View GST Tax Breakdown</summary>
-            <div style="font-size:0.8rem; color:var(--color-text-secondary); line-height:1.5; margin-top:0.45rem;">
-              <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
-                <span>Base Price (Excl. Tax):</span>
-                <strong id="pdp-base-price">₹0</strong>
-              </div>
-              <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
-                <span>GST (18% - CGST 9% + SGST 9%):</span>
-                <strong id="pdp-gst-amount">₹0</strong>
-              </div>
-              <div
-                style="display:flex; justify-content:space-between; color:var(--color-text-primary); font-weight:700;">
-                <span>Total Inclusive Tax:</span>
-                <span id="pdp-final-price">₹0</span>
-              </div>
-            </div>
-          </details>
+          <div style="display:none;" aria-hidden="true">
+            <strong id="pdp-base-price">₹0</strong>
+            <strong id="pdp-gst-amount">₹0</strong>
+            <span id="pdp-final-price">₹0</span>
+          </div>
         </div>
 
         <!-- Dynamic Size & Option Pills (Right below Price Card, matching Befurbe layout) -->
@@ -637,7 +622,7 @@
             <div style="font-size:1.15rem;margin-bottom:2px;">🛡️</div>100% Genuine
           </div>
           <div>
-            <div style="font-size:1.15rem;margin-bottom:2px;">🧾</div>GST Invoice
+            <div style="font-size:1.15rem;margin-bottom:2px;">🧾</div>Official Bill
           </div>
         </div>
 
@@ -653,7 +638,7 @@
             <li>Unused items in original factory packaging are eligible for size/variant exchange within 7 days.</li>
             <li>Custom-cut sheets, tinted paints, and made-to-order hardware are non-returnable unless damaged on
               arrival.</li>
-            <li>100% genuine factory warranty &amp; official 18% GST input tax credit invoice included with every order.
+            <li>100% genuine factory warranty &amp; official bill included with every order.
             </li>
           </ol>
         </details>
@@ -664,8 +649,7 @@
             <strong style="color:var(--color-text-primary); font-size:0.9rem;">👷 Contractor &amp; Builder Bulk
               Pricing</strong>
             <span
-              style="font-size:0.75rem; background:var(--color-terracotta); color:white; padding:2px 8px; border-radius:12px; font-weight:700;">GST
-              ITC Eligible</span>
+              style="font-size:0.75rem; background:var(--color-terracotta); color:white; padding:2px 8px; border-radius:12px; font-weight:700;">Bulk Trade Rates</span>
           </div>
           <table class="pdp-tier-table">
             <thead>
@@ -827,11 +811,11 @@
           <span style="color:var(--color-text-secondary);">Total MRP:</span>
           <span id="cart-drawer-mrp" style="color:var(--color-text-secondary);text-decoration:line-through;">₹0</span>
         </div>
-        <div class="cart-subtotal-row">
+        <div class="cart-subtotal-row" style="display:none;">
           <span style="color:var(--color-text-secondary);">Price (without GST):</span>
           <strong id="cart-drawer-excl-gst">₹0</strong>
         </div>
-        <div class="cart-subtotal-row">
+        <div class="cart-subtotal-row" style="display:none;">
           <span style="color:var(--color-text-secondary);">GST (18% Included):</span>
           <strong id="cart-drawer-gst">₹0</strong>
         </div>
@@ -907,10 +891,10 @@
     import { formatINR, showToast, escapeHTML, getStorage, setStorage } from './assets/js/utils.js';
     import { addToCart, getCart, updateQuantity, removeFromCart, clearCart, getCartCount, getCartTotals, formatCartItemSummary, getStoreShippingConfig, initStoreShippingSync } from './assets/js/cart.js';
     import { fetchProducts, fetchProductFullDetails, getAllAvailableProducts } from './assets/js/products.js';
-    import { initProductConfigurator, renderProductGallery } from './assets/js/product-configurator.js?v=2.9.3';
+    import { initProductConfigurator, renderProductGallery } from './assets/js/product-configurator.js?v=2.9.5';
     import { renderCustomerFeedback, openFeedbackModal, initFeedbackSystem } from './assets/js/feedback.js';
     import { initMaintenanceGuard } from './assets/js/maintenance.js?v=2.7.0';
-    import { createProductCardHtml } from './assets/js/home.js?v=2.9.3';
+    import { createProductCardHtml } from './assets/js/home.js?v=2.9.5';
     import { openQuickOptionsModal } from './assets/js/quick-options-modal.js';
     import { isInWishlist, toggleWishlist } from './assets/js/wishlist.js';
 
@@ -1008,7 +992,7 @@
       document.getElementById('pdp-gst-amount').textContent = formatINR(gstAmount);
       document.getElementById('pdp-final-price').textContent = formatINR(p.price);
       const gstLineEl = document.getElementById('pdp-gst-inclusive-line');
-      if (gstLineEl) gstLineEl.textContent = `Price inclusive of GST @ ${gstRateNum}%`;
+      if (gstLineEl) { gstLineEl.textContent = ''; gstLineEl.style.display = 'none'; }
 
       let discountPct = p.discountPercentage || 0;
       let comparePrice = p.compareAtPrice;
@@ -1094,7 +1078,6 @@
         'Brand': p.brand || 'Devshree',
         'Material': 'Industrial Grade Certified',
         'Standard': 'IS / BIS Compliant',
-        'GST Rate': '18% Tax Included',
         'Warranty': '1 Year Manufacturer Warranty'
       };
 

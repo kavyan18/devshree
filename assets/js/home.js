@@ -2365,7 +2365,7 @@ async function openQuickView(productId) {
               <line x1="16" y1="13" x2="8" y2="13"></line>
               <line x1="16" y1="17" x2="8" y2="17"></line>
             </svg>
-            <span>GST Invoice</span>
+            <span>Official Bill</span>
           </div>
           <div class="trust-strip-item">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -2415,7 +2415,7 @@ async function openQuickView(productId) {
               <line x1="12" y1="16" x2="12" y2="12"></line>
               <line x1="12" y1="8" x2="12.01" y2="8"></line>
             </svg>
-            <span>Price inclusive of all taxes &bull; Official GST Tax Invoice included</span>
+            <span>Best trade pricing &bull; Official bill included</span>
           </div>
         </div>
 
