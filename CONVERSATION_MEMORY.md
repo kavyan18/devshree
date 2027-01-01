@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `457838c8f8b1edbb3dbfa40cc0b3cd0e913abdd7` (`457838c`)
+- **Latest Remote Commit:** `339d074446ca63f90244d6938dafc03111497a6c` (`339d074`)
 
 ---
 
@@ -1376,4 +1376,11 @@
   - [assets/css/responsive.css](file:///d:/e-commers%20website/assets/css/responsive.css): Increased tablet (`≤768px`) `46px → 58px` (`max-width: 190px`), small tablet `38px → 50px` (`max-width: 165px`), and mobile (`≤480px`) `34–40px → 48px` (`max-width: 165–170px`).
   - [product.html](file:///d:/e-commers%20website/product.html): Increased mobile `.site-header .brand-logo-img` from `34px → 48px` (`max-width: 165px`).
   - Bumped CSS to `?v=2.9.7` in `index.html`, `category.html`, and `product.html`.
+- **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 74: Removed `UP TO XX% OFF` Corner Ribbon on Shop by Category Bento Cards
+- **User Request:** *"rremove this tag"* (screenshot of red `UP TO 91% OFF` corner flag).
+- **Changes Made:** Removed `<span class="bento-cat-discount-flag">...</span>` from all 5 static Bento cards in [index.html](file:///d:/e-commers%20website/index.html) and the dynamic renderer in [assets/js/home.js](file:///d:/e-commers%20website/assets/js/home.js), and bumped `home.js?v=2.9.8` across `index.html`, `product.html`, and `assets/js/category.js`.
 - **NOT pushed to GitHub** (awaiting explicit user request).

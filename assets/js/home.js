@@ -1271,7 +1271,6 @@ function initTopCategoriesBar() {
         <a href="category.html?cat=${encodeURIComponent(cat.id)}" class="bento-cat-card ${featuredClass} ${toneClass}" data-top-cat="${escapeHTML(cat.id)}" data-catalog-cat="${escapeHTML(cat.id)}" title="${escapeHTML(cat.name)}">
           <div class="bento-cat-media">
             ${idx === 0 ? `<span class="bento-cat-popular-pill">⭐ Popular</span>` : ''}
-            <span class="bento-cat-discount-flag">${escapeHTML(discountLabel)}</span>
             <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(cat.name)}" class="bento-cat-img" loading="eager" decoding="async" />
           </div>
           <div class="bento-cat-footer">

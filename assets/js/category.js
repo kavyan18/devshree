@@ -19,7 +19,7 @@ import {
   showToast,
   debounce
 } from './utils.js';
-import { SUBCATEGORY_SIDEBAR_THUMBNAILS, createProductCardHtml } from './home.js?v=2.9.5';
+import { SUBCATEGORY_SIDEBAR_THUMBNAILS, createProductCardHtml } from './home.js?v=2.9.8';
 import { openQuickOptionsModal } from './quick-options-modal.js';
 import { renderEmptyStateHtml, renderProductGridSkeletons, renderSubcatGridSkeletons } from './ux-helpers.js';
 
