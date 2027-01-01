@@ -757,6 +757,7 @@ export async function saveProductToSupabase(productData) {
     subcategory_name: productData.subcategoryName || productData.subcategory_name || null,
     brand: productData.brand || 'Devshree',
     sku: productData.sku || '',
+    hsn_code: (productData.hsnCode || productData.hsn || productData.hsn_code || '') ? String(productData.hsnCode || productData.hsn || productData.hsn_code).trim().toUpperCase().slice(0, 16) : null,
     description: productData.description || '',
     price: Number(productData.price),
     compare_at_price: productData.compareAtPrice ? Number(productData.compareAtPrice) : null,
@@ -788,6 +789,7 @@ export async function saveProductToSupabase(productData) {
     // Graceful retry if SQL migration 003 hasn't been executed yet
     const baseRow = { ...row };
     delete baseRow.option_groups;
+    delete baseRow.hsn_code;
     delete baseRow.min_variant_price;
     delete baseRow.min_variant_compare_price;
     delete baseRow.variant_count;

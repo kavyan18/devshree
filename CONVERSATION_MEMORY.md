@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `339d074446ca63f90244d6938dafc03111497a6c` (`339d074`)
+- **Latest Remote Commit:** `2092cb913cf55aaeeb138dd50a57cb43759be155` (`2092cb9`)
 
 ---
 
@@ -1383,4 +1383,15 @@
 ### Session Turn 74: Removed `UP TO XX% OFF` Corner Ribbon on Shop by Category Bento Cards
 - **User Request:** *"rremove this tag"* (screenshot of red `UP TO 91% OFF` corner flag).
 - **Changes Made:** Removed `<span class="bento-cat-discount-flag">...</span>` from all 5 static Bento cards in [index.html](file:///d:/e-commers%20website/index.html) and the dynamic renderer in [assets/js/home.js](file:///d:/e-commers%20website/assets/js/home.js), and bumped `home.js?v=2.9.8` across `index.html`, `product.html`, and `assets/js/category.js`.
+- **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 75: Added Admin-Only HSN Code Field & Table Column
+- **User Request:** *"in tha app add a HSN code culmun in add product it show only for the admin"*
+- **Changes Made (100% Admin-only — never queried or displayed on the customer storefront):**
+  - [admin.html](file:///d:/e-commers%20website/admin.html): Added **HSN Code (Admin Only)** input (`#prod-hsn`) to the Add/Edit Product form, added `<th>HSN Code</th>` column to `.admin-products-table`, and bumped `admin.js?v=2.9.9`.
+  - [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js): Added `STORAGE_KEY_PRODUCT_HSN_CODES`, `getProductHsnMap()`, `setProductHsnCode()`, `getProductHsnCode()`; wired save (Add & Edit), reset, edit hydration, `HSN Code` table cell badge (empty-state `colspan="9"`), and Admin product search by HSN code; imported `./products.js?v=2.9.9`.
+  - [assets/js/products.js](file:///d:/e-commers%20website/assets/js/products.js): Included `hsn_code` in `saveProductToSupabase()` with automatic missing-column fallback (never added to public `BASE_PRODUCT_SELECT` or `/api/public/products.js`).
+  - [supabase/migrations/006_product_hsn_code.sql](file:///d:/e-commers%20website/supabase/migrations/006_product_hsn_code.sql): Optional idempotent migration adding `hsn_code TEXT` + partial index.
 - **NOT pushed to GitHub** (awaiting explicit user request).

@@ -10,7 +10,7 @@ import {
   seedFirestoreCatalog,
   saveProductToSupabase,
   deleteProductFromSupabase
-} from './products.js?v=2.9.2';
+} from './products.js?v=2.9.9';
 import {
   getSupabaseClient,
   isSupabaseConfigured,
@@ -117,7 +117,38 @@ let activeTab = 'products';
 export const GLOBAL_LOW_STOCK_DEFAULT = 10;
 export const STORAGE_KEY_GLOBAL_THRESHOLD = 'devshree_global_low_stock_threshold';
 export const STORAGE_KEY_PRODUCT_THRESHOLDS = 'devshree_product_low_stock_thresholds';
+export const STORAGE_KEY_PRODUCT_HSN_CODES = 'devshree_product_hsn_codes';
 let isLowStockFilterActive = false;
+
+export function getProductHsnMap() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_PRODUCT_HSN_CODES);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+export function setProductHsnCode(prodId, hsn) {
+  if (!prodId) return '';
+  const clean = String(hsn || '').trim().toUpperCase().slice(0, 16);
+  const map = getProductHsnMap();
+  if (clean) {
+    map[String(prodId)] = clean;
+  } else {
+    delete map[String(prodId)];
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY_PRODUCT_HSN_CODES, JSON.stringify(map));
+  } catch (e) { }
+  return clean;
+}
+
+export function getProductHsnCode(prod) {
+  if (!prod) return '';
+  const map = getProductHsnMap();
+  return String(prod.hsnCode || prod.hsn || prod.hsn_code || map[String(prod.id)] || '').trim().toUpperCase();
+}
 
 export function getGlobalLowStockThreshold() {
   try {
@@ -1109,6 +1140,7 @@ function initProductForm() {
     const subcategoryId = subcatRaw ? ('subcat-' + categoryId.replace('cat-', '') + '-' + subcatRaw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')) : null;
     const categoryName = formatCategoryName(categoryId);
     const brand = document.getElementById('prod-brand')?.value.trim() || 'Devshree';
+    const hsnCode = (document.getElementById('prod-hsn')?.value || '').trim().toUpperCase().slice(0, 16);
     const basePrice = parseFloat(document.getElementById('prod-price')?.value) || 0;
     const gstRate = parseFloat(document.getElementById('prod-gst-rate')?.value) || 0;
     const stock = parseInt(document.getElementById('prod-stock')?.value, 10) || 0;
@@ -1167,6 +1199,8 @@ function initProductForm() {
           subcategoryId,
           subcategoryName,
           brand,
+          hsnCode: hsnCode || null,
+          hsn: hsnCode || null,
           price: customerPrice,
           basePrice,
           gstRate,
@@ -1194,6 +1228,7 @@ function initProductForm() {
         };
 
         setProductLowStockThreshold(editId, lowStockThreshold);
+        setProductHsnCode(editId, hsnCode);
         await saveVariantsForProduct(editId);
         await saveInlinePaintStudioForProduct(editId, { name, brand, image });
 
@@ -1240,6 +1275,8 @@ function initProductForm() {
           subcategoryId,
           subcategoryName,
           brand,
+          hsnCode: hsnCode || null,
+          hsn: hsnCode || null,
           price: customerPrice,
           basePrice,
           gstRate,
@@ -1269,6 +1306,7 @@ function initProductForm() {
         };
 
         setProductLowStockThreshold(targetId, lowStockThreshold);
+        setProductHsnCode(targetId, hsnCode);
         await saveVariantsForProduct(targetId);
         await saveInlinePaintStudioForProduct(targetId, { name, brand, image });
 
@@ -1324,6 +1362,8 @@ function resetProductForm() {
   if (hiddenImgInput) hiddenImgInput.value = '';
   const urlInput = document.getElementById('prod-image-url');
   if (urlInput) urlInput.value = '';
+  const hsnInputReset = document.getElementById('prod-hsn');
+  if (hsnInputReset) hsnInputReset.value = '';
 
   const comparePriceInput = document.getElementById('prod-compare-price');
   const discountPercentInput = document.getElementById('prod-discount-percent');
@@ -1390,6 +1430,8 @@ function editProduct(prod) {
   const subcatInput = document.getElementById('prod-subcategory');
   if (subcatInput) subcatInput.value = subcatVal;
   if (brandInput) brandInput.value = prod.brand || '';
+  const hsnInputEdit = document.getElementById('prod-hsn');
+  if (hsnInputEdit) hsnInputEdit.value = getProductHsnCode(prod);
 
   // If basePrice is recorded use it, else calculate from customer price
   const basePrice = prod.basePrice || (prod.price ? +(prod.price / 1.18).toFixed(2) : 0);
@@ -1645,7 +1687,7 @@ function renderProductsTable(products = null) {
   if (list.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="8" style="padding:1rem;">
+        <td colspan="9" style="padding:1rem;">
           ${renderEmptyStateHtml({
             icon: 'products',
             title: isLowStockFilterActive ? 'All stock levels look healthy' : 'No products found',
@@ -1683,6 +1725,10 @@ function renderProductsTable(products = null) {
     }
 
     const catName = formatCategoryName(prod.categoryId);
+    const hsnValue = getProductHsnCode(prod);
+    const hsnCellHtml = hsnValue
+      ? `<span style="display:inline-block;font-family:'JetBrains Mono',monospace;font-size:0.78rem;font-weight:700;color:#111827;background:#F3F4F6;border:1px solid #E5E7EB;border-radius:6px;padding:3px 8px;letter-spacing:0.03em;">${escapeHTML(hsnValue)}</span>`
+      : `<span style="color:var(--admin-text-secondary);font-size:0.8rem;">—</span>`;
     const subcatName = prod.subcategoryName || (prod.subcategoryId ? formatSubcategoryName(prod.subcategoryId) : '');
     const subcatBadgeHtml = subcatName
       ? `<div class="admin-row-subcat-badge" title="Subcategory: ${escapeHTML(subcatName)}">↳ ${escapeHTML(subcatName)}</div>`
@@ -1737,6 +1783,9 @@ function renderProductsTable(products = null) {
         <td>
           <span class="admin-row-cat-badge">${escapeHTML(catName)}</span>
           ${subcatBadgeHtml}
+        </td>
+        <td>
+          ${hsnCellHtml}
         </td>
         <td>
           <span class="admin-row-price">₹ ${currentPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
@@ -1907,6 +1956,7 @@ export function applyTableFilters() {
       (p.name && p.name.toLowerCase().includes(q)) ||
       (p.brand && p.brand.toLowerCase().includes(q)) ||
       (p.sku && p.sku.toLowerCase().includes(q)) ||
+      getProductHsnCode(p).toLowerCase().includes(q) ||
       (p.subcategoryName && p.subcategoryName.toLowerCase().includes(q));
 
     let matchLowStock = true;
