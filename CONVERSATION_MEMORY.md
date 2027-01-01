@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `63011f4ed2366f634bdb2b9a1475773a7d6a3564` (`63011f4`)
+- **Latest Remote Commit:** `457838c8f8b1edbb3dbfa40cc0b3cd0e913abdd7` (`457838c`)
 
 ---
 
@@ -1353,4 +1353,27 @@
   - [assets/js/product-configurator.js](file:///d:/e-commers%20website/assets/js/product-configurator.js): Removed `+ GST (...)` and `GST Rate: ...` labels from the configurator summary.
   - Bumped `?v=2.9.5` on `home.js`, `category.js`, and `product-configurator.js` references across `index.html`, `category.html`, `product.html`, and `category.js`.
 - **Verification:** `check_inline_modules.cjs` passed on all HTML inline modules, `node --check` passed on all 4 JS files, **14/14 test suites pass**, synced to `github_ready_folder` and `devshree_live_store`.
+- **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 72: Seamless Pure-White Full-Size Product Images (Mobile, Tablet & Laptop)
+- **User Request:** Make product images on mobile, laptop, and all devices look seamless, clean, and big like the Befurbe reference screenshot (`media_1798641089598_4b4dc5da.png`), while keeping `⚡ Quick`, `+ ADD`, and GST removed.
+- **Changes Made:**
+  - [product.html](file:///d:/e-commers%20website/product.html): Switched PDP gallery & image container to pure `#FFFFFF`, removed floating corner `DEVSHREE` pill over the photo (`display: none`), expanded laptop frame to `clamp(440px, 42vw, 540px)` with `96%` `object-fit: contain`, tablet to `clamp(340px, 72vw, 440px)` with `100%` contain, and **mobile (`≤600px`) to full-bleed edge-to-edge pure white** (`border: none; border-radius: 0; margin: 0 -1rem; height: clamp(320px, 92vw, 440px)`).
+  - [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css): Switched `.befurbe-card`, `.category-product-grid`, and `.deals-rail-card-img-wrap` image backgrounds to pure `#FFFFFF`, removed inner card borders, reduced padding to `0.25–0.3rem`, and set `96%` `object-fit: contain`. Fixed duplicate `justify-content`/`padding` rules in `.category-product-grid .product-img-wrap`.
+  - [assets/css/responsive.css](file:///d:/e-commers%20website/assets/css/responsive.css): Expanded mobile card frames (`.befurbe-card` `205px`, `.category-product-grid` `195px`, `.deals-rail-card-img-wrap` `155px`) on pure `#FFFFFF`.
+  - Bumped CSS to `?v=2.9.6` in `index.html`, `category.html`, and `product.html`.
+- **Verification:** Visually verified mobile (`500×1020`, `<600px` breakpoint) screenshot in headless Edge — crisp edge-to-edge full-width photo, zero clutter, big red price card, zero GST text. All **14/14 test suites pass**, synced to `github_ready_folder` and `devshree_live_store`.
+- **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 73: Enlarged Devshree Brand Logo Across All Devices
+- **User Request:** *"logo devshree make it some big"*
+- **Changes Made:**
+  - [assets/css/styles.css](file:///d:/e-commers%20website/assets/css/styles.css): Increased desktop `.brand-logo-img` from `58px / 180px` → **`76px / 240px`**.
+  - [assets/css/responsive.css](file:///d:/e-commers%20website/assets/css/responsive.css): Increased tablet (`≤768px`) `46px → 58px` (`max-width: 190px`), small tablet `38px → 50px` (`max-width: 165px`), and mobile (`≤480px`) `34–40px → 48px` (`max-width: 165–170px`).
+  - [product.html](file:///d:/e-commers%20website/product.html): Increased mobile `.site-header .brand-logo-img` from `34px → 48px` (`max-width: 165px`).
+  - Bumped CSS to `?v=2.9.7` in `index.html`, `category.html`, and `product.html`.
 - **NOT pushed to GitHub** (awaiting explicit user request).

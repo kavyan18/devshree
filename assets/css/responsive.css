@@ -169,8 +169,8 @@
   }
 
   .brand-logo-img {
-    height: 46px;
-    max-width: 140px;
+    height: 58px;
+    max-width: 190px;
   }
 
   .brand-logo-text .logo-title {
@@ -450,8 +450,8 @@
   }
 
   .brand-logo-img {
-    height: 40px;
-    max-width: 125px;
+    height: 48px;
+    max-width: 165px;
   }
 
   .brand-logo-text .logo-title {
@@ -633,8 +633,8 @@
     flex-shrink: 0 !important;
   }
   .brand-logo-img {
-    height: 38px !important;
-    max-width: 120px !important;
+    height: 50px !important;
+    max-width: 165px !important;
   }
   .brand-logo-text .logo-title {
     font-size: 1.1rem !important;
@@ -848,8 +848,9 @@
     border-radius: 8px !important;
   }
   .deals-rail-card-img-wrap {
-    height: 145px !important;
-    padding: 0.5rem !important;
+    height: 155px !important;
+    padding: 0.25rem !important;
+    background-color: #FFFFFF !important;
   }
   .deals-rail-card-img {
     width: 100% !important;
@@ -1591,8 +1592,8 @@
     padding-right: 0.65rem !important;
   }
   .brand-logo-img {
-    height: 34px !important;
-    max-width: 105px !important;
+    height: 48px !important;
+    max-width: 165px !important;
   }
   .header-actions {
     gap: 0.22rem !important;
@@ -1839,9 +1840,10 @@
   }
 
   .category-product-grid .product-img-wrap {
-    height: 185px !important;
-    max-height: 185px !important;
-    padding: 0.55rem !important;
+    height: 195px !important;
+    max-height: 195px !important;
+    padding: 0.25rem !important;
+    background-color: #FFFFFF !important;
   }
 
   /* Befurbe-Inspired Bento Categories & 5-Col -> 2-Col Mobile Grid */
@@ -1918,9 +1920,9 @@
   }
 
   .brand-logo-img {
-    height: 36px !important;
+    height: 48px !important;
     width: auto !important;
-    max-width: 145px !important;
+    max-width: 170px !important;
   }
 
   #header-search-toggle-btn {
@@ -2097,8 +2099,10 @@
   }
 
   .befurbe-card .product-img-wrap {
-    height: 195px !important;
-    padding: 0.65rem 0.5rem !important;
+    height: 205px !important;
+    padding: 0.25rem !important;
+    background-color: #FFFFFF !important;
+    border: none !important;
     margin-bottom: 0.45rem !important;
   }
 
