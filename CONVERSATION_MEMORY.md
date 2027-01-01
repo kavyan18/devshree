@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `2092cb913cf55aaeeb138dd50a57cb43759be155` (`2092cb9`)
+- **Latest Remote Commit:** `90e0af9117fb77adffd315f93030961c21e24591` (`90e0af9`)
 
 ---
 
@@ -1394,4 +1394,16 @@
   - [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js): Added `STORAGE_KEY_PRODUCT_HSN_CODES`, `getProductHsnMap()`, `setProductHsnCode()`, `getProductHsnCode()`; wired save (Add & Edit), reset, edit hydration, `HSN Code` table cell badge (empty-state `colspan="9"`), and Admin product search by HSN code; imported `./products.js?v=2.9.9`.
   - [assets/js/products.js](file:///d:/e-commers%20website/assets/js/products.js): Included `hsn_code` in `saveProductToSupabase()` with automatic missing-column fallback (never added to public `BASE_PRODUCT_SELECT` or `/api/public/products.js`).
   - [supabase/migrations/006_product_hsn_code.sql](file:///d:/e-commers%20website/supabase/migrations/006_product_hsn_code.sql): Optional idempotent migration adding `hsn_code TEXT` + partial index.
+- **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 76: Fixed Wrapped Admin Products Toolbar Buttons
+- **User Request:** *"fix this in app"* (screenshot showing `Sync to Mobile`, `Export`, and `Import` buttons wrapping vertically and squeezing the search input).
+- **Changes Made:**
+  - [assets/css/admin.css](file:///d:/e-commers%20website/assets/css/admin.css):
+    - Made `.btn-admin-outline` uniform `height: 40px`, `white-space: nowrap`, `flex-shrink: 0`.
+    - Enabled `flex-wrap: wrap` + clean alignment on `.admin-table-filters` and single-line `inline-flex` labels.
+    - Balanced `.admin-search-wrapper` (`flex: 1 1 230px; min-width: 210px; max-width: 340px; height: 40px`) and `.admin-table-cat-select` (`height: 40px; min-width: 145px; max-width: 200px`).
+  - [admin.html](file:///d:/e-commers%20website/admin.html): Removed duplicate `📱` emoji beside the phone SVG in `#btn-sync-mobile-modal` and bumped `admin.css?v=2.9.10`.
 - **NOT pushed to GitHub** (awaiting explicit user request).
