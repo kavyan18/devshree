@@ -1479,7 +1479,7 @@
 - **Status:** Pushed to GitHub (`main`) — commit **`e190042`** (`https://github.com/kavyan18/devshree/commit/e19004229494493a8a1a678eb0f09771313696e8`), 159 files committed (3 updated). Vercel auto-deploys to `https://devshreehardware.com/`.
 
 
-### Session Turn 84 — GST-Exclusive Storefront Pricing: Show Base Price on Products, Add GST ONLY on the Final Bill (`?v=2.9.16`, NOT pushed yet)
+### Session Turn 84 — GST-Exclusive Storefront Pricing: Show Base Price on Products, Add GST ONLY on the Final Bill (`?v=2.9.16`, Pushed: `750072e`)
 - User explicitly chose: **Show base price on product page (e.g. ₹100) and add 18% GST ONLY on the final Bill (Total ₹118)**.
 - Verified live Supabase `products` table: **56/56 products** already have `base_price` populated (no database migration or data update needed).
 - Changes:
@@ -1492,4 +1492,10 @@
   - `admin.html` & `assets/js/admin.js`: Clarified summary label (`Final Bill Total (incl. GST)` + note that customers see Base Price and GST is added only on the final Bill) and fixed `editProduct()` fallback to use `prod.gstRate` instead of hardcoded `1.18`.
   - Bumped `?v=2.9.16` across `index.html`, `category.html`, `product.html`, `home.js`, `category.js`, `cart.js`, `checkout.js`, `product-configurator.js`.
   - Updated `test/pricing-and-variations.test.js` to assert `subtotal = 1550`, `gstAmount = 279`, `total = 1550 + shipping`, `billTotal = 1829 + shipping`.
+- **Status:** Pushed to GitHub (`main`) — commit **`750072e`** (`https://github.com/kavyan18/devshree/commit/750072ea2af7999b843c7c63c8ce0e65ffabf027`), 159 files committed (16 updated). Vercel auto-deploys to `https://devshreehardware.com/`.
+
+
+### Session Turn 85 — Removed Cart Drawer Price Summary Rows (NOT pushed yet)
+- Removed `Total MRP`, `Price (without GST)`, `GST (18% Included)`, `Subtotal`, `Estimated Shipping`, and `Estimated Total` rows from the cart drawer footer across `index.html`, `category.html`, and `product.html` so only the `Proceed to Checkout →` button shows (all pricing & GST appear on the main bill at payment).
+- Existing JS handlers (`home.js`, `category.js`, `product.html`) already null-check these elements safely.
 - **Status:** Verified locally. **NOT pushed to GitHub** (waiting for explicit user `push` request).
