@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `a81b8142aeee9d5233fef40922b7c1a9ab67c7a7` (`a81b814`)
+- **Latest Remote Commit:** `34d5448aab16ce7c19118a613028df476b621944` (`34d5448`)
 
 ---
 
@@ -1434,4 +1434,12 @@
   - [admin.html](file:///d:/e-commers%20website/admin.html): Added `<option value="set">Set</option>` and `<option value="dozen">Dozen</option>` to `#prod-size-input` and bumped `admin.js?v=2.9.12`.
   - [assets/js/admin-variations.js](file:///d:/e-commers%20website/assets/js/admin-variations.js): Added `'set'` and `'dozen'` to `ALLOWED_SIZE_UNITS` so unit detection, per-size price rows, and label stripping work seamlessly.
   - [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js): Bumped `./admin-variations.js?v=2.9.12`.
+- **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 80: Removed `100% Genuine Factory Direct` / `Share on WhatsApp` Bar from PDP
+- **User Request:** *"remove this"* (screenshot of `.pdp-share-bar`).
+- **Changes Made:** Removed `.pdp-share-bar` from [product.html](file:///d:/e-commers%20website/product.html) and added a safe null check on `document.getElementById('btn-share-whatsapp')` inside `renderPDP()` so JS runs cleanly with zero errors.
+- **Verification:** `check_inline_modules.cjs` passed on all HTML inline modules, all **14/14 test suites pass**, synced to `github_ready_folder` and `devshree_live_store`.
 - **NOT pushed to GitHub** (awaiting explicit user request).
