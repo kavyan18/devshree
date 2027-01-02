@@ -1847,9 +1847,52 @@
   }
 
   /* Befurbe-Inspired Bento Categories & 5-Col -> 2-Col Mobile Grid */
-  .bento-categories-grid {
+  .bento-categories-grid,
+  .bento-categories-extra-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 0.65rem !important;
+  }
+
+  .bento-categories-extra-grid {
+    margin-top: 0.65rem !important;
+  }
+
+  .bento-categories-extra-grid[data-extra-count="1"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .bento-categories-extra-grid[data-extra-count="1"] .bento-cat-card {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+  }
+
+  .bento-categories-extra-grid[data-extra-count="1"] .bento-cat-media {
+    min-height: 136px !important;
+  }
+
+  .bento-categories-extra-grid[data-extra-count="1"] .bento-cat-img {
+    max-height: 155px !important;
+    object-fit: contain !important;
+    box-shadow: none !important;
+  }
+
+  .bento-categories-extra-grid[data-extra-count="1"] .bento-cat-footer {
+    border-left: none !important;
+    border-top: 1px solid #E5E7EB !important;
+    padding: 0.65rem 0.75rem !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.5rem !important;
+  }
+
+  .bento-categories-extra-grid[data-extra-count="1"] .bento-cat-name {
+    font-size: 0.85rem !important;
+  }
+
+  .bento-categories-extra-grid[data-extra-count="1"] .bento-cat-cta {
+    font-size: 0.72rem !important;
   }
 
   .bento-cat-card--featured {
@@ -2004,7 +2047,8 @@
   /* Bento Category Cards — Full-Width & ZERO Text Clipping on 390px */
   #top-categories-bar-section .container,
   .bento-categories-section .container,
-  .bento-categories-grid {
+  .bento-categories-grid,
+  .bento-categories-extra-grid {
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
@@ -2206,8 +2250,12 @@
   .befurbe-product-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .bento-categories-grid {
+  .bento-categories-grid,
+  .bento-categories-extra-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bento-categories-extra-grid[data-extra-count="1"] {
+    grid-template-columns: minmax(0, 1fr);
   }
   .bento-cat-card--featured {
     grid-column: span 2;

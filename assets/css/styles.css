@@ -12433,6 +12433,7 @@ h6 {
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
+  width: 100%;
   margin-bottom: 1rem;
 }
 
@@ -12441,6 +12442,67 @@ h6 {
   grid-template-columns: 1.45fr 1fr 1fr;
   grid-auto-rows: minmax(205px, auto);
   gap: 1rem;
+  width: 100%;
+}
+
+.bento-categories-extra-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.bento-categories-extra-grid[data-extra-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bento-categories-extra-grid[data-extra-count="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bento-categories-extra-grid[data-extra-count="1"] .bento-cat-card {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.45fr) 2fr;
+  align-items: stretch;
+  min-height: 205px;
+}
+
+.bento-categories-extra-grid[data-extra-count="1"] .bento-cat-media {
+  min-height: 205px;
+}
+
+.bento-categories-extra-grid[data-extra-count="1"] .bento-cat-img {
+  max-height: 185px;
+  object-fit: contain;
+  box-shadow: none;
+}
+
+.bento-categories-extra-grid[data-extra-count="1"] .bento-cat-footer {
+  border-top: none;
+  border-left: 1px solid #E5E7EB;
+  padding: 1.5rem 2rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.bento-categories-extra-grid[data-extra-count="1"] .bento-cat-name {
+  font-size: 1.35rem;
+}
+
+.bento-categories-extra-grid[data-extra-count="1"] .bento-cat-sub {
+  font-size: 0.88rem;
+  margin-top: 4px;
+}
+
+.bento-categories-extra-grid[data-extra-count="1"] .bento-cat-cta {
+  font-size: 0.9rem;
+}
+
+.bento-categories-extra-grid .bento-cat-card {
+  min-height: 215px;
 }
 
 .bento-cat-card {
@@ -12485,7 +12547,8 @@ h6 {
 .bento-tone-2 .bento-cat-media,
 .bento-tone-3 .bento-cat-media,
 .bento-tone-4 .bento-cat-media,
-.bento-tone-5 .bento-cat-media {
+.bento-tone-5 .bento-cat-media,
+.bento-tone-6 .bento-cat-media {
   background: #F9FAFB;
 }
 
@@ -12497,6 +12560,12 @@ h6 {
   border-radius: 12px;
   box-shadow: 0 8px 20px rgba(17, 17, 17, 0.1);
   transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bento-cat-img--fallback {
+  object-fit: contain;
+  box-shadow: none;
+  padding: 10px;
 }
 
 .bento-cat-card--featured .bento-cat-img {

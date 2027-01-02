@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `5b1f41b746257b5b2111e9c2daa5dbde652583b4` (`5b1f41b`)
+- **Latest Remote Commit:** `5a3a86e3e258d16115c7b90779b6557700d49c3e` (`5a3a86e`)
 
 ---
 
@@ -1455,3 +1455,16 @@
   - Bumped `?v=2.9.13` across `index.html`, `category.html`, `product.html`, `assets/js/category.js`, and `assets/js/home.js`.
 - **Verification:** `node --check` passed on `home.js`, `categories-data.js`, and `category.js`. All **14/14 test suites pass**, synced to `github_ready_folder` and `devshree_live_store`.
 - **NOT pushed to GitHub** (awaiting explicit user request).
+
+
+### Session Turn 82 — Dynamic Core Categories & Auto Bento Boxes for Added Categories (`?v=2.9.14`, NOT pushed yet)
+- **Root Causes Fixed:**
+  1. `admin.html` (`#view-categories` **Core Product Categories**) previously hardcoded only 5 static boxes (`Hardware`, `Electric`, `Plumbing`, `Paints`, `Lamination`). Added `#admin-core-categories-grid` and `#admin-core-categories-subtitle`, rendered dynamically by `renderCoreCategoriesSummary()` in `assets/js/admin.js` (called from both `renderCategoriesView()` and `updateKpis()`) so every newly added category appears immediately inside Core Product Categories with its icon/photo, department number, name, and live product count.
+  2. `assets/js/home.js` previously waited on `Promise.allSettled([...renderProductSections()])` (5–15s for 6 MB product payload) before updating the homepage Bento categories. `fetchAllCategoriesLive()` and `fetchAllSubcategoriesLive()` now update `#top-categories-scroll`, `#top-categories-extra-grid`, header strip, mega-menu, and mobile drawer **immediately upon resolving** (~150ms), then refresh product counts once products load.
+  3. `assets/css/styles.css` & `assets/css/responsive.css`: fixed `.top-categories-container` `align-items: flex-start` shrink-wrapping by adding `width: 100%` on `.bento-section-head`, `.bento-categories-grid`, and `.bento-categories-extra-grid`. Added matching `.bento-categories-extra-grid` Bento layout (`data-extra-count="1"` horizontal feature card with `object-fit: contain`, `2` → 2-col, `3+` → 3-col on desktop; clean full-width/2-col on mobile) so newly added categories like `PLYWOOD & WOOD` render as matching white card boxes with zero awkward empty gaps or cropped images.
+  4. `assets/js/categories-data.js`: replaced missing `placeholder.webp` fallback with `assets/images/logo.png`, preserved custom `image_url` for core & added categories, preserved `isEnabled`, returned `syncedToCloud` after checking Supabase `upsert` errors, and triggered non-blocking `/api/cache/invalidate`.
+  5. `assets/js/admin.js`: added background `800×800` WebP compression (`compressImageFileToDataUrl`) for category image uploads while preserving 0ms instant preview (`FileReader.readAsDataURL`), awaits compression on form submit, and surfaces warning toast if cloud sync fails.
+  6. `assets/js/category.js`: added `syncDynamicCategoryNavigation()` so custom categories appear in `category.html`'s header nav strip and mobile drawer immediately after live sync.
+  7. Bumped cache-busting query strings to `?v=2.9.14` across `index.html`, `category.html`, `product.html`, `admin.html`, `home.js`, `category.js`, `admin.js`.
+- **Verification:** `node --check` passed on all edited JS files; `check_inline_modules.cjs` OK; `npm.cmd test` passed all **14/14 suites**; headless Edge screenshots verified desktop (`1366×920`) and mobile (`500×1150`) with live Supabase `cat-plywood-wood`; release mirrors synced via `node scratch/sync_folders.mjs`.
+- **Status:** Local changes complete and synced. **NOT pushed to GitHub** (waiting for explicit user `push` request).

@@ -364,22 +364,30 @@ export async function saveCategory(category) {
 
   const id = category.id || `cat-${(category.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || Date.now()}`;
   const slug = category.slug || id.replace(/^cat-/, '');
+  const current = getActiveCategories();
+  const idx = current.findIndex(c => c.id === id);
+  const existing = idx >= 0 ? current[idx] : null;
+  const rawImg = category.imageUrl !== undefined
+    ? category.imageUrl
+    : (category.image !== undefined ? category.image : (existing?.imageUrl || existing?.image || ''));
+  const cleanImg = (typeof rawImg === 'string' && rawImg.trim() && !rawImg.includes('placeholder.webp'))
+    ? rawImg.trim()
+    : 'assets/images/logo.png';
   const item = {
     id,
     name: category.name.trim(),
     slug,
-    description: (category.description || '').trim(),
-    image: category.image || category.imageUrl || 'assets/images/placeholder.webp',
-    imageUrl: category.imageUrl || category.image || 'assets/images/placeholder.webp',
-    icon: category.icon || '📦',
-    badgeClass: category.badgeClass || slug,
-    displayOrder: category.displayOrder != null ? Number(category.displayOrder) : 99,
+    description: (category.description != null ? category.description : (existing?.description || '')).trim(),
+    image: cleanImg,
+    imageUrl: cleanImg,
+    icon: category.icon || existing?.icon || '📦',
+    badgeClass: category.badgeClass || existing?.badgeClass || slug,
+    isEnabled: category.isEnabled !== undefined ? Boolean(category.isEnabled) : (existing ? existing.isEnabled !== false : true),
+    displayOrder: category.displayOrder != null ? Number(category.displayOrder) : (existing?.displayOrder != null ? Number(existing.displayOrder) : current.length + 1),
     updatedAt: new Date().toISOString()
   };
 
   // 1. Update in-memory & localStorage
-  const current = getActiveCategories();
-  const idx = current.findIndex(c => c.id === id);
   if (idx >= 0) {
     current[idx] = { ...current[idx], ...item };
   } else {
@@ -392,11 +400,12 @@ export async function saveCategory(category) {
   setStorage(STORAGE_KEY_DELETED_CATEGORIES, deleted);
 
   // 2. Cloud Persistence: Supabase PostgreSQL
+  let syncedToCloud = !isSupabaseConfigured || isTestingEnvironment;
   if (isSupabaseConfigured && !isTestingEnvironment) {
     try {
       const client = await getSupabaseClient();
       if (client) {
-        await client.from('categories').upsert({
+        const { error } = await client.from('categories').upsert({
           id: item.id,
           name: item.name,
           slug: item.slug,
@@ -406,13 +415,24 @@ export async function saveCategory(category) {
           badge_class: item.badgeClass,
           display_order: item.displayOrder
         });
+        if (error) {
+          console.error('[Categories] Supabase category upsert error:', error);
+          syncedToCloud = false;
+        } else {
+          syncedToCloud = true;
+          // Non-blocking cache invalidation on storefront API
+          if (typeof fetch === 'function' && typeof window !== 'undefined' && /^https?:/.test(window.location?.origin || '')) {
+            fetch('/api/cache/invalidate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scope: 'categories' }) }).catch(() => {});
+          }
+        }
       }
     } catch (sbErr) {
+      syncedToCloud = false;
       console.warn('[Categories] Supabase category upsert fallback:', sbErr);
     }
   }
 
-  return item;
+  return { ...item, syncedToCloud };
 }
 
 /**
@@ -580,33 +600,36 @@ export async function fetchAllCategoriesLive() {
               let name = c.name;
               let icon = c.icon || '📦';
               let displayOrder = c.display_order != null ? Number(c.display_order) : 99;
-              let image = c.image_url || 'assets/images/logo.png';
+              const rawRemoteImg = (typeof c.image_url === 'string' && c.image_url.trim() && !c.image_url.includes('placeholder.webp'))
+                ? c.image_url.trim()
+                : '';
+              let image = rawRemoteImg || 'assets/images/logo.png';
 
               if (c.id === 'cat-hardware') {
                 name = 'Hardware';
                 icon = '🔩';
                 displayOrder = 1;
-                image = 'assets/images/cat_hardware.jpg';
+                image = rawRemoteImg || 'assets/images/cat_hardware.jpg';
               } else if (c.id === 'cat-electric' || c.id === 'cat-electrical') {
                 name = 'Electric';
                 icon = '⚡';
                 displayOrder = 2;
-                image = 'assets/images/cat_electrical.jpg';
+                image = rawRemoteImg || 'assets/images/cat_electrical.jpg';
               } else if (c.id === 'cat-plumbing') {
                 name = 'Plumbing';
                 icon = '🚰';
                 displayOrder = 3;
-                image = 'assets/images/cat_plumbing.jpg';
+                image = rawRemoteImg || 'assets/images/cat_plumbing.jpg';
               } else if (c.id === 'cat-paints') {
                 name = 'Paints';
                 icon = '🎨';
                 displayOrder = 4;
-                image = 'assets/images/cat_paints.jpg';
+                image = rawRemoteImg || 'assets/images/cat_paints.jpg';
               } else if (c.id === 'cat-lamination') {
                 name = 'Lamination';
                 icon = '🪵';
                 displayOrder = 5;
-                image = 'assets/images/categories/cat_laminates_liners.jpg';
+                image = rawRemoteImg || 'assets/images/categories/cat_laminates_liners.jpg';
               }
 
               return {
@@ -618,6 +641,7 @@ export async function fetchAllCategoriesLive() {
                 imageUrl: image,
                 icon,
                 badgeClass: c.badge_class || c.slug,
+                isEnabled: c.is_enabled !== false,
                 displayOrder
               };
             });

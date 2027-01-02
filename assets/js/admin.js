@@ -79,7 +79,7 @@ import {
   formatSubcategoryName,
   fetchAllCategoriesLive,
   fetchAllSubcategoriesLive
-} from './categories-data.js';
+} from './categories-data.js?v=2.9.14';
 import {
   DEFAULT_OFFERS,
   getActiveOffers,
@@ -2240,24 +2240,8 @@ function updateKpis() {
   if (revEl) revEl.textContent = formatINR(totalRev);
   if (ordersEl) ordersEl.textContent = allOrders.length;
 
-  // Category Department Counts (View 4: Categories)
-  const elecCount = allProducts.filter(p => p.categoryId === 'cat-electric' || p.categoryId === 'cat-electrical').length;
-  const hardCount = allProducts.filter(p => p.categoryId === 'cat-hardware').length;
-  const plumbCount = allProducts.filter(p => p.categoryId === 'cat-plumbing').length;
-  const paintCount = allProducts.filter(p => p.categoryId === 'cat-paints').length;
-  const laminationCount = allProducts.filter(p => p.categoryId === 'cat-lamination').length;
-
-  const catElecEl = document.getElementById('cat-count-electrical');
-  const catHardEl = document.getElementById('cat-count-hardware');
-  const catPlumbEl = document.getElementById('cat-count-plumbing');
-  const catPaintEl = document.getElementById('cat-count-paints');
-  const catLamEl = document.getElementById('cat-count-lamination');
-
-  if (catElecEl) catElecEl.textContent = `${elecCount} Active Items`;
-  if (catHardEl) catHardEl.textContent = `${hardCount} Active Items`;
-  if (catPlumbEl) catPlumbEl.textContent = `${plumbCount} Active Items`;
-  if (catPaintEl) catPaintEl.textContent = `${paintCount} Active Items`;
-  if (catLamEl) catLamEl.textContent = `${laminationCount} Active Items`;
+  // Category Department Counts & Dynamic Core Categories Grid (View 4: Categories)
+  renderCoreCategoriesSummary();
 
   // Update Top KPI Categories Card
   const kpiCatEl = document.getElementById('kpi-categories');
@@ -4303,10 +4287,13 @@ function initCategoriesView() {
   const subcatImgPreview = document.getElementById('subcat-modal-image-preview');
   const subcatImgClearBtn = document.getElementById('subcat-modal-image-clear');
   const subcatModalTitle = document.getElementById('subcat-modal-title');
+  let catImgCompressPromise = null;
 
   // Modal open/close helpers
   const openCatModal = (cat = null) => {
     if (!catModal) return;
+    catImgCompressPromise = null;
+    if (catImgFileInput) catImgFileInput.value = '';
     if (cat) {
       if (catModalTitle) catModalTitle.textContent = `Edit Department: ${cat.name}`;
       if (catEditId) catEditId.value = cat.id;
@@ -4315,7 +4302,7 @@ function initCategoriesView() {
       if (catIconInput) catIconInput.value = cat.icon || '📦';
       if (catDescInput) catDescInput.value = cat.description || '';
       if (catImgUrlInput) catImgUrlInput.value = cat.image || cat.imageUrl || '';
-      if (catImgPreview) catImgPreview.src = cat.image || cat.imageUrl || 'assets/images/placeholder.webp';
+      if (catImgPreview) catImgPreview.src = cat.image || cat.imageUrl || 'assets/images/logo.png';
     } else {
       if (catModalTitle) catModalTitle.textContent = 'Add New Category';
       if (catEditId) catEditId.value = '';
@@ -4324,7 +4311,7 @@ function initCategoriesView() {
       if (catIconInput) catIconInput.value = '📦';
       if (catDescInput) catDescInput.value = '';
       if (catImgUrlInput) catImgUrlInput.value = '';
-      if (catImgPreview) catImgPreview.src = 'assets/images/placeholder.webp';
+      if (catImgPreview) catImgPreview.src = 'assets/images/logo.png';
     }
     catModal.classList.add('active');
     catModal.style.display = 'flex';
@@ -4389,17 +4376,31 @@ function initCategoriesView() {
     if (e.target === catModal) closeCatModal();
   });
 
-  // 0ms Instant Image Preview for Category Cover
+  // 0ms Instant Image Preview + 800x800 WebP Compression for Category Cover
   catImgFileInput?.addEventListener('change', (e) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        if (catImgPreview) catImgPreview.src = ev.target.result;
-        if (catImgUrlInput) catImgUrlInput.value = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const rawDataUrl = ev.target.result;
+      if (catImgPreview) catImgPreview.src = rawDataUrl;
+      if (catImgUrlInput) catImgUrlInput.value = rawDataUrl;
+      catImgCompressPromise = compressImageFileToDataUrl(file, 800, 0.84)
+        .then((compressed) => {
+          if (compressed && catImgUrlInput && catImgUrlInput.value === rawDataUrl) {
+            catImgUrlInput.value = compressed;
+            if (catImgPreview) catImgPreview.src = compressed;
+          }
+          return compressed || rawDataUrl;
+        })
+        .catch(() => rawDataUrl);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  catImgUrlInput?.addEventListener('input', () => {
+    const val = catImgUrlInput.value.trim();
+    if (catImgPreview) catImgPreview.src = val || 'assets/images/logo.png';
   });
 
   // 0ms Instant Image Preview + Compression for Subcategory Image
@@ -4453,14 +4454,19 @@ function initCategoriesView() {
     e.preventDefault();
     const editId = catEditId?.value.trim();
     const name = catNameInput?.value.trim();
-    const slug = (catSlugInput?.value.trim() || name.toLowerCase().replace(/[^a-z0-9]+/g, '-')).replace(/^cat-/, '');
+    if (!name) return;
+    const slug = (catSlugInput?.value.trim() || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')).replace(/^cat-/, '');
     const id = editId || `cat-${slug}`;
     const icon = catIconInput?.value.trim() || '📦';
     const description = catDescInput?.value.trim() || '';
-    const image = catImgUrlInput?.value.trim() || 'assets/images/placeholder.webp';
+    if (catImgCompressPromise) {
+      try { await catImgCompressPromise; } catch (_) {}
+      catImgCompressPromise = null;
+    }
+    const image = catImgUrlInput?.value.trim() || 'assets/images/logo.png';
 
     try {
-      await saveCategory({
+      const saved = await saveCategory({
         id,
         name,
         slug,
@@ -4472,7 +4478,11 @@ function initCategoriesView() {
       });
 
       closeCatModal();
-      showToast(`Category "${name}" saved successfully!`, 'success');
+      if (saved && saved.syncedToCloud === false) {
+        showToast(`Category "${name}" saved locally, but cloud sync failed. Check connection.`, 'warning');
+      } else {
+        showToast(`Category "${name}" saved & synced to website!`, 'success');
+      }
       renderCategoriesView();
       updateCategorySelectElements(id);
       updateKpis();
@@ -4520,7 +4530,44 @@ function initCategoriesView() {
   renderCategoriesView();
 }
 
+function renderCoreCategoriesSummary() {
+  const grid = document.getElementById('admin-core-categories-grid');
+  const subtitle = document.getElementById('admin-core-categories-subtitle');
+  if (!grid) return;
+
+  const categories = getActiveCategories();
+  if (subtitle) {
+    subtitle.textContent = `Devshree Hardware categorizes supplies into ${categories.length} active trade department${categories.length === 1 ? '' : 's'}:`;
+  }
+
+  grid.innerHTML = categories.map((cat, idx) => {
+    const count = allProducts.filter(p =>
+      p.categoryId === cat.id ||
+      ((cat.id === 'cat-electric' || cat.id === 'cat-electrical') && (p.categoryId === 'cat-electric' || p.categoryId === 'cat-electrical' || p.categoryId === 'electrical'))
+    ).length;
+    const countId = cat.id === 'cat-electric' ? 'cat-count-electrical' : `cat-count-${cat.slug || cat.id.replace(/^cat-/, '')}`;
+    const isHidden = cat.isEnabled === false;
+    const hasCustomImg = cat.imageUrl && !String(cat.imageUrl).includes('placeholder.webp') && !String(cat.imageUrl).includes('logo.png');
+    const iconHtml = hasCustomImg
+      ? `<img src="${escapeHTML(cat.imageUrl)}" alt="${escapeHTML(cat.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" />`
+      : escapeHTML(cat.icon || '📦');
+
+    return `
+      <div class="admin-kpi-card" data-core-cat-card="${escapeHTML(cat.id)}" style="${isHidden ? 'opacity:0.65;' : ''}">
+        <div class="admin-kpi-icon-circle beige" style="overflow:hidden;${hasCustomImg ? 'padding:0;' : ''}">${iconHtml}</div>
+        <div style="min-width:0;">
+          <div class="admin-kpi-label">Department ${idx + 1}${isHidden ? ' &bull; Hidden' : ''}</div>
+          <div style="font-size:1.05rem;font-weight:800;color:var(--admin-text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(cat.name)}</div>
+          <div id="${escapeHTML(countId)}"
+            style="font-size:0.8rem; font-weight:700; color:var(--admin-terracotta); margin-top:2px;">${count} Active Item${count === 1 ? '' : 's'}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 function renderCategoriesView() {
+  renderCoreCategoriesSummary();
   const container = document.getElementById('admin-categories-list-container');
   if (!container) return;
 
@@ -4544,7 +4591,7 @@ function renderCategoriesView() {
     const isCore = ['cat-hardware', 'cat-electric', 'cat-electrical', 'cat-plumbing', 'cat-paints', 'cat-lamination'].includes(cat.id);
 
     const subcatChipsHtml = subcats.map(sub => {
-      const subThumb = sub.imageUrl || sub.image || cat.imageUrl || cat.image || 'assets/images/placeholder.webp';
+      const subThumb = sub.imageUrl || sub.image || cat.imageUrl || cat.image || 'assets/images/logo.png';
       return `
       <span class="admin-subcat-chip" data-subcat-chip="${escapeHTML(sub.id)}">
         <img src="${escapeHTML(subThumb)}" alt="${escapeHTML(sub.name)}" class="admin-subcat-chip-thumb" data-subcat-edit-id="${escapeHTML(sub.id)}" title="Click to change subcategory image" />
@@ -4559,7 +4606,7 @@ function renderCategoriesView() {
       <div class="admin-category-card" data-cat-id="${cat.id}">
         <div class="cat-card-header">
           <div class="cat-card-main-info">
-            <img src="${escapeHTML(cat.imageUrl || cat.image || 'assets/images/placeholder.webp')}" alt="${escapeHTML(cat.name)}" style="width:42px;height:42px;border-radius:10px;object-fit:cover;border:1px solid #E5E7EB;flex-shrink:0;" />
+            <img src="${escapeHTML(cat.imageUrl || cat.image || 'assets/images/logo.png')}" alt="${escapeHTML(cat.name)}" style="width:42px;height:42px;border-radius:10px;object-fit:cover;border:1px solid #E5E7EB;flex-shrink:0;background:#F9FAFB;" />
             <div class="cat-card-title-wrap">
               <h4>
                 <span>${escapeHTML(cat.icon || '📦')} ${escapeHTML(cat.name)}</span>
@@ -4628,7 +4675,7 @@ function renderCategoriesView() {
         if (catIconInput) catIconInput.value = target.icon || '📦';
         if (catDescInput) catDescInput.value = target.description || '';
         if (catImgUrlInput) catImgUrlInput.value = target.image || target.imageUrl || '';
-        if (catImgPreview) catImgPreview.src = target.image || target.imageUrl || 'assets/images/placeholder.webp';
+        if (catImgPreview) catImgPreview.src = target.image || target.imageUrl || 'assets/images/logo.png';
 
         if (catModal) {
           catModal.classList.add('active');

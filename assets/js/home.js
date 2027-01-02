@@ -78,7 +78,7 @@ import {
   fetchAllSubcategoriesLive,
   formatCategoryName,
   formatSubcategoryName
-} from './categories-data.js?v=2.9.13';
+} from './categories-data.js?v=2.9.14';
 
 // Helper to get all available products imported from products.js
 
@@ -141,10 +141,22 @@ async function initDevshreeHome() {
   try { initTrackingAndCheckoutModals(); } catch (e) { }
   try { initNewsletterForm(); } catch (e) { }
 
-  // 2. Load live categories, subcategories, catalog, sections, and shipping sync in parallel
+  // 2. Load live categories & subcategories FIRST (fast ~150ms) so new departments appear immediately
+  // without waiting for the full product catalog download.
+  const liveCatsPromise = fetchAllCategoriesLive().then(() => {
+    try { initHeaderCategoryNav(); } catch (e) { }
+    try { initTopCategoriesBar(); } catch (e) { }
+    try { renderAllCategoriesMegaMenu(); } catch (e) { }
+  }).catch(() => {});
+  const liveSubcatsPromise = fetchAllSubcategoriesLive().then(() => {
+    try { initHeaderCategoryNav(); } catch (e) { }
+    try { renderAllCategoriesMegaMenu(); } catch (e) { }
+  }).catch(() => {});
+
+  // 3. Load catalog, product sections, and shipping sync in parallel
   await Promise.allSettled([
-    fetchAllCategoriesLive(),
-    fetchAllSubcategoriesLive(),
+    liveCatsPromise,
+    liveSubcatsPromise,
     renderCatalogGrid(),
     renderProductSections(),
     initStoreShippingSync()
@@ -1232,6 +1244,16 @@ function initTopCategoriesBar() {
   const nextBtn = document.getElementById('top-cat-scroll-next');
   if (!container) return;
 
+  // Ensure sibling extra-cards grid exists directly below the 5-box hero Bento grid
+  let extraGrid = document.getElementById('top-categories-extra-grid');
+  if (!extraGrid && container.parentElement) {
+    extraGrid = document.createElement('div');
+    extraGrid.id = 'top-categories-extra-grid';
+    extraGrid.className = 'bento-categories-extra-grid';
+    extraGrid.style.display = 'none';
+    container.insertAdjacentElement('afterend', extraGrid);
+  }
+
   const cats = getVisibleStorefrontCategories();
   const allProds = getAllAvailableProducts() || [];
 
@@ -1244,51 +1266,64 @@ function initTopCategoriesBar() {
     'cat-lamination': 'Mica, Acrylic & Edge Bands'
   };
 
+  const buildBentoCardHtml = (cat, idx, isFeatured) => {
+    const rawImg = cat.imageUrl || cat.image || '';
+    const isFallback = !rawImg || rawImg.includes('placeholder.webp') || rawImg.includes('logo.png');
+    const imgSrc = isFallback ? 'assets/images/logo.png' : rawImg;
+    const catProds = allProds.filter(p => {
+      const pCat = String(p.categoryId || '').toLowerCase();
+      const target = String(cat.id || '').toLowerCase();
+      if (pCat === target) return true;
+      if ((target === 'cat-electric' || target === 'cat-electrical') && (pCat === 'cat-electric' || pCat === 'cat-electrical')) return true;
+      return false;
+    });
+
+    const subText = catProds.length > 0
+      ? `${catProds.length} product${catProds.length === 1 ? '' : 's'} available`
+      : (defaultSubs[cat.id] || cat.description || 'Explore range');
+
+    const toneClass = `bento-tone-${(idx % 5) + 1}`;
+    const featuredClass = isFeatured ? 'bento-cat-card--featured' : '';
+    const imgClass = isFallback ? 'bento-cat-img bento-cat-img--fallback' : 'bento-cat-img';
+
+    return `
+      <a href="category.html?cat=${encodeURIComponent(cat.id)}" class="bento-cat-card ${featuredClass} ${toneClass}" data-top-cat="${escapeHTML(cat.id)}" data-catalog-cat="${escapeHTML(cat.id)}" title="${escapeHTML(cat.name)}">
+        <div class="bento-cat-media">
+          ${isFeatured ? `<span class="bento-cat-popular-pill">⭐ Popular</span>` : ''}
+          <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(cat.name)}" class="${imgClass}" loading="eager" decoding="async" />
+        </div>
+        <div class="bento-cat-footer">
+          <div>
+            <span class="bento-cat-name">${escapeHTML(cat.name)}</span>
+            <span class="bento-cat-sub">${escapeHTML(subText)}</span>
+          </div>
+          <span class="bento-cat-cta">Shop now &rarr;</span>
+        </div>
+      </a>
+    `;
+  };
+
   if (cats.length === 0) {
     container.innerHTML = `<div style="padding:1rem;color:#6E685F;font-size:0.86rem;">No categories configured yet. Add categories in Admin Console.</div>`;
+    if (extraGrid) {
+      extraGrid.style.display = 'none';
+      extraGrid.innerHTML = '';
+    }
   } else {
-    container.innerHTML = cats.map((cat, idx) => {
-      const imgSrc = cat.imageUrl || cat.image || 'assets/images/logo.png';
-      const catProds = allProds.filter(p => {
-        const pCat = String(p.categoryId || '').toLowerCase();
-        const target = String(cat.id || '').toLowerCase();
-        if (pCat === target) return true;
-        if ((target === 'cat-electric' || target === 'cat-electrical') && (pCat === 'cat-electric' || pCat === 'cat-electrical')) return true;
-        return false;
-      });
-
-      let maxDiscount = 0;
-      catProds.forEach(p => {
-        const d = calculateDiscount(p.price, p.compareAtPrice, p.discountPercentage);
-        if (d > maxDiscount) maxDiscount = d;
-      });
-      const discountLabel = maxDiscount >= 10
-        ? `UP TO ${maxDiscount}% OFF`
-        : (idx === 0 ? 'UP TO 30% OFF' : 'BEST DEALS');
-
-      const subText = catProds.length > 0
-        ? `${catProds.length} product${catProds.length === 1 ? '' : 's'} available`
-        : (defaultSubs[cat.id] || cat.description || 'Explore range');
-
-      const toneClass = `bento-tone-${(idx % 5) + 1}`;
-      const featuredClass = idx === 0 ? 'bento-cat-card--featured' : '';
-
-      return `
-        <a href="category.html?cat=${encodeURIComponent(cat.id)}" class="bento-cat-card ${featuredClass} ${toneClass}" data-top-cat="${escapeHTML(cat.id)}" data-catalog-cat="${escapeHTML(cat.id)}" title="${escapeHTML(cat.name)}">
-          <div class="bento-cat-media">
-            ${idx === 0 ? `<span class="bento-cat-popular-pill">⭐ Popular</span>` : ''}
-            <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(cat.name)}" class="bento-cat-img" loading="eager" decoding="async" />
-          </div>
-          <div class="bento-cat-footer">
-            <div>
-              <span class="bento-cat-name">${escapeHTML(cat.name)}</span>
-              <span class="bento-cat-sub">${escapeHTML(subText)}</span>
-            </div>
-            <span class="bento-cat-cta">Shop now &rarr;</span>
-          </div>
-        </a>
-      `;
-    }).join('');
+    const primaryCats = cats.slice(0, 5);
+    const extraCats = cats.slice(5);
+    container.innerHTML = primaryCats.map((cat, idx) => buildBentoCardHtml(cat, idx, idx === 0)).join('');
+    if (extraGrid) {
+      if (extraCats.length > 0) {
+        extraGrid.dataset.extraCount = String(extraCats.length);
+        extraGrid.style.display = 'grid';
+        extraGrid.innerHTML = extraCats.map((cat, i) => buildBentoCardHtml(cat, 5 + i, false)).join('');
+      } else {
+        extraGrid.style.display = 'none';
+        extraGrid.innerHTML = '';
+        delete extraGrid.dataset.extraCount;
+      }
+    }
   }
 
   // Desktop Scroll Controls (if present)
@@ -2182,7 +2217,23 @@ function initHeaderCategoryNav() {
     });
   });
 
-  // Mobile Drawer category links
+  // Mobile Drawer category links (auto-append any custom Admin-created categories)
+  const mobileDrawerNav = document.querySelector('#mobile-drawer .mobile-drawer-nav');
+  if (mobileDrawerNav) {
+    const visibleCats = getVisibleStorefrontCategories();
+    const lookbooksLink = mobileDrawerNav.querySelector('a[href="catalogs.html"]');
+    visibleCats.forEach(cat => {
+      if (!mobileDrawerNav.querySelector(`.mobile-drawer-link[data-category-filter="${CSS.escape(cat.id)}"]`)) {
+        const a = document.createElement('a');
+        a.href = `category.html?cat=${encodeURIComponent(cat.id)}`;
+        a.className = 'mobile-drawer-link';
+        a.dataset.categoryFilter = cat.id;
+        a.textContent = `${cat.icon || '📦'} ${cat.name}`;
+        if (lookbooksLink) mobileDrawerNav.insertBefore(a, lookbooksLink);
+        else mobileDrawerNav.appendChild(a);
+      }
+    });
+  }
   const drawerLinks = document.querySelectorAll('.mobile-drawer-link[data-category-filter]');
   drawerLinks.forEach(mLink => {
     mLink.addEventListener('click', (e) => {

@@ -9,7 +9,7 @@
  */
 
 import { getAllAvailableProducts, getProductById, fetchProductFullDetails, fetchProducts } from './products.js';
-import { getActiveCategories, getSubcategoriesForCategory, fetchAllCategoriesLive, fetchAllSubcategoriesLive, DEFAULT_CATEGORIES } from './categories-data.js';
+import { getActiveCategories, getVisibleStorefrontCategories, getSubcategoriesForCategory, fetchAllCategoriesLive, fetchAllSubcategoriesLive, DEFAULT_CATEGORIES } from './categories-data.js?v=2.9.14';
 import { addToCart, clearCart, formatCartItemSummary, initCartBadge, getCart, getCartCount, getCartTotals, updateQuantity, removeFromCart, initStoreShippingSync } from './cart.js';
 import { initWishlistBadge, isInWishlist, toggleWishlist } from './wishlist.js';
 import {
@@ -19,7 +19,7 @@ import {
   showToast,
   debounce
 } from './utils.js';
-import { SUBCATEGORY_SIDEBAR_THUMBNAILS, createProductCardHtml } from './home.js?v=2.9.13';
+import { SUBCATEGORY_SIDEBAR_THUMBNAILS, createProductCardHtml } from './home.js?v=2.9.14';
 import { openQuickOptionsModal } from './quick-options-modal.js';
 import { renderEmptyStateHtml, renderProductGridSkeletons, renderSubcatGridSkeletons } from './ux-helpers.js';
 
@@ -80,12 +80,18 @@ export async function initCategoryPage() {
   }
   renderCategoryView(activeCatId, activeSubcatId);
 
-  // 2. Non-blocking live sync from Supabase so fresh tabs/devices always show latest Admin subcategories & products
+  // 2. Non-blocking live sync from Supabase so fresh tabs/devices always show latest Admin categories, subcategories & products
   Promise.allSettled([
-    fetchAllCategoriesLive(),
-    fetchAllSubcategoriesLive(),
+    fetchAllCategoriesLive().then(() => {
+      syncDynamicCategoryNavigation();
+      renderCategoryView(activeCatId, activeSubcatId, false);
+    }),
+    fetchAllSubcategoriesLive().then(() => {
+      renderCategoryView(activeCatId, activeSubcatId, false);
+    }),
     fetchProducts()
   ]).then(() => {
+    syncDynamicCategoryNavigation();
     renderCategoryView(activeCatId, activeSubcatId, false);
   }).catch(() => {});
 
@@ -760,12 +766,83 @@ function renderCartDrawerItems() {
   });
 }
 
+function syncDynamicCategoryNavigation() {
+  const visibleCats = getVisibleStorefrontCategories();
+  const catListEl = document.getElementById('header-cat-list');
+  if (catListEl) {
+    const visibleSet = new Set(visibleCats.map(c => c.id));
+    catListEl.querySelectorAll('.header-cat-item[data-cat]').forEach(li => {
+      li.style.display = visibleSet.has(li.dataset.cat) ? '' : 'none';
+    });
+    const lookbooksItem = catListEl.querySelector('a[href="catalogs.html"]')?.closest('li');
+    visibleCats.forEach(cat => {
+      if (!catListEl.querySelector(`.header-cat-item[data-cat="${CSS.escape(cat.id)}"]`)) {
+        const subcats = getSubcategoriesForCategory(cat.id);
+        const li = document.createElement('li');
+        li.className = 'header-cat-item has-dropdown';
+        li.dataset.cat = cat.id;
+        li.innerHTML = `
+          <a href="category.html?cat=${encodeURIComponent(cat.id)}" class="header-cat-link" data-cat-id="${escapeHTML(cat.id)}">
+            <span class="header-cat-icon">${escapeHTML(cat.icon || '📦')}</span>
+            <span class="header-cat-name">${escapeHTML(cat.name)}</span>
+            <svg class="header-cat-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </a>
+          <div class="header-cat-dropdown" id="dropdown-${escapeHTML(cat.id)}">
+            <div class="header-cat-dropdown-card">
+              <div class="dropdown-dept-head">
+                <span class="dropdown-dept-icon">${escapeHTML(cat.icon || '📦')}</span>
+                <div class="dropdown-dept-info">
+                  <div class="dropdown-dept-name">${escapeHTML(cat.name)}</div>
+                  <div class="dropdown-dept-desc">${escapeHTML(cat.description || 'Devshree supplies')}</div>
+                </div>
+              </div>
+              <ul class="dropdown-subcat-grid" data-subcat-grid="${escapeHTML(cat.id)}">
+                ${subcats.map(s => `<li><a href="category.html?cat=${encodeURIComponent(cat.id)}&subcat=${encodeURIComponent(s.id)}" class="dropdown-subcat-link" data-cat-id="${escapeHTML(cat.id)}" data-subcat-id="${escapeHTML(s.id)}">${escapeHTML(s.name)}</a></li>`).join('')}
+              </ul>
+              <a href="category.html?cat=${encodeURIComponent(cat.id)}" class="dropdown-dept-all-btn" data-cat-id="${escapeHTML(cat.id)}">View All ${escapeHTML(cat.name)} &rarr;</a>
+            </div>
+          </div>
+        `;
+        if (lookbooksItem) catListEl.insertBefore(li, lookbooksItem);
+        else catListEl.appendChild(li);
+      }
+    });
+    initHeaderCatStrip();
+  }
+
+  const mobileDrawerNav = document.querySelector('#mobile-drawer .mobile-drawer-nav');
+  if (mobileDrawerNav) {
+    const lookbooksLink = mobileDrawerNav.querySelector('a[href="catalogs.html"]');
+    visibleCats.forEach(cat => {
+      const targetHref = `category.html?cat=${encodeURIComponent(cat.id)}`;
+      if (!mobileDrawerNav.querySelector(`a[href="${targetHref}"]`)) {
+        const a = document.createElement('a');
+        a.href = targetHref;
+        a.className = 'mobile-drawer-link';
+        a.textContent = `${cat.icon || '📦'} ${cat.name}`;
+        if (lookbooksLink) mobileDrawerNav.insertBefore(a, lookbooksLink);
+        else mobileDrawerNav.appendChild(a);
+      }
+    });
+  }
+
+  const deptSwitcher = document.getElementById('category-dept-switcher');
+  if (deptSwitcher) {
+    const cats = getActiveCategories();
+    deptSwitcher.innerHTML = `<option value="all">Categories: All</option>` +
+      cats.map(c => `<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>`).join('');
+    deptSwitcher.value = activeCatId || 'all';
+  }
+}
+
 /**
  * Setup Header Category Strip Interaction
  */
 function initHeaderCatStrip() {
   const links = document.querySelectorAll('.header-cat-link, .dropdown-subcat-link, .dropdown-dept-all-btn');
   links.forEach(link => {
+    if (link.dataset.catStripBound) return;
+    link.dataset.catStripBound = '1';
     link.addEventListener('click', (e) => {
       const cat = link.dataset.catId;
       const sub = link.dataset.subcatId || '';
