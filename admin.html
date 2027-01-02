@@ -18,7 +18,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="assets/css/styles.css?v=2.8.8" />
-  <link rel="stylesheet" href="assets/css/admin.css?v=2.9.10" />
+  <link rel="stylesheet" href="assets/css/admin.css?v=2.9.15" />
   <link rel="stylesheet" href="assets/css/ux-polish.css?v=1.0.0" />
 
   <!-- Desktop-App-Only Access Gate (0ms instant block in regular web browsers) -->
@@ -520,7 +520,7 @@
                   <div id="prod-unit-sizes-list" style="display:flex;flex-direction:column;gap:0.45rem;"></div>
                 </div>
 
-                <!-- Row 3: Low Stock Alert, Original MRP (₹), Discount (% OFF) & Badge Preview -->
+                <!-- Row 3: Low Stock Alert, Discount (% OFF) & Badge Preview -->
                 <div class="form-row-4 admin-pricing-extras-row">
                   <div class="form-group">
                     <label class="admin-numbered-label" for="prod-low-stock-threshold" title="Low Stock Alert threshold">
@@ -534,18 +534,8 @@
                   </div>
 
                   <div class="form-group">
-                    <label class="admin-numbered-label" for="prod-compare-price" title="Original MRP strikethrough price">
-                      <span class="step-num" style="background:#ED2024;">9</span>
-                      <span>Original MRP (₹)</span>
-                    </label>
-                    <input type="number" id="prod-compare-price" class="admin-input" placeholder="e.g. 180"
-                      min="0" step="any" />
-                    <small class="admin-field-hint">Strikethrough price</small>
-                  </div>
-
-                  <div class="form-group">
                     <label class="admin-numbered-label" for="prod-discount-percent" title="Card discount badge percentage">
-                      <span class="step-num" style="background:#ED2024;">10</span>
+                      <span class="step-num" style="background:#ED2024;">9</span>
                       <span>Discount (% OFF)</span>
                     </label>
                     <div style="position:relative;">
@@ -555,7 +545,7 @@
                         style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-weight:700;color:#ED2024;font-size:0.76rem;pointer-events:none;">%
                         OFF</span>
                     </div>
-                    <small class="admin-field-hint">Auto-computes MRP</small>
+                    <small class="admin-field-hint">Card discount badge</small>
                   </div>
 
                   <div class="form-group">
@@ -576,7 +566,7 @@
                 <div class="form-group"
                   style="background:#FFFFFF;border:1px solid #E5E7EB;border-radius:10px;padding:0.85rem 1rem;margin-bottom:1.1rem;">
                   <label class="admin-numbered-label" style="margin-bottom:0.55rem;">
-                    <span class="step-num" style="background:#111827;">11</span>
+                    <span class="step-num" style="background:#111827;">10</span>
                     <span>Storefront Badges &amp; Highlights</span>
                   </label>
                   <div style="display:flex;gap:1.25rem;flex-wrap:wrap;align-items:center;">
@@ -614,7 +604,7 @@
                 <div class="form-group" id="admin-option-groups-section" style="display:none;">
                   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.65rem;">
                     <label class="admin-numbered-label" style="margin-bottom:0;">
-                      <span class="step-num" style="background:#ED2024;">12</span>
+                      <span class="step-num" style="background:#ED2024;">11</span>
                       <span>Product Sizes &amp; Prices <span id="admin-combos-count-badge" style="font-weight:700;color:#ED2024;">(0)</span> <span class="step-optional">(Optional)</span></span>
                     </label>
                     <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
@@ -798,7 +788,7 @@
                       <!-- Row 5: Product Description -->
                       <div class="form-group">
                         <label class="admin-numbered-label" for="prod-desc">
-                          <span class="step-num">13</span>
+                          <span class="step-num">12</span>
                           <span>Product Description <span class="step-optional">(Optional)</span></span>
                         </label>
                         <textarea id="prod-desc" class="admin-textarea" rows="2"
@@ -808,7 +798,7 @@
                       <!-- Row 6: Product Image Upload & Preview -->
                       <div class="form-group" style="margin-bottom:0;">
                         <label class="admin-numbered-label">
-                          <span class="step-num">14</span>
+                          <span class="step-num">13</span>
                           <span>Product Image *</span>
                         </label>
 

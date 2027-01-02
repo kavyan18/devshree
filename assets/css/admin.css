@@ -2673,6 +2673,7 @@ body.admin-body .modal-backdrop.active,
 }
 
 .admin-pricing-extras-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   background-color: #F9FAFB;
   padding: 0.9rem 1rem;
   border-radius: 10px;

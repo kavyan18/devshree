@@ -1457,7 +1457,7 @@
 - **NOT pushed to GitHub** (awaiting explicit user request).
 
 
-### Session Turn 82 — Dynamic Core Categories & Auto Bento Boxes for Added Categories (`?v=2.9.14`, NOT pushed yet)
+### Session Turn 82 — Dynamic Core Categories & Auto Bento Boxes for Added Categories (`?v=2.9.14`, Pushed: `070f207`)
 - **Root Causes Fixed:**
   1. `admin.html` (`#view-categories` **Core Product Categories**) previously hardcoded only 5 static boxes (`Hardware`, `Electric`, `Plumbing`, `Paints`, `Lamination`). Added `#admin-core-categories-grid` and `#admin-core-categories-subtitle`, rendered dynamically by `renderCoreCategoriesSummary()` in `assets/js/admin.js` (called from both `renderCategoriesView()` and `updateKpis()`) so every newly added category appears immediately inside Core Product Categories with its icon/photo, department number, name, and live product count.
   2. `assets/js/home.js` previously waited on `Promise.allSettled([...renderProductSections()])` (5–15s for 6 MB product payload) before updating the homepage Bento categories. `fetchAllCategoriesLive()` and `fetchAllSubcategoriesLive()` now update `#top-categories-scroll`, `#top-categories-extra-grid`, header strip, mega-menu, and mobile drawer **immediately upon resolving** (~150ms), then refresh product counts once products load.
@@ -1467,4 +1467,13 @@
   6. `assets/js/category.js`: added `syncDynamicCategoryNavigation()` so custom categories appear in `category.html`'s header nav strip and mobile drawer immediately after live sync.
   7. Bumped cache-busting query strings to `?v=2.9.14` across `index.html`, `category.html`, `product.html`, `admin.html`, `home.js`, `category.js`, `admin.js`.
 - **Verification:** `node --check` passed on all edited JS files; `check_inline_modules.cjs` OK; `npm.cmd test` passed all **14/14 suites**; headless Edge screenshots verified desktop (`1366×920`) and mobile (`500×1150`) with live Supabase `cat-plywood-wood`; release mirrors synced via `node scratch/sync_folders.mjs`.
-- **Status:** Local changes complete and synced. **NOT pushed to GitHub** (waiting for explicit user `push` request).
+- **Status:** Pushed to GitHub (`main`) — commit **`070f207`** (`https://github.com/kavyan18/devshree/commit/070f207d093e2d1c6893612170157d406a41fea7`), 159 files committed (11 updated). Vercel auto-deploys to `https://devshreehardware.com/`.
+
+
+### Session Turn 83 — Removed `Original MRP (₹)` Field from Admin Add/Edit Product Form (`admin.css?v=2.9.15`, NOT pushed yet)
+- Removed the **9. Original MRP (₹)** (`#prod-compare-price`, *"Strikethrough price"*) field from the Add/Edit Product form in `admin.html`.
+- Renumbered subsequent product form steps cleanly (`10→9` Discount `% OFF`, `11→10` Storefront Badges & Highlights, `12→11` Product Sizes & Prices, `13→12`, `14→13`).
+- Changed `.admin-pricing-extras-row` in `assets/css/admin.css` to a balanced 3-column grid (`repeat(3, minmax(0, 1fr))`) for `Low Stock Alert ≤`, `9 Discount (% OFF)`, and `Live Badge Preview`.
+- Left `assets/js/admin.js` and `assets/js/admin-variations.js` optional-chained safely so existing discount `% OFF` calculations and stored products continue working without errors.
+- Bumped `admin.css?v=2.9.15` in `admin.html`.
+- **Status:** Verified and synced locally. **NOT pushed to GitHub** (waiting for explicit user `push` request).
