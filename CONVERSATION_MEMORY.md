@@ -1495,7 +1495,14 @@
 - **Status:** Pushed to GitHub (`main`) — commit **`750072e`** (`https://github.com/kavyan18/devshree/commit/750072ea2af7999b843c7c63c8ce0e65ffabf027`), 159 files committed (16 updated). Vercel auto-deploys to `https://devshreehardware.com/`.
 
 
-### Session Turn 85 — Removed Cart Drawer Price Summary Rows (NOT pushed yet)
+### Session Turn 85 — Removed Cart Drawer Price Summary Rows (Pushed: `526c356`)
 - Removed `Total MRP`, `Price (without GST)`, `GST (18% Included)`, `Subtotal`, `Estimated Shipping`, and `Estimated Total` rows from the cart drawer footer across `index.html`, `category.html`, and `product.html` so only the `Proceed to Checkout →` button shows (all pricing & GST appear on the main bill at payment).
 - Existing JS handlers (`home.js`, `category.js`, `product.html`) already null-check these elements safely.
+- **Status:** Pushed to GitHub (`main`) — commit **`526c356`** (`https://github.com/kavyan18/devshree/commit/526c3567ea54903f3ccb9f0fd3b1f99a6d6f5df8`), 159 files committed (4 updated). Vercel auto-deploys to `https://devshreehardware.com/`.
+
+
+### Session Turn 86 — Removed `Hot Deals` & `Lookbooks` from Header Category Strip (NOT pushed yet)
+- Removed **Lookbooks** and **Hot Deals** items from `#header-cat-list` in `index.html`.
+- Removed **Lookbooks** item from `#header-cat-list` in `category.html`.
+- Left the homepage PDF Catalogs body section and mobile drawer links untouched; `home.js` and `category.js` safely fall back to `appendChild` when appending dynamic categories.
 - **Status:** Verified locally. **NOT pushed to GitHub** (waiting for explicit user `push` request).
