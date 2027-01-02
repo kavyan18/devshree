@@ -6,7 +6,7 @@
 
 import { getStorage, setStorage, showToast } from './utils.js';
 import { MOCK_PRODUCTS } from './mock-data.js';
-import { buildConfigKey } from './pricing-engine.js';
+import { buildConfigKey, getDisplayBasePrice, roundMoney } from './pricing-engine.js?v=2.9.16';
 
 const STORAGE_KEY = 'devshree_cart';
 
@@ -127,7 +127,8 @@ export function addToCart(productId, quantity = 1, snapshot = null, config = nul
   }
 
   // If customer did NOT choose any size on a product that has multiple sizes (or a base size unit),
-  // automatically fall back to the product's ORIGINAL size and ORIGINAL price.
+  // automatically fall back to the product's ORIGINAL size and base price (without GST).
+  const baseProdPrice = getDisplayBasePrice(product);
   const hasMultipleSizes = Array.isArray(product.variants) && product.variants.length > 0;
   if (!effectiveConfig && (hasMultipleSizes || product.sizeUnit || product.defaultSize)) {
     const originalLabel = product.defaultSize
@@ -138,16 +139,16 @@ export function addToCart(productId, quantity = 1, snapshot = null, config = nul
       variantLabel: originalLabel,
       size: originalLabel,
       isDefaultSize: true,
-      unitPrice: Number(product.price) || 0
+      unitPrice: baseProdPrice
     };
-    explicitUnitPrice = Number(product.price) || 0;
+    explicitUnitPrice = baseProdPrice;
   }
 
   const resolvedUnitPrice = explicitUnitPrice != null
     ? explicitUnitPrice
     : (effectiveConfig?.unitPrice != null && !isNaN(Number(effectiveConfig.unitPrice))
         ? Number(effectiveConfig.unitPrice)
-        : (Number(product.price) || 0));
+        : baseProdPrice);
 
   const configKey = effectiveConfig
     ? buildConfigKey(productId, effectiveConfig)
@@ -165,6 +166,8 @@ export function addToCart(productId, quantity = 1, snapshot = null, config = nul
     id: product.id || String(productId),
     name: product.name || 'Product',
     price: resolvedUnitPrice,
+    basePrice: resolvedUnitPrice,
+    priceExclGst: true,
     compareAtPrice: product.compareAtPrice ? Number(product.compareAtPrice) : null,
     image: product.image || '',
     brand: product.brand || 'Devshree',
@@ -527,27 +530,32 @@ export function getCartTotals() {
   const cart = getCart();
   let subtotal = 0;
   let totalMrp = 0;
-  let priceExclGst = 0;
+  let gstAmount = 0;
 
   cart.forEach(item => {
     const qty = Number(item.quantity) || 1;
-    const price = Number(item.configuration?.unitPrice ?? item.productSnapshot?.price) || 0;
-    const mrpRaw = Number(item.productSnapshot?.compareAtPrice) || 0;
-    const effectiveMrp = mrpRaw > price ? mrpRaw : price;
-    const gstRate = typeof item.productSnapshot?.gstRate === 'number' ? item.productSnapshot.gstRate : 18;
+    const isVariant = Boolean(item.configuration?.variantId || item.configuration?.paint);
+    const snap = item.productSnapshot || {};
+    const gstRate = typeof snap.gstRate === 'number' ? snap.gstRate : 18;
+    const rawUnit = Number(item.configuration?.unitPrice ?? snap.price) || 0;
+    const unitPrice = (snap.priceExclGst || isVariant) ? rawUnit : getDisplayBasePrice({ ...snap, price: rawUnit, gstRate });
+    const mrpRaw = Number(snap.compareAtPrice) || 0;
+    const effectiveMrp = mrpRaw > unitPrice ? mrpRaw : unitPrice;
 
-    const lineTotal = price * qty;
-    subtotal += lineTotal;
-    totalMrp += effectiveMrp * qty;
-    priceExclGst += lineTotal / (1 + gstRate / 100);
+    const lineTotal = roundMoney(unitPrice * qty);
+    subtotal = roundMoney(subtotal + lineTotal);
+    totalMrp = roundMoney(totalMrp + effectiveMrp * qty);
+    gstAmount = roundMoney(gstAmount + (lineTotal * gstRate) / 100);
   });
 
-  const gstAmount = Math.max(0, subtotal - priceExclGst);
-  const totalSavings = Math.max(0, totalMrp - subtotal);
+  const priceExclGst = subtotal;
+  const totalSavings = Math.max(0, roundMoney(totalMrp - subtotal));
 
   const shippingConfig = getStoreShippingConfig();
   const shipping = calculateShippingFee(subtotal);
-  const total = subtotal + shipping;
+  // Storefront cart total stays GST-exclusive; GST is added ONLY on the final Bill (`billTotal`)
+  const total = roundMoney(subtotal + shipping);
+  const billTotal = roundMoney(subtotal + gstAmount + shipping);
 
   return {
     subtotal,
@@ -559,7 +567,8 @@ export function getCartTotals() {
     freeShippingThreshold: shippingConfig.threshold,
     shippingFee: shippingConfig.fee,
     shippingMode: shippingConfig.mode,
-    total
+    total,
+    billTotal
   };
 }
 

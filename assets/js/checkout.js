@@ -5,8 +5,9 @@
  */
 
 import { getCurrentUser, requireAuth } from './auth.js';
-import { getCart, getCartTotals, clearCart, getStoreShippingConfig, calculateShippingFee, formatCartItemSummary } from './cart.js';
-import { createOrderAndInvoice, openInvoiceViewer, openOrderTrackingModal } from './orders.js';
+import { getCart, getCartTotals, clearCart, getStoreShippingConfig, calculateShippingFee, formatCartItemSummary } from './cart.js?v=2.9.16';
+import { createOrderAndInvoice, openInvoiceViewer, openOrderTrackingModal } from './orders.js?v=2.9.16';
+import { getDisplayBasePrice, roundMoney } from './pricing-engine.js?v=2.9.16';
 import { formatINR, showToast, escapeHTML, getStorage } from './utils.js';
 import { 
   openWhatsAppDispatchModal, 
@@ -83,18 +84,30 @@ export function closeCheckoutModal() {
 }
 
 function calculateCustomTotals(items) {
-  const subtotal = items.reduce((sum, item) => {
-    const price = item.price || item.productSnapshot?.price || 0;
-    const qty = item.quantity || 1;
-    return sum + (price * qty);
-  }, 0);
+  let subtotal = 0;
+  let gstAmount = 0;
+  items.forEach(item => {
+    const qty = Number(item.quantity) || 1;
+    const snap = item.productSnapshot || item;
+    const gstRate = Number(snap.gstRate ?? 18);
+    const isVariant = Boolean(item.configuration?.variantId || item.configuration?.paint);
+    const rawUnit = Number(item.configuration?.unitPrice ?? item.price ?? snap.price) || 0;
+    const unitPrice = (snap.priceExclGst || isVariant) ? rawUnit : getDisplayBasePrice({ ...snap, price: rawUnit, gstRate });
+    const lineBase = roundMoney(unitPrice * qty);
+    subtotal = roundMoney(subtotal + lineBase);
+    gstAmount = roundMoney(gstAmount + (lineBase * gstRate) / 100);
+  });
   const shippingConfig = getStoreShippingConfig();
   const shipping = calculateShippingFee(subtotal);
-  const total = subtotal + shipping;
+  const total = roundMoney(subtotal + shipping);
+  const billTotal = roundMoney(subtotal + gstAmount + shipping);
   return {
     subtotal,
+    priceExclGst: subtotal,
+    gstAmount,
     shipping,
     total,
+    billTotal,
     freeShippingThreshold: shippingConfig.threshold,
     shippingFee: shippingConfig.fee,
     shippingMode: shippingConfig.mode
@@ -304,7 +317,7 @@ function getStep2PaymentHtml() {
   const address = window.__devshree_checkout_address || {};
   const totals = currentCheckoutTotals;
   const items = currentCheckoutItems;
-  const gstAmount = Math.round(totals.subtotal * 0.18);
+  const gstAmount = totals.gstAmount != null ? totals.gstAmount : roundMoney(totals.subtotal * 0.18);
 
   return `
     <div class="checkout-step-pane">
@@ -996,7 +1009,8 @@ async function executeOrderPlacement(paymentMethod, paymentStatus, utrNumber = '
             subtotal: revData.subtotal,
             gstAmount: revData.gstAmount,
             shipping,
-            total: revData.grandTotal + shipping
+            total: roundMoney(revData.subtotal + shipping),
+            billTotal: roundMoney(revData.grandTotal + shipping)
           };
         }
       } else if (revRes.status === 409) {
@@ -1067,13 +1081,17 @@ async function executeOrderPlacement(paymentMethod, paymentStatus, utrNumber = '
       name: i.name || i.productSnapshot?.name,
       brand: i.brand || i.productSnapshot?.brand,
       price: Number(i.configuration?.unitPrice ?? i.price ?? i.productSnapshot?.price) || 0,
+      basePrice: Number(i.configuration?.unitPrice ?? i.price ?? i.productSnapshot?.basePrice ?? i.productSnapshot?.price) || 0,
+      gstRate: Number(i.gstRate ?? i.productSnapshot?.gstRate ?? 18),
+      priceExclGst: true,
       quantity: i.quantity || 1,
       ...(i.configuration ? { configuration: i.configuration } : {}),
       ...(formatCartItemSummary(i) ? { specSummary: formatCartItemSummary(i) } : {})
     })),
     subtotal: totals.subtotal || 0,
+    gstAmount: totals.gstAmount != null ? totals.gstAmount : roundMoney((totals.subtotal || 0) * 0.18),
     shipping: totals.shipping || 0,
-    total: totals.total || 0,
+    total: totals.billTotal != null ? totals.billTotal : roundMoney((totals.subtotal || 0) + (totals.gstAmount || 0) + (totals.shipping || 0)),
     paymentMethod: paymentMethod,
     paymentStatus: paymentStatus || 'Pending',
     utrNumber: utrNumber || '',

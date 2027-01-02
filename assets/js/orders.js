@@ -28,8 +28,16 @@ export async function createOrderAndInvoice(orderData) {
   }
 
   const invoiceNumber = `INV-DEV-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-  const gstRate = 0.18; // 18% standard GST for hardware & electrical supplies
-  const gstAmount = Math.round(orderData.subtotal * gstRate);
+  const itemsList = Array.isArray(orderData.items) ? orderData.items : [];
+  const computedGstFromItems = itemsList.reduce((sum, it) => {
+    const qty = Number(it.quantity) || 1;
+    const rate = Number(it.gstRate ?? it.productSnapshot?.gstRate ?? 18);
+    const unitBase = Number(it.basePrice ?? it.configuration?.unitPrice ?? it.price ?? it.productSnapshot?.price) || 0;
+    return sum + ((unitBase * qty * rate) / 100);
+  }, 0);
+  const gstAmount = orderData.gstAmount != null
+    ? Math.round(Number(orderData.gstAmount) * 100) / 100
+    : Math.round((itemsList.length > 0 ? computedGstFromItems : (Number(orderData.subtotal || 0) * 0.18)) * 100) / 100;
 
   const invoicePayload = {
     userId: user.uid,
@@ -515,13 +523,24 @@ export async function createOrderAndInvoice(orderData) {
 
         const name = item.name || item.productSnapshot?.name || 'Supply Item';
         const rawPrice = Number(item.configuration?.unitPrice ?? item.price ?? item.productSnapshot?.price) || 0;
-        const itemTotal = rawPrice * qty;
-        totalProductsAmount += itemTotal;
+        const gstRate = Number(item.gstRate ?? item.productSnapshot?.gstRate) || 18;
+        const isExclGst = Boolean(item.priceExclGst || item.productSnapshot?.priceExclGst);
 
-        const gstRate = Number(item.gstRate || item.productSnapshot?.gstRate) || 18;
-        const baseUnitPrice = rawPrice / (1 + (gstRate / 100));
-        const baseRowTotal = baseUnitPrice * qty;
-        const taxRowTotal = itemTotal - baseRowTotal;
+        let baseUnitPrice, baseRowTotal, taxRowTotal, itemTotal;
+        if (isExclGst) {
+          // New GST-exclusive flow: storefront price is base price; GST is added ONLY on the bill
+          baseUnitPrice = rawPrice;
+          baseRowTotal = Math.round(baseUnitPrice * qty * 100) / 100;
+          taxRowTotal = Math.round(((baseRowTotal * gstRate) / 100) * 100) / 100;
+          itemTotal = Math.round((baseRowTotal + taxRowTotal) * 100) / 100;
+        } else {
+          // Historical orders (pre-GST-exclusive switch): back-calculate GST from inclusive price
+          itemTotal = rawPrice * qty;
+          baseUnitPrice = rawPrice / (1 + (gstRate / 100));
+          baseRowTotal = baseUnitPrice * qty;
+          taxRowTotal = itemTotal - baseRowTotal;
+        }
+        totalProductsAmount += itemTotal;
 
         totalTaxable += baseRowTotal;
         totalTax += taxRowTotal;
@@ -557,7 +576,10 @@ export async function createOrderAndInvoice(orderData) {
       totalTaxable += shippingBase;
       totalTax += shippingTax;
 
-      const grandTotal = Number(invoice.total) || (totalProductsAmount + shippingTotal);
+      const hasExclItems = items.some(it => Boolean(it.priceExclGst || it.productSnapshot?.priceExclGst));
+      const grandTotal = hasExclItems
+        ? Math.round((totalTaxable + totalTax) * 100) / 100
+        : (Number(invoice.total) || (totalProductsAmount + shippingTotal));
 
       body.innerHTML = `
     <div class="flipkart-invoice-paper" id="printable-tax-invoice">

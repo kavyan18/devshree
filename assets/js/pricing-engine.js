@@ -36,6 +36,25 @@ export function roundMoney(val) {
 }
 
 /**
+ * Return the clean GST-exclusive base price shown on storefront products, cards, PDP & cart.
+ * Prefers explicit `basePrice` / `base_price` when present; otherwise extracts GST from legacy `price`.
+ * @param {Object} product
+ * @returns {number}
+ */
+export function getDisplayBasePrice(product) {
+  if (!product) return 0;
+  const explicitBase = Number(product.basePrice ?? product.base_price);
+  if (Number.isFinite(explicitBase) && explicitBase > 0) {
+    return roundMoney(explicitBase);
+  }
+  const rawPrice = Number(product.price) || 0;
+  if (rawPrice <= 0) return 0;
+  const gstRate = Number(product.gstRate ?? product.gst_rate ?? 18);
+  if (!Number.isFinite(gstRate) || gstRate <= 0) return roundMoney(rawPrice);
+  return roundMoney(rawPrice / (1 + gstRate / 100));
+}
+
+/**
  * Calculate sheet / custom dimension area in square feet from inches
  * Formula: Area (sq.ft) = (Length in inches * Width in inches) / 144
  * @param {number} lengthIn

@@ -909,12 +909,13 @@
   <script type="module">
     import { MOCK_PRODUCTS } from './assets/js/mock-data.js';
     import { formatINR, showToast, escapeHTML, getStorage, setStorage } from './assets/js/utils.js';
-    import { addToCart, getCart, updateQuantity, removeFromCart, clearCart, getCartCount, getCartTotals, formatCartItemSummary, getStoreShippingConfig, initStoreShippingSync } from './assets/js/cart.js';
+    import { addToCart, getCart, updateQuantity, removeFromCart, clearCart, getCartCount, getCartTotals, formatCartItemSummary, getStoreShippingConfig, initStoreShippingSync } from './assets/js/cart.js?v=2.9.16';
     import { fetchProducts, fetchProductFullDetails, getAllAvailableProducts } from './assets/js/products.js';
-    import { initProductConfigurator, renderProductGallery } from './assets/js/product-configurator.js?v=2.9.5';
+    import { initProductConfigurator, renderProductGallery } from './assets/js/product-configurator.js?v=2.9.16';
+    import { getDisplayBasePrice } from './assets/js/pricing-engine.js?v=2.9.16';
     import { renderCustomerFeedback, openFeedbackModal, initFeedbackSystem } from './assets/js/feedback.js';
     import { initMaintenanceGuard } from './assets/js/maintenance.js?v=2.7.0';
-    import { createProductCardHtml } from './assets/js/home.js?v=2.9.14';
+    import { createProductCardHtml } from './assets/js/home.js?v=2.9.16';
     import { openQuickOptionsModal } from './assets/js/quick-options-modal.js';
     import { isInWishlist, toggleWishlist } from './assets/js/wishlist.js';
 
@@ -1003,29 +1004,30 @@
       recordRecentlyViewed(p.id);
       renderPdpRecommendations(p);
 
-      // Pricing (Befurbe-style stacked layout: Big Price -> MRP -> Green % OFF -> Savings -> GST)
+      // Pricing: show clean base price (without GST) on product page; GST is added ONLY on the final Bill
       const gstRateNum = Number(p.gstRate || 18);
-      const basePrice = p.basePrice || (p.price / (1 + gstRateNum / 100));
-      const gstAmount = p.price - basePrice;
-      document.getElementById('pdp-price').textContent = formatINR(p.price);
+      const basePrice = getDisplayBasePrice(p);
+      const gstAmount = Math.round(((basePrice * gstRateNum) / 100) * 100) / 100;
+      const billPrice = Math.round((basePrice + gstAmount) * 100) / 100;
+      document.getElementById('pdp-price').textContent = formatINR(basePrice);
       document.getElementById('pdp-base-price').textContent = formatINR(basePrice);
       document.getElementById('pdp-gst-amount').textContent = formatINR(gstAmount);
-      document.getElementById('pdp-final-price').textContent = formatINR(p.price);
+      document.getElementById('pdp-final-price').textContent = formatINR(billPrice);
       const gstLineEl = document.getElementById('pdp-gst-inclusive-line');
       if (gstLineEl) { gstLineEl.textContent = ''; gstLineEl.style.display = 'none'; }
 
       let discountPct = p.discountPercentage || 0;
       let comparePrice = p.compareAtPrice;
-      if (!discountPct && comparePrice && comparePrice > p.price) {
-        discountPct = Math.round(((comparePrice - p.price) / comparePrice) * 100);
-      } else if (discountPct > 0 && (!comparePrice || comparePrice <= p.price)) {
-        comparePrice = Math.round(p.price / (1 - discountPct / 100));
+      if (!discountPct && comparePrice && comparePrice > basePrice) {
+        discountPct = Math.round(((comparePrice - basePrice) / comparePrice) * 100);
+      } else if (discountPct > 0 && (!comparePrice || comparePrice <= basePrice)) {
+        comparePrice = Math.round(basePrice / (1 - discountPct / 100));
       }
 
       const mrpEl = document.getElementById('pdp-mrp');
       const badge = document.getElementById('pdp-discount-badge');
       const savingsEl = document.getElementById('pdp-savings-line');
-      if (discountPct > 0 && comparePrice && comparePrice > p.price) {
+      if (discountPct > 0 && comparePrice && comparePrice > basePrice) {
         if (mrpEl) {
           mrpEl.textContent = `MRP ${formatINR(comparePrice)}`;
           mrpEl.style.display = 'block';
@@ -1035,7 +1037,7 @@
           badge.style.display = 'inline-block';
         }
         if (savingsEl) {
-          const savedAmt = comparePrice - p.price;
+          const savedAmt = comparePrice - basePrice;
           savingsEl.textContent = `You save ${formatINR(savedAmt)} (${discountPct}% off MRP)`;
           savingsEl.style.display = 'block';
         }

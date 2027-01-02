@@ -11,8 +11,9 @@ import { formatINR, escapeHTML, showToast, getStorage } from './utils.js';
 import {
   calculateConfiguredPrice,
   calculateAreaSqFt,
-  validateDimensions
-} from './pricing-engine.js';
+  validateDimensions,
+  getDisplayBasePrice
+} from './pricing-engine.js?v=2.9.16';
 import {
   fetchPaintTypes,
   fetchPaintBrands,
@@ -120,7 +121,7 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
     const activeColor = isPaintCategory ? getActivePaintColor() : null;
 
     if (isPaintCategory && studioConfig.requireCode && !activeColor) {
-      const baseFallback = state.selectedPaintSize ? Number(state.selectedPaintSize.price) : Number(product.price || 0);
+      const baseFallback = state.selectedPaintSize ? Number(state.selectedPaintSize.price) : getDisplayBasePrice(product);
       const gstFallback = Number(state.selectedPaintProduct?.gst_rate ?? product.gstRate ?? 18);
       return {
         isValid: false,
@@ -130,7 +131,7 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
           unitPrice: baseFallback,
           quantity: state.quantity,
           gstRate: gstFallback,
-          priceIncludesGst: !state.selectedPaintSize
+          priceIncludesGst: false
         }),
         unitPrice: baseFallback,
         sku: product.sku,
@@ -173,7 +174,7 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
 
     if (isPaintCategory && activeColor) {
       const v = state.selectedVariant;
-      const baseUnit = v ? Number(v.price) : Number(product.price || 0);
+      const baseUnit = v ? Number(v.price) : getDisplayBasePrice(product);
       const gstRate = Number(product.gstRate ?? 18);
       const tinting = Number(activeColor.tinting_charge || 0);
       const calc = calculateConfiguredPrice({
@@ -181,12 +182,12 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
         unitPrice: baseUnit + tinting,
         quantity: state.quantity,
         gstRate,
-        priceIncludesGst: !v
+        priceIncludesGst: false
       });
       return {
         isValid: true,
         calc,
-        unitPrice: v ? calc.effectiveUnitPrice : baseUnit + tinting,
+        unitPrice: baseUnit + tinting,
         compareAtPrice: v ? (v.compareAtPrice || null) : (product.compareAtPrice || null),
         stock: v ? Number(v.stock || 0) : Number(product.stock || 0),
         sku: v?.sku || product.sku,
@@ -265,10 +266,10 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
 
     const calc = calculateConfiguredPrice({
       pricingMethod: method,
-      unitPrice: baseUnit,
+      unitPrice: v ? Number(v.price) : getDisplayBasePrice(product),
       quantity: state.quantity,
       gstRate,
-      priceIncludesGst: method === 'per_piece' && !v,
+      priceIncludesGst: false,
       multiplier: state.multiplier
     });
 
@@ -279,7 +280,7 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
       isSoldOut: variantSoldOut,
       validationError: variantSoldOut ? 'Selected option is out of stock or unavailable.' : null,
       calc,
-      unitPrice: v ? calc.effectiveUnitPrice : Number(product.price || 0),
+      unitPrice: calc.effectiveUnitPrice,
       compareAtPrice: v ? (v.compareAtPrice || null) : (product.compareAtPrice || null),
       stock: v ? Number(v.stock || 0) : Number(product.stock || 0),
       sku: v?.sku || product.sku,
@@ -316,7 +317,9 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
     const addBtn = document.getElementById('pdp-btn-add-cart');
     const buyBtn = document.getElementById('pdp-btn-buy-now');
 
-    if (priceEl) priceEl.textContent = formatINR(calc.finalTotal);
+    // Show clean base price (without GST) everywhere on product page; GST is added ONLY on the final Bill
+    const shownTotal = calc.subtotal;
+    if (priceEl) priceEl.textContent = formatINR(shownTotal);
     if (baseEl) baseEl.textContent = formatINR(calc.subtotal);
     if (gstEl) gstEl.textContent = formatINR(calc.gstAmount);
     if (finalEl) finalEl.textContent = formatINR(calc.finalTotal);
@@ -325,7 +328,7 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
     // Instant Crossed-Out Original Price (MRP), Savings Line & Discount Badge update
     const compareUnit = res.compareAtPrice ? Number(res.compareAtPrice) * state.quantity : null;
     if (mrpEl) {
-      if (compareUnit && compareUnit > calc.finalTotal) {
+      if (compareUnit && compareUnit > shownTotal) {
         mrpEl.textContent = `MRP ${formatINR(compareUnit)}`;
         mrpEl.style.display = 'block';
       } else {
@@ -334,8 +337,8 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
       }
     }
     if (savingsEl) {
-      if (compareUnit && compareUnit > calc.finalTotal) {
-        const savedAmt = compareUnit - calc.finalTotal;
+      if (compareUnit && compareUnit > shownTotal) {
+        const savedAmt = compareUnit - shownTotal;
         const pct = Math.round((savedAmt / compareUnit) * 100);
         savingsEl.textContent = `You save ${formatINR(savedAmt)} (${pct}% off MRP)`;
         savingsEl.style.display = 'block';
@@ -345,8 +348,8 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
       }
     }
     if (discBadgeEl) {
-      if (compareUnit && compareUnit > calc.finalTotal) {
-        const pct = Math.round(((compareUnit - calc.finalTotal) / compareUnit) * 100);
+      if (compareUnit && compareUnit > shownTotal) {
+        const pct = Math.round(((compareUnit - shownTotal) / compareUnit) * 100);
         discBadgeEl.textContent = `${pct}% OFF`;
         discBadgeEl.style.display = 'inline-block';
       } else {

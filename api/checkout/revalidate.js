@@ -106,19 +106,19 @@ async function handler(req, res) {
     const productId = item.productId || item.productSnapshot?.id;
     const { data: prod } = await supabase
       .from('products')
-      .select('id, name, price, gst_rate, stock, pricing_method, min_length_in, max_length_in, min_width_in, max_width_in')
+      .select('id, name, price, base_price, gst_rate, stock, pricing_method, min_length_in, max_length_in, min_width_in, max_width_in')
       .eq('id', productId)
       .single();
 
     if (!prod) {
-      // Fallback for offline/seed products not yet synced to DB
-      const fallbackPrice = Math.max(0, Number(item.productSnapshot?.price) || 0);
+      // Fallback for offline/seed products not yet synced to DB (base price without GST; GST added on bill)
+      const fallbackPrice = Math.max(0, Number(item.productSnapshot?.basePrice ?? item.productSnapshot?.price) || 0);
       const calc = calculateConfiguredPrice({
         pricingMethod: 'per_piece',
         unitPrice: fallbackPrice,
         quantity: qty,
-        gstRate: 18,
-        priceIncludesGst: true
+        gstRate: Number(item.productSnapshot?.gstRate ?? 18),
+        priceIncludesGst: false
       });
       subtotal = roundMoney(subtotal + calc.subtotal);
       totalGst = roundMoney(totalGst + calc.gstAmount);
@@ -126,7 +126,10 @@ async function handler(req, res) {
       continue;
     }
 
-    let unitPrice = Number(prod.price);
+    const baseProdPrice = Number(prod.base_price) > 0
+      ? Number(prod.base_price)
+      : roundMoney(Number(prod.price) / (1 + Number(prod.gst_rate ?? 18) / 100));
+    let unitPrice = baseProdPrice;
     let availableStock = Number(prod.stock);
 
     if (cfg.variantId) {
@@ -173,7 +176,7 @@ async function handler(req, res) {
       unitPrice,
       quantity: qty,
       gstRate: Number(prod.gst_rate ?? 18),
-      priceIncludesGst: prod.pricing_method === 'per_piece' && !cfg.variantId,
+      priceIncludesGst: false,
       lengthIn,
       widthIn,
       multiplier: Number(cfg.multiplier) || 1

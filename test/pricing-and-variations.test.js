@@ -142,7 +142,8 @@ describe('--- 2. COMPOSITE CART CONFIGURATION KEYS ---', () => {
     const sizedProd = {
       id: 'prod-hinge-1',
       name: 'SS Concealed Hinge',
-      price: 250, // Original base price
+      price: 295, // Legacy GST-inclusive price in DB
+      basePrice: 250, // Clean base price shown on products (without GST)
       sizeUnit: 'inch',
       gstRate: 18,
       brand: 'Devshree',
@@ -169,7 +170,10 @@ describe('--- 2. COMPOSITE CART CONFIGURATION KEYS ---', () => {
     assert.strictEqual(items[1].configuration.variantLabel, '8 inch');
 
     const totals = cart.getCartTotals();
-    assert.strictEqual(totals.subtotal, 250 + (650 * 2)); // 1550
+    assert.strictEqual(totals.subtotal, 250 + (650 * 2)); // 1550 (base without GST)
+    assert.strictEqual(totals.gstAmount, 279); // 18% GST added ONLY on the final Bill
+    assert.strictEqual(totals.total, 1550 + totals.shipping); // Cart shows NO GST
+    assert.strictEqual(totals.billTotal, 1550 + 279 + totals.shipping); // Final Bill total
   });
 });
 

@@ -1470,10 +1470,26 @@
 - **Status:** Pushed to GitHub (`main`) — commit **`070f207`** (`https://github.com/kavyan18/devshree/commit/070f207d093e2d1c6893612170157d406a41fea7`), 159 files committed (11 updated). Vercel auto-deploys to `https://devshreehardware.com/`.
 
 
-### Session Turn 83 — Removed `Original MRP (₹)` Field from Admin Add/Edit Product Form (`admin.css?v=2.9.15`, NOT pushed yet)
+### Session Turn 83 — Removed `Original MRP (₹)` Field from Admin Add/Edit Product Form (`admin.css?v=2.9.15`, Pushed: `e190042`)
 - Removed the **9. Original MRP (₹)** (`#prod-compare-price`, *"Strikethrough price"*) field from the Add/Edit Product form in `admin.html`.
 - Renumbered subsequent product form steps cleanly (`10→9` Discount `% OFF`, `11→10` Storefront Badges & Highlights, `12→11` Product Sizes & Prices, `13→12`, `14→13`).
 - Changed `.admin-pricing-extras-row` in `assets/css/admin.css` to a balanced 3-column grid (`repeat(3, minmax(0, 1fr))`) for `Low Stock Alert ≤`, `9 Discount (% OFF)`, and `Live Badge Preview`.
 - Left `assets/js/admin.js` and `assets/js/admin-variations.js` optional-chained safely so existing discount `% OFF` calculations and stored products continue working without errors.
 - Bumped `admin.css?v=2.9.15` in `admin.html`.
-- **Status:** Verified and synced locally. **NOT pushed to GitHub** (waiting for explicit user `push` request).
+- **Status:** Pushed to GitHub (`main`) — commit **`e190042`** (`https://github.com/kavyan18/devshree/commit/e19004229494493a8a1a678eb0f09771313696e8`), 159 files committed (3 updated). Vercel auto-deploys to `https://devshreehardware.com/`.
+
+
+### Session Turn 84 — GST-Exclusive Storefront Pricing: Show Base Price on Products, Add GST ONLY on the Final Bill (`?v=2.9.16`, NOT pushed yet)
+- User explicitly chose: **Show base price on product page (e.g. ₹100) and add 18% GST ONLY on the final Bill (Total ₹118)**.
+- Verified live Supabase `products` table: **56/56 products** already have `base_price` populated (no database migration or data update needed).
+- Changes:
+  - `assets/js/pricing-engine.js`: Added `getDisplayBasePrice(product)` (returns `basePrice`/`base_price` when present, otherwise extracts GST from legacy `price`).
+  - `assets/js/cart.js`: Stores `basePrice` + `priceExclGst: true` on `productSnapshot`; `getCartTotals()` returns base `subtotal`, keeps `total = subtotal + shipping` (NO GST on cart drawer), computes per-item `gstAmount`, and exposes `billTotal = subtotal + gstAmount + shipping` for Order & final Bill.
+  - `assets/js/home.js`, `assets/js/category.js`, `assets/js/product-configurator.js`, `product.html`: Display clean base price (without GST) on product cards, mega menu preview, deals rail, quick view, and PDP; `product-configurator.js` now passes `priceIncludesGst: false` and renders `calc.subtotal`.
+  - `assets/js/checkout.js`: Updated `calculateCustomTotals()`, fixed `gstAmount` line (`subtotal * 0.18` bug fixed to use per-item `gstAmount`), passed `priceExclGst: true`, `gstAmount`, and `total: billTotal` to `createOrderAndInvoice()`.
+  - `assets/js/orders.js`: Fixed `createOrderAndInvoice()` to persist exact per-item GST (no longer multiplying inclusive subtotal by `0.18`); `openInvoiceViewer()` adds GST exclusively on top of base price for new `priceExclGst` orders while keeping historical back-calculation for all past orders.
+  - `api/public/products.js` & `api/checkout/revalidate.js`: Added `base_price` selection/mapping and switched server revalidation to `priceIncludesGst: false` using `base_price`.
+  - `admin.html` & `assets/js/admin.js`: Clarified summary label (`Final Bill Total (incl. GST)` + note that customers see Base Price and GST is added only on the final Bill) and fixed `editProduct()` fallback to use `prod.gstRate` instead of hardcoded `1.18`.
+  - Bumped `?v=2.9.16` across `index.html`, `category.html`, `product.html`, `home.js`, `category.js`, `cart.js`, `checkout.js`, `product-configurator.js`.
+  - Updated `test/pricing-and-variations.test.js` to assert `subtotal = 1550`, `gstAmount = 279`, `total = 1550 + shipping`, `billTotal = 1829 + shipping`.
+- **Status:** Verified locally. **NOT pushed to GitHub** (waiting for explicit user `push` request).

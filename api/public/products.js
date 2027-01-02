@@ -19,8 +19,8 @@ import { getOrSetCache } from '../_lib/cache.js';
 const DEFAULT_SUPABASE_URL = 'https://kbdjezowhuteumywjoep.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtiZGplem93aHV0ZXVteXdqb2VwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4MDk3MzcsImV4cCI6MjExMDM4NTczN30.HYi_-O3k3eRgtoHqRctbAY8g6lG1ESnGTrrsxZdHV64';
 
-const EXTENDED_COLS = 'id,name,category_id,subcategory_id,subcategory_name,brand,sku,price,compare_at_price,discount_percentage,gst_rate,stock,is_in_stock,is_featured,is_bestseller,is_new,rating,review_count,image_url,pricing_method,min_variant_price,min_variant_compare_price,variant_count,created_at';
-const BASE_COLS = 'id,name,category_id,subcategory_id,subcategory_name,brand,sku,price,compare_at_price,discount_percentage,gst_rate,stock,is_in_stock,is_featured,is_bestseller,is_new,rating,review_count,image_url,created_at';
+const EXTENDED_COLS = 'id,name,category_id,subcategory_id,subcategory_name,brand,sku,price,compare_at_price,base_price,discount_percentage,gst_rate,stock,is_in_stock,is_featured,is_bestseller,is_new,rating,review_count,image_url,pricing_method,min_variant_price,min_variant_compare_price,variant_count,created_at';
+const BASE_COLS = 'id,name,category_id,subcategory_id,subcategory_name,brand,sku,price,compare_at_price,base_price,discount_percentage,gst_rate,stock,is_in_stock,is_featured,is_bestseller,is_new,rating,review_count,image_url,created_at';
 
 const LIST_CACHE_TTL_SECONDS = 120; // 2 min TTL balances speed & fresh pricing/stock
 
@@ -54,6 +54,7 @@ function formatRow(d) {
     brand: d.brand || 'Devshree',
     sku: d.sku || '',
     price: Number(d.price),
+    basePrice: d.base_price != null ? Number(d.base_price) : undefined,
     compareAtPrice: d.compare_at_price != null ? Number(d.compare_at_price) : null,
     discountPercentage: d.discount_percentage != null ? Number(d.discount_percentage) : null,
     gstRate: Number(d.gst_rate || 18),

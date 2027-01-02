@@ -1445,10 +1445,11 @@ function editProduct(prod) {
   const hsnInputEdit = document.getElementById('prod-hsn');
   if (hsnInputEdit) hsnInputEdit.value = getProductHsnCode(prod);
 
-  // If basePrice is recorded use it, else calculate from customer price
-  const basePrice = prod.basePrice || (prod.price ? +(prod.price / 1.18).toFixed(2) : 0);
+  // If basePrice is recorded use it, else calculate from customer price using product's gstRate
+  const editGstRate = prod.gstRate != null ? Number(prod.gstRate) : 18;
+  const basePrice = prod.basePrice || (prod.price ? +(prod.price / (1 + editGstRate / 100)).toFixed(2) : 0);
   if (priceInput) priceInput.value = basePrice;
-  if (gstSelect) gstSelect.value = prod.gstRate != null ? String(prod.gstRate) : '18';
+  if (gstSelect) gstSelect.value = String(editGstRate);
   if (stockInput) stockInput.value = prod.stock ?? 0;
   if (descInput) descInput.value = prod.description || '';
 
