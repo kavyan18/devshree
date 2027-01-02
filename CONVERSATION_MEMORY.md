@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `27440ad227ef47342e528b4c3cbddd1af6b5e395` (`27440ad`)
+- **Latest Remote Commit:** `a81b8142aeee9d5233fef40922b7c1a9ab67c7a7` (`a81b814`)
 
 ---
 
@@ -1424,4 +1424,14 @@
   - [admin.html](file:///d:/e-commers%20website/admin.html): Added 0ms inline `<head>` Desktop-App-Only gate that hides the entire admin DOM and renders a branded **"Desktop App Required"** blocked screen whenever opened in any normal web browser (Chrome, Edge, Safari, mobile). Bumped `admin.js?v=2.9.11`.
   - [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js): Added `isRunningInDesktopApp()` guard at the top of `initDevshreeAdmin()` so zero admin modules, auth listeners, or Supabase queries run in regular browsers.
 - **Verification:** Visually verified blocked screen in headless Edge (`admin_browser_blocked.png`), `node --check` passed on `admin.js`, all **14/14 test suites pass**, synced to `github_ready_folder` and `devshree_live_store`.
+- **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 79: Added `Set` and `Dozen` Units to Admin Size Dropdown
+- **User Request:** *"add set and dazan in size in admin"*
+- **Changes Made:**
+  - [admin.html](file:///d:/e-commers%20website/admin.html): Added `<option value="set">Set</option>` and `<option value="dozen">Dozen</option>` to `#prod-size-input` and bumped `admin.js?v=2.9.12`.
+  - [assets/js/admin-variations.js](file:///d:/e-commers%20website/assets/js/admin-variations.js): Added `'set'` and `'dozen'` to `ALLOWED_SIZE_UNITS` so unit detection, per-size price rows, and label stripping work seamlessly.
+  - [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js): Bumped `./admin-variations.js?v=2.9.12`.
 - **NOT pushed to GitHub** (awaiting explicit user request).

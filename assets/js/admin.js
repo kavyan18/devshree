@@ -105,7 +105,7 @@ import {
   saveInlinePaintStudioForProduct,
   loadInlinePaintStudioForProduct,
   resetInlinePaintStudio
-} from './admin-variations.js';
+} from './admin-variations.js?v=2.9.12';
 
 const CACHE_PRODUCTS_KEY = 'devshree_cached_products';
 

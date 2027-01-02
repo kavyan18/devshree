@@ -27,7 +27,7 @@ const OPTION_GROUP_PRESETS = {
   'Calibrated': ['Yes', 'No']
 };
 
-const ALLOWED_SIZE_UNITS = ['feet', 'kg', 'inch', 'mm', 'pcs'];
+const ALLOWED_SIZE_UNITS = ['feet', 'kg', 'inch', 'mm', 'pcs', 'set', 'dozen'];
 
 function detectSizeUnit(variants = []) {
   const firstLabel = String(variants[0]?.label || '').trim().toLowerCase();
