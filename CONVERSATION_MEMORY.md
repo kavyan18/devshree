@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `ef001fefe65cf72585ff3aadd8a963b915f3b1ab` (`ef001fe`)
+- **Latest Remote Commit:** `27440ad227ef47342e528b4c3cbddd1af6b5e395` (`27440ad`)
 
 ---
 
@@ -1414,4 +1414,14 @@
 - **User Request:** *"i don't want thi remove this"* (screenshot of `Quality Products` / `Free Shipping` / `Reliable Support` / `Secure Checkout` strip).
 - **Changes Made:** Removed `<section class="benefits-section">` (61 lines) from [index.html](file:///d:/e-commers%20website/index.html).
 - **Verification:** All **14/14 test suites pass** (`npm.cmd test`), synced to `github_ready_folder` and `devshree_live_store`.
+- **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 78: Restricted `/admin` Strictly to the Official Desktop App (`.exe`)
+- **User Request:** *"fix this I can give him admin link It is only operated by only app so when Any admin link don't work"*
+- **Changes Made (zero `.exe` rebuild required — existing `Devshree-Admin-Setup-1.0.0.exe` already sets both `window.devshreeDesktop.isDesktopApp = true` and `DevshreeAdminDesktop/1.0.0` User-Agent):**
+  - [admin.html](file:///d:/e-commers%20website/admin.html): Added 0ms inline `<head>` Desktop-App-Only gate that hides the entire admin DOM and renders a branded **"Desktop App Required"** blocked screen whenever opened in any normal web browser (Chrome, Edge, Safari, mobile). Bumped `admin.js?v=2.9.11`.
+  - [assets/js/admin.js](file:///d:/e-commers%20website/assets/js/admin.js): Added `isRunningInDesktopApp()` guard at the top of `initDevshreeAdmin()` so zero admin modules, auth listeners, or Supabase queries run in regular browsers.
+- **Verification:** Visually verified blocked screen in headless Edge (`admin_browser_blocked.png`), `node --check` passed on `admin.js`, all **14/14 test suites pass**, synced to `github_ready_folder` and `devshree_live_store`.
 - **NOT pushed to GitHub** (awaiting explicit user request).

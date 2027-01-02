@@ -576,7 +576,19 @@ function updateAdminProfile(user) {
   if (avatarEl) avatarEl.textContent = name.charAt(0).toUpperCase();
 }
 
+function isRunningInDesktopApp() {
+  if (typeof window === 'undefined') return false;
+  if (window.__DEVSHREE_IS_DESKTOP_APP === true) return true;
+  if (window.devshreeDesktop && window.devshreeDesktop.isDesktopApp === true) return true;
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+  return /\bDevshreeAdminDesktop\//i.test(ua);
+}
+
 function initDevshreeAdmin() {
+  if (!isRunningInDesktopApp()) {
+    console.warn('[Admin] Blocked: Admin Console is restricted to the official Devshree Admin desktop app.');
+    return;
+  }
   try { initAdminNavigation(); } catch (e) { console.warn('[Admin] Navigation init:', e); }
   try { initPriceCalculation(); } catch (e) { console.warn('[Admin] PriceCalc init:', e); }
   try { initProductForm(); } catch (e) { console.warn('[Admin] ProductForm init:', e); }

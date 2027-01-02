@@ -20,6 +20,38 @@
   <link rel="stylesheet" href="assets/css/styles.css?v=2.8.8" />
   <link rel="stylesheet" href="assets/css/admin.css?v=2.9.10" />
   <link rel="stylesheet" href="assets/css/ux-polish.css?v=1.0.0" />
+
+  <!-- Desktop-App-Only Access Gate (0ms instant block in regular web browsers) -->
+  <script>
+    (function () {
+      var ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+      var isDesktopApp = Boolean(
+        (typeof window !== 'undefined' && window.devshreeDesktop && window.devshreeDesktop.isDesktopApp === true) ||
+        /\bDevshreeAdminDesktop\//i.test(ua)
+      );
+      window.__DEVSHREE_IS_DESKTOP_APP = isDesktopApp;
+      if (!isDesktopApp) {
+        document.documentElement.classList.add('admin-browser-blocked');
+        document.addEventListener('DOMContentLoaded', function () {
+          document.body.innerHTML =
+            '<main style="position:fixed;inset:0;width:100%;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#F9FAFB;font-family:Inter,Segoe UI,system-ui,sans-serif;color:#111111;z-index:999999;box-sizing:border-box;">' +
+              '<div style="max-width:440px;width:100%;background:#FFFFFF;border:1px solid #E5E7EB;border-radius:16px;padding:36px 32px;text-align:center;box-shadow:0 12px 32px rgba(17,17,17,0.06);">' +
+                '<img src="assets/images/logo.png" alt="Devshree" style="height:48px;max-width:170px;object-fit:contain;margin:0 auto 20px;display:block;" />' +
+                '<div style="width:60px;height:60px;border-radius:50%;background:#FEF2F2;border:1px solid #FECACA;color:#ED2024;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:26px;">🔒</div>' +
+                '<h1 style="font-size:1.35rem;font-weight:800;margin:0 0 8px;">Desktop App Required</h1>' +
+                '<p style="font-size:0.92rem;color:#6B7280;line-height:1.55;margin:0 0 22px;">This Admin Console cannot be opened in a web browser or via direct link. Please use the official <strong>Devshree Admin</strong> desktop app.</p>' +
+                '<a href="index.html" style="display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 22px;background:#ED2024;color:#FFFFFF;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.9rem;">&larr; Return to Storefront</a>' +
+              '</div>' +
+            '</main>';
+          document.body.style.visibility = 'visible';
+        });
+      }
+    })();
+  </script>
+  <style>
+    html.admin-browser-blocked body > *:not(main) { display: none !important; }
+    html.admin-browser-blocked body { visibility: hidden; margin: 0; background: #F9FAFB; }
+  </style>
 </head>
 
 <body class="admin-body">
@@ -3213,7 +3245,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <!-- JavaScript Modules Entrypoint -->
-  <script type="module" src="assets/js/admin.js?v=2.9.9"></script>
+  <script type="module" src="assets/js/admin.js?v=2.9.11"></script>
   <!-- Quick Per-Product Sizes & Prices Modal (Shopkeeper Friendly) -->
   <div id="admin-sizes-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:9999;align-items:center;justify-content:center;padding:1rem;">
     <div style="background:#FFFFFF;border-radius:14px;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;padding:1.5rem;box-shadow:0 20px 50px rgba(0,0,0,0.2);">
