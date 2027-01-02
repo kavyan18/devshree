@@ -8,6 +8,7 @@ import { getSupabaseClient, isSupabaseConfigured } from './supabase-config.js';
 import { getCurrentUser } from './auth.js';
 import { formatINR, getStorage, setStorage, showToast, escapeHTML } from './utils.js';
 import { STORE_INFO } from './mock-data.js';
+import { extractGstInclusive, roundMoney } from './pricing-engine.js?v=2.9.17';
 import { triggerOrderNotification, isCurrentContextAdmin } from './order-notifications.js';
 import {
   openWhatsAppChat,
@@ -32,12 +33,14 @@ export async function createOrderAndInvoice(orderData) {
   const computedGstFromItems = itemsList.reduce((sum, it) => {
     const qty = Number(it.quantity) || 1;
     const rate = Number(it.gstRate ?? it.productSnapshot?.gstRate ?? 18);
-    const unitBase = Number(it.basePrice ?? it.configuration?.unitPrice ?? it.price ?? it.productSnapshot?.price) || 0;
-    return sum + ((unitBase * qty * rate) / 100);
+    const unitPrice = Number(it.configuration?.unitPrice ?? it.price ?? it.productSnapshot?.price) || 0;
+    const lineAmount = roundMoney(unitPrice * qty);
+    const isExcl = Boolean(it.priceExclGst || it.productSnapshot?.priceExclGst);
+    return sum + (isExcl ? roundMoney((lineAmount * rate) / 100) : extractGstInclusive(lineAmount, rate).gstAmount);
   }, 0);
   const gstAmount = orderData.gstAmount != null
-    ? Math.round(Number(orderData.gstAmount) * 100) / 100
-    : Math.round((itemsList.length > 0 ? computedGstFromItems : (Number(orderData.subtotal || 0) * 0.18)) * 100) / 100;
+    ? roundMoney(Number(orderData.gstAmount))
+    : roundMoney(itemsList.length > 0 ? computedGstFromItems : extractGstInclusive(Number(orderData.subtotal || 0), 18).gstAmount);
 
   const invoicePayload = {
     userId: user.uid,
@@ -525,20 +528,21 @@ export async function createOrderAndInvoice(orderData) {
         const rawPrice = Number(item.configuration?.unitPrice ?? item.price ?? item.productSnapshot?.price) || 0;
         const gstRate = Number(item.gstRate ?? item.productSnapshot?.gstRate) || 18;
         const isExclGst = Boolean(item.priceExclGst || item.productSnapshot?.priceExclGst);
+        const gstDivisor = roundMoney(1 + gstRate / 100);
 
         let baseUnitPrice, baseRowTotal, taxRowTotal, itemTotal;
         if (isExclGst) {
-          // New GST-exclusive flow: storefront price is base price; GST is added ONLY on the bill
           baseUnitPrice = rawPrice;
-          baseRowTotal = Math.round(baseUnitPrice * qty * 100) / 100;
-          taxRowTotal = Math.round(((baseRowTotal * gstRate) / 100) * 100) / 100;
-          itemTotal = Math.round((baseRowTotal + taxRowTotal) * 100) / 100;
+          baseRowTotal = roundMoney(baseUnitPrice * qty);
+          taxRowTotal = roundMoney((baseRowTotal * gstRate) / 100);
+          itemTotal = roundMoney(baseRowTotal + taxRowTotal);
         } else {
-          // Historical orders (pre-GST-exclusive switch): back-calculate GST from inclusive price
-          itemTotal = rawPrice * qty;
-          baseUnitPrice = rawPrice / (1 + (gstRate / 100));
-          baseRowTotal = baseUnitPrice * qty;
-          taxRowTotal = itemTotal - baseRowTotal;
+          // Standard GST-inclusive formula: Base = MRP / (1 + gstRate / 100) (÷1.18 for 18%, ÷1.05 for 5%)
+          const split = extractGstInclusive(rawPrice * qty, gstRate);
+          itemTotal = split.total;
+          baseRowTotal = split.baseAmount;
+          baseUnitPrice = roundMoney(baseRowTotal / qty);
+          taxRowTotal = split.gstAmount;
         }
         totalProductsAmount += itemTotal;
 
@@ -558,7 +562,7 @@ export async function createOrderAndInvoice(orderData) {
         </td>
         <td class="flipkart-td-title">
           <div class="item-title-text">${escapeHTML(name)}${item.specSummary || item.configuration?.variantLabel ? ` — <span style="color:#ED2024;font-weight:700;">${escapeHTML(item.specSummary || item.configuration?.variantLabel)}</span>` : ''}</div>
-          <div class="item-tax-spec">${gstRate.toFixed(2)}% Gujarat intra-state GST</div>
+          <div class="item-tax-spec">${gstRate.toFixed(2)}% GST (MRP &divide; ${gstDivisor.toFixed(2)}) &bull; Gujarat intra-state</div>
         </td>
         <td class="flipkart-td-qty">${qty}</td>
         <td class="flipkart-td-num">${baseUnitPrice.toFixed(2)}</td>

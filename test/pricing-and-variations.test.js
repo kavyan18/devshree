@@ -142,8 +142,8 @@ describe('--- 2. COMPOSITE CART CONFIGURATION KEYS ---', () => {
     const sizedProd = {
       id: 'prod-hinge-1',
       name: 'SS Concealed Hinge',
-      price: 295, // Legacy GST-inclusive price in DB
-      basePrice: 250, // Clean base price shown on products (without GST)
+      price: 295, // GST-inclusive MRP
+      basePrice: 250,
       sizeUnit: 'inch',
       gstRate: 18,
       brand: 'Devshree',
@@ -163,17 +163,49 @@ describe('--- 2. COMPOSITE CART CONFIGURATION KEYS ---', () => {
 
     const items = cart.getCart();
     assert.strictEqual(items.length, 2, 'Original size and selected size must be separate lines');
-    assert.strictEqual(items[0].productSnapshot.price, 250);
+    assert.strictEqual(items[0].productSnapshot.price, 295);
     assert.strictEqual(items[0].configuration.isDefaultSize, true);
     assert.match(cart.formatCartItemSummary(items[0]), /Original \(inch\)/);
     assert.strictEqual(items[1].productSnapshot.price, 650);
     assert.strictEqual(items[1].configuration.variantLabel, '8 inch');
 
     const totals = cart.getCartTotals();
-    assert.strictEqual(totals.subtotal, 250 + (650 * 2)); // 1550 (base without GST)
-    assert.strictEqual(totals.gstAmount, 279); // 18% GST added ONLY on the final Bill
-    assert.strictEqual(totals.total, 1550 + totals.shipping); // Cart shows NO GST
-    assert.strictEqual(totals.billTotal, 1550 + 279 + totals.shipping); // Final Bill total
+    const expectedSubtotal = 295 + (650 * 2); // 1595 (MRP inclusive of GST)
+    assert.strictEqual(totals.subtotal, expectedSubtotal);
+    assert.strictEqual(totals.total, expectedSubtotal + totals.shipping);
+    assert.strictEqual(totals.billTotal, expectedSubtotal + totals.shipping);
+    // 18% GST extracted via MRP / 1.18
+    const expectedBase = Math.round((expectedSubtotal / 1.18) * 100) / 100;
+    assert.strictEqual(totals.priceExclGst, expectedBase);
+    assert.strictEqual(totals.gstAmount, Math.round((expectedSubtotal - expectedBase) * 100) / 100);
+  });
+
+  it('extracts GST using MRP / 1.18 for 18%, MRP / 1.05 for 5%, and matching divisors for other rates', () => {
+    const r18 = pricing.extractGstInclusive(1180, 18);
+    assert.strictEqual(r18.divisor, 1.18);
+    assert.strictEqual(r18.baseAmount, 1000);
+    assert.strictEqual(r18.gstAmount, 180);
+    assert.strictEqual(r18.total, 1180);
+
+    const r5 = pricing.extractGstInclusive(1050, 5);
+    assert.strictEqual(r5.divisor, 1.05);
+    assert.strictEqual(r5.baseAmount, 1000);
+    assert.strictEqual(r5.gstAmount, 50);
+    assert.strictEqual(r5.total, 1050);
+
+    const r12 = pricing.extractGstInclusive(1120, 12);
+    assert.strictEqual(r12.divisor, 1.12);
+    assert.strictEqual(r12.baseAmount, 1000);
+    assert.strictEqual(r12.gstAmount, 120);
+
+    const r28 = pricing.extractGstInclusive(1280, 28);
+    assert.strictEqual(r28.divisor, 1.28);
+    assert.strictEqual(r28.baseAmount, 1000);
+    assert.strictEqual(r28.gstAmount, 280);
+
+    const r0 = pricing.extractGstInclusive(500, 0);
+    assert.strictEqual(r0.baseAmount, 500);
+    assert.strictEqual(r0.gstAmount, 0);
   });
 });
 

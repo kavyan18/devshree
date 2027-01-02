@@ -11,9 +11,8 @@ import { formatINR, escapeHTML, showToast, getStorage } from './utils.js';
 import {
   calculateConfiguredPrice,
   calculateAreaSqFt,
-  validateDimensions,
-  getDisplayBasePrice
-} from './pricing-engine.js?v=2.9.16';
+  validateDimensions
+} from './pricing-engine.js?v=2.9.17';
 import {
   fetchPaintTypes,
   fetchPaintBrands,
@@ -121,7 +120,7 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
     const activeColor = isPaintCategory ? getActivePaintColor() : null;
 
     if (isPaintCategory && studioConfig.requireCode && !activeColor) {
-      const baseFallback = state.selectedPaintSize ? Number(state.selectedPaintSize.price) : getDisplayBasePrice(product);
+      const baseFallback = state.selectedPaintSize ? Number(state.selectedPaintSize.price) : Number(product.price || 0);
       const gstFallback = Number(state.selectedPaintProduct?.gst_rate ?? product.gstRate ?? 18);
       return {
         isValid: false,
@@ -131,7 +130,7 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
           unitPrice: baseFallback,
           quantity: state.quantity,
           gstRate: gstFallback,
-          priceIncludesGst: false
+          priceIncludesGst: true
         }),
         unitPrice: baseFallback,
         sku: product.sku,
@@ -174,7 +173,7 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
 
     if (isPaintCategory && activeColor) {
       const v = state.selectedVariant;
-      const baseUnit = v ? Number(v.price) : getDisplayBasePrice(product);
+      const baseUnit = v ? Number(v.price) : Number(product.price || 0);
       const gstRate = Number(product.gstRate ?? 18);
       const tinting = Number(activeColor.tinting_charge || 0);
       const calc = calculateConfiguredPrice({
@@ -182,7 +181,7 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
         unitPrice: baseUnit + tinting,
         quantity: state.quantity,
         gstRate,
-        priceIncludesGst: false
+        priceIncludesGst: true
       });
       return {
         isValid: true,
@@ -266,10 +265,10 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
 
     const calc = calculateConfiguredPrice({
       pricingMethod: method,
-      unitPrice: v ? Number(v.price) : getDisplayBasePrice(product),
+      unitPrice: v ? Number(v.price) : Number(product.price || 0),
       quantity: state.quantity,
       gstRate,
-      priceIncludesGst: false,
+      priceIncludesGst: true,
       multiplier: state.multiplier
     });
 
@@ -317,8 +316,8 @@ export function initProductConfigurator(product, { onPriceChange } = {}) {
     const addBtn = document.getElementById('pdp-btn-add-cart');
     const buyBtn = document.getElementById('pdp-btn-buy-now');
 
-    // Show clean base price (without GST) everywhere on product page; GST is added ONLY on the final Bill
-    const shownTotal = calc.subtotal;
+    // Show product MRP / final price on product page; bill breaks down GST via MRP / (1 + gstRate / 100)
+    const shownTotal = calc.finalTotal;
     if (priceEl) priceEl.textContent = formatINR(shownTotal);
     if (baseEl) baseEl.textContent = formatINR(calc.subtotal);
     if (gstEl) gstEl.textContent = formatINR(calc.gstAmount);

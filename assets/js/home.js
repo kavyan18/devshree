@@ -6,7 +6,6 @@
 
 import { MOCK_CATEGORIES, MOCK_PRODUCTS, STORE_INFO } from './mock-data.js';
 import { formatINR, calculateDiscount, escapeHTML, showToast, getStorage, setStorage } from './utils.js';
-import { getDisplayBasePrice } from './pricing-engine.js?v=2.9.16';
 import { renderCustomerFeedback, initFeedbackSystem, openFeedbackModal } from './feedback.js';
 import {
   addToCart,
@@ -20,7 +19,7 @@ import {
   initStoreShippingSync,
   updateStorefrontShippingElements,
   formatCartItemSummary
-} from './cart.js?v=2.9.16';
+} from './cart.js?v=2.9.17';
 import { openQuickOptionsModal } from './quick-options-modal.js';
 import { renderEmptyStateHtml, renderProductGridSkeletons } from './ux-helpers.js';
 import { toggleWishlist, isInWishlist, getWishlistCount, initWishlistBadge } from './wishlist.js';
@@ -46,8 +45,8 @@ import {
   openUserInvoicesModal,
   openInvoiceViewer,
   openOrderTrackingModal
-} from './orders.js?v=2.9.16';
-import { openCheckoutModal, closeCheckoutModal } from './checkout.js?v=2.9.16';
+} from './orders.js?v=2.9.17';
+import { openCheckoutModal, closeCheckoutModal } from './checkout.js?v=2.9.17';
 import {
   fetchCategories,
   fetchProducts,
@@ -800,7 +799,7 @@ export function createProductCardHtml(product) {
   const activeVars = Array.isArray(product.variants) ? product.variants.filter(v => v.isAvailable !== false) : [];
   const variantCount = product.variantCount > 0 ? product.variantCount : activeVars.length;
   const hasVariants = variantCount > 0;
-  const effectivePrice = (hasVariants && product.minVariantPrice != null) ? Number(product.minVariantPrice) : getDisplayBasePrice(product);
+  const effectivePrice = (hasVariants && product.minVariantPrice != null) ? Number(product.minVariantPrice) : Number(product.price || 0);
   const rawCompare = (hasVariants && product.minVariantComparePrice != null) ? Number(product.minVariantComparePrice) : product.compareAtPrice;
   const discount = calculateDiscount(effectivePrice, rawCompare, product.discountPercentage);
   const inWishlist = isInWishlist(product.id);
@@ -1178,7 +1177,7 @@ function renderAllCategoriesMegaMenu() {
           <div class="mega-preview-heading">Popular in ${escapeHTML(cat.name)}</div>
           <div class="mega-preview-grid">
             ${previewProds.map(p => {
-              const pPrice = (p.minVariantPrice != null && Number(p.variantCount || 0) > 0) ? Number(p.minVariantPrice) : getDisplayBasePrice(p);
+              const pPrice = (p.minVariantPrice != null && Number(p.variantCount || 0) > 0) ? Number(p.minVariantPrice) : Number(p.price || 0);
               return `
                 <a href="product.html?id=${encodeURIComponent(p.id)}" class="mega-preview-card">
                   <div class="mega-preview-img-wrap">
@@ -1630,7 +1629,7 @@ async function renderDealsRail() {
   track.innerHTML = dealItems.map(p => {
     const activeVars = Array.isArray(p.variants) ? p.variants.filter(v => v.isAvailable !== false) : [];
     const hasVariants = (p.variantCount > 0) || activeVars.length > 0;
-    const effectivePrice = (hasVariants && p.minVariantPrice != null) ? Number(p.minVariantPrice) : getDisplayBasePrice(p);
+    const effectivePrice = (hasVariants && p.minVariantPrice != null) ? Number(p.minVariantPrice) : Number(p.price || 0);
     const rawCompare = (hasVariants && p.minVariantComparePrice != null) ? Number(p.minVariantComparePrice) : p.compareAtPrice;
     const disc = calculateDiscount(effectivePrice, rawCompare, p.discountPercentage);
     const comparePrice = rawCompare || (disc > 0 ? Math.round(effectivePrice / (1 - disc / 100)) : null);
@@ -2332,7 +2331,7 @@ async function openQuickView(productId) {
 
   const variants = Array.isArray(product.variants) ? product.variants.filter(v => v.isAvailable !== false) : [];
   let selectedVariant = variants.find(v => Number(v.stock || 0) > 0) || variants[0] || null;
-  const displayPrice = selectedVariant ? Number(selectedVariant.price) : getDisplayBasePrice(product);
+  const displayPrice = selectedVariant ? Number(selectedVariant.price) : Number(product.price || 0);
   const displayCompare = selectedVariant ? (selectedVariant.compareAtPrice ? Number(selectedVariant.compareAtPrice) : null) : product.compareAtPrice;
   const discount = calculateDiscount(displayPrice, displayCompare, selectedVariant ? null : product.discountPercentage);
   const inWishlist = isInWishlist(product.id);

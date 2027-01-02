@@ -10,7 +10,7 @@
 
 import { getAllAvailableProducts, getProductById, fetchProductFullDetails, fetchProducts } from './products.js';
 import { getActiveCategories, getVisibleStorefrontCategories, getSubcategoriesForCategory, fetchAllCategoriesLive, fetchAllSubcategoriesLive, DEFAULT_CATEGORIES } from './categories-data.js?v=2.9.14';
-import { addToCart, clearCart, formatCartItemSummary, initCartBadge, getCart, getCartCount, getCartTotals, updateQuantity, removeFromCart, initStoreShippingSync } from './cart.js?v=2.9.16';
+import { addToCart, clearCart, formatCartItemSummary, initCartBadge, getCart, getCartCount, getCartTotals, updateQuantity, removeFromCart, initStoreShippingSync } from './cart.js?v=2.9.17';
 import { initWishlistBadge, isInWishlist, toggleWishlist } from './wishlist.js';
 import {
   formatINR,
@@ -19,7 +19,7 @@ import {
   showToast,
   debounce
 } from './utils.js';
-import { SUBCATEGORY_SIDEBAR_THUMBNAILS, createProductCardHtml } from './home.js?v=2.9.16';
+import { SUBCATEGORY_SIDEBAR_THUMBNAILS, createProductCardHtml } from './home.js?v=2.9.17';
 import { openQuickOptionsModal } from './quick-options-modal.js';
 import { renderEmptyStateHtml, renderProductGridSkeletons, renderSubcatGridSkeletons } from './ux-helpers.js';
 

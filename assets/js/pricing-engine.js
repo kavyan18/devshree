@@ -36,8 +36,41 @@ export function roundMoney(val) {
 }
 
 /**
- * Return the clean GST-exclusive base price shown on storefront products, cards, PDP & cart.
- * Prefers explicit `basePrice` / `base_price` when present; otherwise extracts GST from legacy `price`.
+ * Extract GST from a GST-inclusive product price / MRP.
+ * Formula: Base Price = MRP / (1 + gstRate / 100)
+ *   - 18% GST -> MRP / 1.18
+ *   -  5% GST -> MRP / 1.05
+ *   - 12% GST -> MRP / 1.12
+ *   - 28% GST -> MRP / 1.28
+ *   -  0% GST -> MRP / 1.00 (no GST)
+ * @param {number} amount - GST-inclusive MRP / selling price
+ * @param {number} [gstRate=18]
+ * @returns {{baseAmount: number, gstAmount: number, cgstAmount: number, sgstAmount: number, total: number, gstRate: number, divisor: number}}
+ */
+export function extractGstInclusive(amount, gstRate = 18) {
+  const total = roundMoney(Math.max(0, Number(amount) || 0));
+  const rate = Math.max(0, Number(gstRate) ?? 18);
+  if (!Number.isFinite(rate) || rate <= 0 || total <= 0) {
+    return { baseAmount: total, gstAmount: 0, cgstAmount: 0, sgstAmount: 0, total, gstRate: rate > 0 ? rate : 0, divisor: 1 };
+  }
+  const divisor = roundMoney(1 + rate / 100);
+  const baseAmount = roundMoney(total / divisor);
+  const gstAmount = roundMoney(total - baseAmount);
+  const halfGst = roundMoney(gstAmount / 2);
+  return {
+    baseAmount,
+    gstAmount,
+    cgstAmount: halfGst,
+    sgstAmount: roundMoney(gstAmount - halfGst),
+    total,
+    gstRate: rate,
+    divisor
+  };
+}
+
+/**
+ * Return the clean GST-exclusive base price extracted from product price using MRP / (1 + gstRate / 100).
+ * Prefers explicit `basePrice` / `base_price` when present; otherwise extracts GST from `price`.
  * @param {Object} product
  * @returns {number}
  */
@@ -50,8 +83,7 @@ export function getDisplayBasePrice(product) {
   const rawPrice = Number(product.price) || 0;
   if (rawPrice <= 0) return 0;
   const gstRate = Number(product.gstRate ?? product.gst_rate ?? 18);
-  if (!Number.isFinite(gstRate) || gstRate <= 0) return roundMoney(rawPrice);
-  return roundMoney(rawPrice / (1 + gstRate / 100));
+  return extractGstInclusive(rawPrice, gstRate).baseAmount;
 }
 
 /**

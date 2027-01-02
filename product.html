@@ -889,13 +889,13 @@
   <script type="module">
     import { MOCK_PRODUCTS } from './assets/js/mock-data.js';
     import { formatINR, showToast, escapeHTML, getStorage, setStorage } from './assets/js/utils.js';
-    import { addToCart, getCart, updateQuantity, removeFromCart, clearCart, getCartCount, getCartTotals, formatCartItemSummary, getStoreShippingConfig, initStoreShippingSync } from './assets/js/cart.js?v=2.9.16';
+    import { addToCart, getCart, updateQuantity, removeFromCart, clearCart, getCartCount, getCartTotals, formatCartItemSummary, getStoreShippingConfig, initStoreShippingSync } from './assets/js/cart.js?v=2.9.17';
     import { fetchProducts, fetchProductFullDetails, getAllAvailableProducts } from './assets/js/products.js';
-    import { initProductConfigurator, renderProductGallery } from './assets/js/product-configurator.js?v=2.9.16';
-    import { getDisplayBasePrice } from './assets/js/pricing-engine.js?v=2.9.16';
+    import { initProductConfigurator, renderProductGallery } from './assets/js/product-configurator.js?v=2.9.17';
+    import { extractGstInclusive } from './assets/js/pricing-engine.js?v=2.9.17';
     import { renderCustomerFeedback, openFeedbackModal, initFeedbackSystem } from './assets/js/feedback.js';
     import { initMaintenanceGuard } from './assets/js/maintenance.js?v=2.7.0';
-    import { createProductCardHtml } from './assets/js/home.js?v=2.9.16';
+    import { createProductCardHtml } from './assets/js/home.js?v=2.9.17';
     import { openQuickOptionsModal } from './assets/js/quick-options-modal.js';
     import { isInWishlist, toggleWishlist } from './assets/js/wishlist.js';
 
@@ -984,12 +984,13 @@
       recordRecentlyViewed(p.id);
       renderPdpRecommendations(p);
 
-      // Pricing: show clean base price (without GST) on product page; GST is added ONLY on the final Bill
-      const gstRateNum = Number(p.gstRate || 18);
-      const basePrice = getDisplayBasePrice(p);
-      const gstAmount = Math.round(((basePrice * gstRateNum) / 100) * 100) / 100;
-      const billPrice = Math.round((basePrice + gstAmount) * 100) / 100;
-      document.getElementById('pdp-price').textContent = formatINR(basePrice);
+      // Pricing: show product MRP; GST extracted on Bill using MRP / (1 + gstRate / 100) (÷1.18 for 18%, ÷1.05 for 5%)
+      const gstRateNum = Number(p.gstRate ?? 18);
+      const split = extractGstInclusive(p.price, gstRateNum);
+      const basePrice = split.baseAmount;
+      const gstAmount = split.gstAmount;
+      const billPrice = split.total;
+      document.getElementById('pdp-price').textContent = formatINR(billPrice);
       document.getElementById('pdp-base-price').textContent = formatINR(basePrice);
       document.getElementById('pdp-gst-amount').textContent = formatINR(gstAmount);
       document.getElementById('pdp-final-price').textContent = formatINR(billPrice);
@@ -998,16 +999,16 @@
 
       let discountPct = p.discountPercentage || 0;
       let comparePrice = p.compareAtPrice;
-      if (!discountPct && comparePrice && comparePrice > basePrice) {
-        discountPct = Math.round(((comparePrice - basePrice) / comparePrice) * 100);
-      } else if (discountPct > 0 && (!comparePrice || comparePrice <= basePrice)) {
-        comparePrice = Math.round(basePrice / (1 - discountPct / 100));
+      if (!discountPct && comparePrice && comparePrice > billPrice) {
+        discountPct = Math.round(((comparePrice - billPrice) / comparePrice) * 100);
+      } else if (discountPct > 0 && (!comparePrice || comparePrice <= billPrice)) {
+        comparePrice = Math.round(billPrice / (1 - discountPct / 100));
       }
 
       const mrpEl = document.getElementById('pdp-mrp');
       const badge = document.getElementById('pdp-discount-badge');
       const savingsEl = document.getElementById('pdp-savings-line');
-      if (discountPct > 0 && comparePrice && comparePrice > basePrice) {
+      if (discountPct > 0 && comparePrice && comparePrice > billPrice) {
         if (mrpEl) {
           mrpEl.textContent = `MRP ${formatINR(comparePrice)}`;
           mrpEl.style.display = 'block';
@@ -1017,7 +1018,7 @@
           badge.style.display = 'inline-block';
         }
         if (savingsEl) {
-          const savedAmt = comparePrice - basePrice;
+          const savedAmt = comparePrice - billPrice;
           savingsEl.textContent = `You save ${formatINR(savedAmt)} (${discountPct}% off MRP)`;
           savingsEl.style.display = 'block';
         }

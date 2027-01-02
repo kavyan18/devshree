@@ -111,14 +111,14 @@ async function handler(req, res) {
       .single();
 
     if (!prod) {
-      // Fallback for offline/seed products not yet synced to DB (base price without GST; GST added on bill)
-      const fallbackPrice = Math.max(0, Number(item.productSnapshot?.basePrice ?? item.productSnapshot?.price) || 0);
+      // Fallback for offline/seed products: GST-inclusive MRP / (1 + gstRate / 100)
+      const fallbackPrice = Math.max(0, Number(item.productSnapshot?.price) || 0);
       const calc = calculateConfiguredPrice({
         pricingMethod: 'per_piece',
         unitPrice: fallbackPrice,
         quantity: qty,
         gstRate: Number(item.productSnapshot?.gstRate ?? 18),
-        priceIncludesGst: false
+        priceIncludesGst: true
       });
       subtotal = roundMoney(subtotal + calc.subtotal);
       totalGst = roundMoney(totalGst + calc.gstAmount);
@@ -126,10 +126,7 @@ async function handler(req, res) {
       continue;
     }
 
-    const baseProdPrice = Number(prod.base_price) > 0
-      ? Number(prod.base_price)
-      : roundMoney(Number(prod.price) / (1 + Number(prod.gst_rate ?? 18) / 100));
-    let unitPrice = baseProdPrice;
+    let unitPrice = Number(prod.price);
     let availableStock = Number(prod.stock);
 
     if (cfg.variantId) {
@@ -176,7 +173,7 @@ async function handler(req, res) {
       unitPrice,
       quantity: qty,
       gstRate: Number(prod.gst_rate ?? 18),
-      priceIncludesGst: false,
+      priceIncludesGst: true,
       lengthIn,
       widthIn,
       multiplier: Number(cfg.multiplier) || 1

@@ -1501,8 +1501,20 @@
 - **Status:** Pushed to GitHub (`main`) — commit **`526c356`** (`https://github.com/kavyan18/devshree/commit/526c3567ea54903f3ccb9f0fd3b1f99a6d6f5df8`), 159 files committed (4 updated). Vercel auto-deploys to `https://devshreehardware.com/`.
 
 
-### Session Turn 86 — Removed `Hot Deals` & `Lookbooks` from Header Category Strip (NOT pushed yet)
+### Session Turn 86 — Removed `Hot Deals` & `Lookbooks` from Header Category Strip (Pushed: `10e955d`)
 - Removed **Lookbooks** and **Hot Deals** items from `#header-cat-list` in `index.html`.
 - Removed **Lookbooks** item from `#header-cat-list` in `category.html`.
 - Left the homepage PDF Catalogs body section and mobile drawer links untouched; `home.js` and `category.js` safely fall back to `appendChild` when appending dynamic categories.
+- **Status:** Pushed to GitHub (`main`) — commit **`10e955d`** (`https://github.com/kavyan18/devshree/commit/10e955de06feeb37d3bec5fbad35606e88f510bf`), 159 files committed (3 updated). Vercel auto-deploys to `https://devshreehardware.com/`.
+
+
+### Session Turn 87 — GST Divisor Formula: `MRP ÷ 1.18` (18%) & `MRP ÷ 1.05` (5%) (`?v=2.9.17`, NOT pushed yet)
+- Added `extractGstInclusive(amount, gstRate)` in `assets/js/pricing-engine.js`:
+  - **18% GST:** `Base = MRP ÷ 1.18`, `GST = MRP − Base`
+  - **5% GST:** `Base = MRP ÷ 1.05`, `GST = MRP − Base`
+  - **12% GST:** `MRP ÷ 1.12` | **28% GST:** `MRP ÷ 1.28` | **0% GST:** `MRP ÷ 1.00`
+- Applied consistently across `cart.js`, `checkout.js`, `orders.js` (also fixes old `subtotal * 0.18` bug; shows `MRP ÷ 1.18` / `MRP ÷ 1.05` on the Tax Invoice line), `home.js`, `product.html`, `product-configurator.js`, and `api/checkout/revalidate.js`.
+- Kept cart drawer footer clean (only **Proceed to Checkout →** button from Turn 85) and **Hot Deals / Lookbooks** removed from header strip (Turn 86).
+- Updated `admin.html` summary label (`Customer Price (incl. GST)` + note `Bill GST formula: MRP ÷ 1.18 (18%) or MRP ÷ 1.05 (5%).`) and bumped `?v=2.9.17`.
+- Added unit test verifying `18%` (`÷1.18`), `5%` (`÷1.05`), `12%` (`÷1.12`), `28%` (`÷1.28`), and `0%`.
 - **Status:** Verified locally. **NOT pushed to GitHub** (waiting for explicit user `push` request).
