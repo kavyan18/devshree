@@ -580,7 +580,7 @@ export async function fetchAllCategoriesLive() {
               let name = c.name;
               let icon = c.icon || '📦';
               let displayOrder = c.display_order != null ? Number(c.display_order) : 99;
-              let image = c.image_url || 'assets/images/placeholder.webp';
+              let image = c.image_url || 'assets/images/logo.png';
 
               if (c.id === 'cat-hardware') {
                 name = 'Hardware';

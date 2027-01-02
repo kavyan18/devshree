@@ -74,9 +74,11 @@ import {
   getActiveCategories,
   getVisibleStorefrontCategories,
   getSubcategoriesForCategory,
+  fetchAllCategoriesLive,
+  fetchAllSubcategoriesLive,
   formatCategoryName,
   formatSubcategoryName
-} from './categories-data.js';
+} from './categories-data.js?v=2.9.13';
 
 // Helper to get all available products imported from products.js
 
@@ -139,13 +141,17 @@ async function initDevshreeHome() {
   try { initTrackingAndCheckoutModals(); } catch (e) { }
   try { initNewsletterForm(); } catch (e) { }
 
-  // 2. Load catalog, sections, and shipping sync in parallel
+  // 2. Load live categories, subcategories, catalog, sections, and shipping sync in parallel
   await Promise.allSettled([
+    fetchAllCategoriesLive(),
+    fetchAllSubcategoriesLive(),
     renderCatalogGrid(),
     renderProductSections(),
     initStoreShippingSync()
   ]);
+  try { initHeaderCategoryNav(); } catch (e) { }
   try { initTopCategoriesBar(); } catch (e) { }
+  try { initShopByCategoryRail(); } catch (e) { }
   try { renderAllCategoriesMegaMenu(); } catch (e) { }
   try { renderCategories(); } catch (e) { }
   try { renderReviews(); } catch (e) { }
@@ -1242,7 +1248,7 @@ function initTopCategoriesBar() {
     container.innerHTML = `<div style="padding:1rem;color:#6E685F;font-size:0.86rem;">No categories configured yet. Add categories in Admin Console.</div>`;
   } else {
     container.innerHTML = cats.map((cat, idx) => {
-      const imgSrc = cat.imageUrl || cat.image || 'assets/images/placeholder.webp';
+      const imgSrc = cat.imageUrl || cat.image || 'assets/images/logo.png';
       const catProds = allProds.filter(p => {
         const pCat = String(p.categoryId || '').toLowerCase();
         const target = String(cat.id || '').toLowerCase();

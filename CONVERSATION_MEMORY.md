@@ -11,7 +11,7 @@
 - **Visual Design Identity:** Warm terracotta (`#C2623B`), deep architectural bronze, brushed gold accents, soft ivory backgrounds, crisp typography.
 - **Repository:** `https://github.com/kavyan18/devshree`
 - **Active Branch:** `main`
-- **Latest Remote Commit:** `34d5448aab16ce7c19118a613028df476b621944` (`34d5448`)
+- **Latest Remote Commit:** `5b1f41b746257b5b2111e9c2daa5dbde652583b4` (`5b1f41b`)
 
 ---
 
@@ -1442,4 +1442,16 @@
 - **User Request:** *"remove this"* (screenshot of `.pdp-share-bar`).
 - **Changes Made:** Removed `.pdp-share-bar` from [product.html](file:///d:/e-commers%20website/product.html) and added a safe null check on `document.getElementById('btn-share-whatsapp')` inside `renderPDP()` so JS runs cleanly with zero errors.
 - **Verification:** `check_inline_modules.cjs` passed on all HTML inline modules, all **14/14 test suites pass**, synced to `github_ready_folder` and `devshree_live_store`.
+- **NOT pushed to GitHub** (awaiting explicit user request).
+
+---
+
+### Session Turn 81: Fixed New Admin Categories Not Showing on Website & Mobile
+- **User Report:** *"when i add the category from the add it don't show the category in the webiste and also in the moblie"*
+- **Verified Root Cause:** Confirmed live Supabase `categories` table **does** contain the 6th category (`cat-plywood-wood` — **`plywood & wood`**), **but** [assets/js/home.js](file:///d:/e-commers%20website/assets/js/home.js) never imported or called `fetchAllCategoriesLive()` or `fetchAllSubcategoriesLive()` — it only read `localStorage` (which only had the 5 default categories on customer phones/laptops).
+- **Fixes Applied:**
+  - [assets/js/home.js](file:///d:/e-commers%20website/assets/js/home.js): Imported and awaited `fetchAllCategoriesLive()` & `fetchAllSubcategoriesLive()` in `initDevshreeHome()`, then re-rendered `initHeaderCategoryNav()`, `initTopCategoriesBar()` (Bento cards), `initShopByCategoryRail()`, `renderAllCategoriesMegaMenu()`, and `renderCategories()`. Replaced missing `placeholder.webp` fallback with `assets/images/logo.png`.
+  - [assets/js/categories-data.js](file:///d:/e-commers%20website/assets/js/categories-data.js): Replaced missing `placeholder.webp` fallback with `assets/images/logo.png`.
+  - Bumped `?v=2.9.13` across `index.html`, `category.html`, `product.html`, `assets/js/category.js`, and `assets/js/home.js`.
+- **Verification:** `node --check` passed on `home.js`, `categories-data.js`, and `category.js`. All **14/14 test suites pass**, synced to `github_ready_folder` and `devshree_live_store`.
 - **NOT pushed to GitHub** (awaiting explicit user request).
